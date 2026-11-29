@@ -31,3 +31,4 @@
 - Experiments assign variants client-side after hydration with server HTML always rendering control, so tests never create SEO duplicates or flicker-dependent content.
 
 - Account features linked through LocalizedLink must have explicit NL/EN/DE/FR routes using the same page component and private-page metadata, so localized URLs never fall through to legacy city redirects.
+- HuurzoneTip swaps to built-in EN/DE/FR expat copy on non-NL locales, ignoring Dutch props, so foreign visitors always get an understandable affiliate prompt.

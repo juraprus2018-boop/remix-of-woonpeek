@@ -3,6 +3,7 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import SEOHead from "@/components/seo/SEOHead";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
+import HuurzoneTip from "@/components/ads/HuurzoneTip";
 import { Globe, FileText, Briefcase, GraduationCap, Building2, Wallet } from "lucide-react";
 
 interface ExpatCity {
@@ -30,7 +31,7 @@ const ExpatHousing = () => {
         name: "How hard is it to find housing as an expat in the Netherlands?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "It is genuinely hard in 2025. Demand outstrips supply in every major city. Most rentals in the free sector go within a week and landlords often ask for an income of 3 to 4 times the monthly rent. Starting your search at least 2 months before moving is realistic.",
+          text: "It is genuinely hard in 2026. Demand outstrips supply in every major city. Most rentals in the free sector go within a week and landlords often ask for an income of 3 to 4 times the monthly rent. Starting your search at least 2 months before moving is realistic.",
         },
       },
       {
@@ -63,7 +64,7 @@ const ExpatHousing = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Expat housing in the Netherlands: 2025 guide | Woonaanbod NL"
+        title="Expat housing in the Netherlands: 2026 guide | Woonaanbod NL"
         description="Moving to the Netherlands? Practical English guide on finding housing, BSN, 30% ruling, deposits and the best expat cities. Free daily rental alerts included."
       />
       <Header />
@@ -82,7 +83,7 @@ const ExpatHousing = () => {
                 </h1>
                 <p className="mt-3 max-w-2xl text-base text-muted-foreground">
                   Honest guide for international professionals and families moving to the
-                  Netherlands. Housing, paperwork, taxes and where to live. Updated for 2025.
+                  Netherlands. Housing, paperwork, taxes and where to live. Updated for 2026.
                 </p>
               </div>
             </div>
@@ -114,6 +115,19 @@ const ExpatHousing = () => {
                     flooring, no light fixtures.
                   </p>
                 </div>
+              </div>
+
+              <div>
+                <h2 className="flex items-center gap-2 font-display text-2xl lowercase">
+                  <Globe className="h-5 w-5 text-primary" /> renting before you arrive
+                </h2>
+                <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm text-muted-foreground">
+                  <li>Prepare a PDF with your passport, employment contract or offer letter and recent payslips.</li>
+                  <li>Write a short introduction in English: who you are, your job, move-in date and household.</li>
+                  <li>Set a rental alert and react on the same day a listing appears.</li>
+                  <li>Ask for a video viewing if you cannot visit in person.</li>
+                  <li>Never pay a deposit before you have seen a signed contract and verified the landlord.</li>
+                </ol>
               </div>
 
               <div>
@@ -187,6 +201,11 @@ const ExpatHousing = () => {
             </div>
 
             <aside className="space-y-4">
+              <HuurzoneTip
+                title="Searching from abroad?"
+                text="Most rentals are gone within days. With a free Huurzone account you can contact private landlords directly, before you arrive."
+                buttonText="Create a free Huurzone account"
+              />
               <div className="rounded-2xl border-2 border-foreground bg-accent/10 p-5">
                 <h3 className="font-display text-lg lowercase">free daily rental alert</h3>
                 <p className="mt-2 text-sm text-muted-foreground">
