@@ -12,6 +12,7 @@ import { loadEnv, type Plugin } from "vite";
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { type CrawlableRental } from "./src/lib/searchSeoHtml";
 import { createCitySitemaps, createPropertySitemaps, sitemapIndex, type SitemapFile } from "./src/lib/sitemapGeneration";
+import { shouldGeneratePublicSnapshots } from "./src/lib/buildSnapshotPolicy";
 
 const CLIENT_DIR = path.resolve(__dirname, "dist", "client");
 
@@ -24,9 +25,11 @@ const backendEnv = (mode: string, root: string) => {
 };
 
 // Generate focused sitemaps from the same active public snapshot. Query failures fail the
-// build instead of silently publishing stale or partial XML. No build-date lastmod is added.
+// production build instead of silently publishing stale or partial XML. Development
+// previews skip live snapshots entirely. No build-date lastmod is added.
 function sitemapGeneratorPlugin(): Plugin {
   let creds: { url?: string; key?: string } = {};
+  let generateSnapshots = false;
   const writeFiles = (files: SitemapFile[]) => {
     for (const file of files) fs.writeFileSync(path.join(CLIENT_DIR, file.filename), file.xml);
   };
@@ -34,10 +37,11 @@ function sitemapGeneratorPlugin(): Plugin {
     name: "sitemap-generator",
     apply: "build",
     configResolved(config) {
+      generateSnapshots = shouldGeneratePublicSnapshots(config.mode);
       creds = backendEnv(config.mode, config.root);
     },
     async closeBundle() {
-      if (this.environment?.name !== "client") return;
+      if (this.environment?.name !== "client" || !generateSnapshots) return;
       const { url, key } = creds;
       if (!url || !key) throw new Error("Sitemap generation requires public backend credentials");
       const rows: CrawlableRental[] = [];
@@ -74,14 +78,16 @@ function sitemapGeneratorPlugin(): Plugin {
 // journalists can read the data without JavaScript.
 function marketDataPlugin(): Plugin {
   let creds: { url?: string; key?: string } = {};
+  let generateSnapshots = false;
   return {
     name: "static-market-data",
     apply: "build",
     configResolved(config) {
+      generateSnapshots = shouldGeneratePublicSnapshots(config.mode);
       creds = backendEnv(config.mode, config.root);
     },
     async closeBundle() {
-      if (this.environment?.name !== "client") return;
+      if (this.environment?.name !== "client" || !generateSnapshots) return;
       const { url, key } = creds;
       if (!url || !key) return;
       try {

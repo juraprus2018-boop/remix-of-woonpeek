@@ -32,3 +32,4 @@
 
 - Account features linked through LocalizedLink must have explicit NL/EN/DE/FR routes using the same page component and private-page metadata, so localized URLs never fall through to legacy city redirects.
 - HuurzoneTip swaps to built-in EN/DE/FR expat copy on non-NL locales, ignoring Dutch props, so foreign visitors always get an understandable affiliate prompt.
+- Build-time public snapshots are skipped only in development mode; production sitemap generation still fails on source errors, so preview availability does not depend on live data and publishing cannot silently ship partial sitemaps.
