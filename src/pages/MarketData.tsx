@@ -18,13 +18,13 @@ import { TrendingUp, Home, Euro, Ruler, CalendarClock, Building2 } from "lucide-
 const nf = new Intl.NumberFormat("nl-NL");
 const euro = (n?: number | null, decimals = 0) =>
   n === null || n === undefined
-    ? "—"
+    ? "Onbekend"
     : "€ " +
       new Intl.NumberFormat("nl-NL", {
         minimumFractionDigits: decimals,
         maximumFractionDigits: decimals,
       }).format(Number(n));
-const num = (n?: number | null) => (n === null || n === undefined ? "—" : nf.format(Number(n)));
+const num = (n?: number | null) => (n === null || n === undefined ? "Onbekend" : nf.format(Number(n)));
 
 const MONTHS = [
   "januari", "februari", "maart", "april", "mei", "juni",
@@ -114,7 +114,7 @@ const CityTable = ({
 );
 
 export default function MarketData() {
-  const { data, isLoading } = useMarketStats();
+  const { data, isLoading, isError } = useMarketStats();
   const { data: extra } = useMarketStatsExtra();
   const n = data?.national;
   const now = data?.generated_at ? new Date(data.generated_at) : new Date();
@@ -234,7 +234,7 @@ export default function MarketData() {
               staat, wat het per vierkante meter kost en in welke gemeenten het aanbod groeit.
             </p>
             <p className="mt-3 text-sm text-primary-foreground/70">
-              Laatst bijgewerkt: {updated} · bron: eigen aanbodadministratie Woonaanbod NL
+              {data?.generated_at ? `Laatst bijgewerkt: ${updated}` : "Peildatum nog niet beschikbaar"} · bron: eigen aanbodadministratie Woonaanbod NL
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Button asChild variant="secondary">
@@ -247,6 +247,11 @@ export default function MarketData() {
           </div>
         </section>
 
+        {isError ? (
+          <div role="status" className="container py-6 text-muted-foreground">
+            De woningmarktcijfers kunnen tijdelijk niet worden opgehaald. Er worden geen nulwaarden of geschatte cijfers getoond.
+          </div>
+        ) : null}
         <section className="container py-10">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {kpis.map((k) => (

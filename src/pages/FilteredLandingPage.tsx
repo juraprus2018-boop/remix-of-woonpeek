@@ -1,3 +1,4 @@
+import { parseLandingFilter } from "@/lib/landingFilters";
 import { useMemo } from "react";
 import { propertyUrl } from "@/lib/propertyUrl";
 import { useParams, Link, Navigate, useLocation } from "@/lib/router-compat";
@@ -67,41 +68,7 @@ const FilteredLandingPage = ({ propertyType, listingType }: FilteredLandingPageP
   const cityName = citySlug ? citySlugToName(citySlug) : "Nederland";
 
   // Parse filter from URL
-  const parsed = useMemo(() => {
-    const base = { maxPrice: undefined as number | undefined, minBedrooms: undefined as number | undefined, textMatch: undefined as string | undefined, label: "", featureKey: undefined as string | undefined, typeFromFilter: undefined as PropertyType | undefined };
-    if (!filter) return base;
-
-    const priceMatch = filter.match(/^onder-(\d+)$/);
-    if (priceMatch) {
-      const price = parseInt(priceMatch[1], 10);
-      return { ...base, maxPrice: price, label: `onder ${formatEuro(price)}` };
-    }
-
-    if (filter in TYPE_LABELS) {
-      return { ...base, typeFromFilter: filter as PropertyType, label: "" };
-    }
-
-    const bedroomMatch = filter.match(/^(\d+)-(?:slaap)?kamers$/);
-    if (bedroomMatch) {
-      const beds = parseInt(bedroomMatch[1], 10);
-      return { ...base, minBedrooms: beds, label: `met ${beds} kamers` };
-    }
-
-    // Feature-based filters (text search on title/description)
-    const FEATURES: Record<string, { text: string; label: string }> = {
-      "met-tuin": { text: "tuin", label: "met tuin" },
-      "met-balkon": { text: "balkon", label: "met balkon" },
-      "gemeubileerd": { text: "gemeubileerd", label: "gemeubileerd" },
-      "huisdieren-toegestaan": { text: "huisdier", label: "waar huisdieren zijn toegestaan" },
-      "expat": { text: "expat", label: "voor expats" },
-    };
-    if (filter in FEATURES) {
-      const f = FEATURES[filter];
-      return { ...base, textMatch: f.text, label: f.label, featureKey: filter };
-    }
-
-    return base;
-  }, [filter]);
+  const parsed = useMemo(() => parseLandingFilter(filter), [filter]);
 
   const { data, isLoading } = useProperties({
     city: citySlug ? citySlugToName(citySlug) : undefined,

@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient, queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 
@@ -31,8 +31,8 @@ interface BlogPostInsert {
   published_at?: string;
 }
 
-export const useBlogPosts = (onlyPublished = true) => {
-  return useQuery({
+export const blogPostsOptions = (onlyPublished = true) => {
+  return queryOptions({
     queryKey: ["blog-posts", onlyPublished],
     queryFn: async () => {
       let query = supabase
@@ -51,8 +51,10 @@ export const useBlogPosts = (onlyPublished = true) => {
   });
 };
 
-export const useBlogPost = (slug: string) => {
-  return useQuery({
+export const useBlogPosts = (onlyPublished = true) => useQuery(blogPostsOptions(onlyPublished));
+
+export const blogPostOptions = (slug: string) => {
+  return queryOptions({
     queryKey: ["blog-post", slug],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -67,6 +69,8 @@ export const useBlogPost = (slug: string) => {
     enabled: !!slug,
   });
 };
+
+export const useBlogPost = (slug: string) => useQuery(blogPostOptions(slug));
 
 export const useCreateBlogPost = () => {
   const queryClient = useQueryClient();

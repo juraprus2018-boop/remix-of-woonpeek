@@ -3,7 +3,7 @@ import { useRouterState } from "@tanstack/react-router";
 import { useLocation } from "@/lib/router-compat";
 import { SUPPORTED_LOCALES, DEFAULT_LOCALE, CANONICAL_URL, type Locale } from "@/lib/brand";
 import { stripLocale, withLocale, getLocaleFromPath } from "@/lib/locale";
-import socialAsset from "@/assets/brand/social.png.asset.json";
+import { canonicalUrl, shareImageUrl } from "@/lib/seoUrl";
 
 interface SEOHeadProps {
   title: string;
@@ -85,7 +85,7 @@ const SEOHead = ({ title, description, canonical, ogImage, ogType = "website", n
       robotsEl.setAttribute("name", "robots");
       document.head.appendChild(robotsEl);
     }
-    robotsEl.setAttribute("content", noindex ? "noindex, nofollow" : "index, follow, max-image-preview:large");
+    robotsEl.setAttribute("content", noindex ? "noindex, follow" : "index, follow, max-image-preview:large");
 
     // Canonical: prefix with current locale so each language has its own canonical.
     const locale = getLocaleFromPath(location.pathname);
@@ -107,7 +107,7 @@ const SEOHead = ({ title, description, canonical, ogImage, ogType = "website", n
       return v;
     };
     const bareSource = stripLocale(toPath(canonical || location.pathname));
-    const resolvedCanonical = baseUrl + withLocale(bareSource, locale);
+    const resolvedCanonical = canonicalUrl(withLocale(bareSource, locale));
 
 
     let canonicalEl = document.querySelector('link[rel="canonical"]');
@@ -125,14 +125,12 @@ const SEOHead = ({ title, description, canonical, ogImage, ogType = "website", n
     setMeta("og:type", ogType);
     setMeta("og:locale", locale === "nl" ? "nl_NL" : locale === "en" ? "en_GB" : locale === "de" ? "de_DE" : "fr_FR");
     if (resolvedCanonical) setMeta("og:url", resolvedCanonical);
-    const resolvedImage = ogImage || `${CANONICAL_URL}${socialAsset.url}`;
-    setMeta("og:image", resolvedImage);
+    const resolvedImage = shareImageUrl(ogImage);
+    if (resolvedImage) setMeta("og:image", resolvedImage);
+    else document.querySelectorAll('meta[property="og:image"],meta[name="twitter:image"]').forEach(el => el.remove());
     setMeta("og:site_name", "Woonaanbod NL");
 
-    setMeta("twitter:card", "summary_large_image");
-    setMeta("twitter:title", title);
-    setMeta("twitter:description", description);
-    setMeta("twitter:image", resolvedImage);
+
 
     // Geo meta tags (local relevance signals for Bing and regional engines)
     const setNamedMeta = (name: string, content: string | null) => {
@@ -215,22 +213,23 @@ const SEOHead = ({ title, description, canonical, ogImage, ogType = "website", n
   // their own head() (woningpagina's, stadshubs) keep that and skip these.
   if (routeHasTitle) return null;
   const ssrLocale = getLocaleFromPath(location.pathname);
-  const ssrCanonical = (CANONICAL_URL || "") + withLocale(stripLocale(canonicalPathOf(canonical || location.pathname)), ssrLocale);
-  const ssrImage = ogImage || `${CANONICAL_URL}${socialAsset.url}`;
+  const ssrCanonical = canonicalUrl(withLocale(stripLocale(canonicalPathOf(canonical || location.pathname)), ssrLocale));
+  const ssrImage = shareImageUrl(ogImage);
   return (
     <>
       <title>{title}</title>
       <meta name="description" content={description} />
-      <meta name="robots" content={noindex ? "noindex, nofollow" : "index, follow, max-image-preview:large"} />
+      <meta name="robots" content={noindex ? "noindex, follow" : "index, follow, max-image-preview:large"} />
       <link rel="canonical" href={ssrCanonical} />
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />
       <meta property="og:url" content={ssrCanonical} />
       <meta property="og:type" content={ogType} />
-      <meta property="og:image" content={ssrImage} />
+      {ssrImage ? <meta property="og:image" content={ssrImage} /> : null}
+      <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={title} />
       <meta name="twitter:description" content={description} />
-      <meta name="twitter:image" content={ssrImage} />
+      {ssrImage ? <meta name="twitter:image" content={ssrImage} /> : null}
     </>
   );
 };

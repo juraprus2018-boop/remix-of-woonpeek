@@ -73,3 +73,14 @@
 # Afwisselend woningaanbod
 - [x] Huurzone en Huurwoningen.nl afwisselen vóór overige aanbieders in algemene openbare overzichten; thematische top-10-ranglijsten en eigen makelaarsaanbod behouden hun inhoudelijke selectie.
 - [x] 18 tests geslaagd; homepage, zoeken, Amersfoort en huis-huren met echte woningen gecontroleerd, inclusief tweede reeks op zoeken en Amersfoort zonder duplicaten of runtimefouten. Niet gepubliceerd.
+
+# Technische SEO/GEO-opdracht, 2 december 2026
+- [ ] Fase 1: actuele server-HTML en openbare paginatypes onderzoeken; SSR, canonicals en foutstatussen herstellen.
+- [ ] Fase 2: metadata, schema, interne links en taalvarianten controleren en aantoonbare fouten oplossen.
+- [ ] Fase 3: bestaande lokale data, rapporten en bronvermeldingen controleren en verbeteren.
+- [ ] Fase 4: afbeeldingen, laden, paginering en querybelasting verifiëren.
+- [ ] Fase 5: bestaande SEO-beheerfuncties beoordelen, herbruikbare controles en rapportage toevoegen.
+- [x] Google gelezen via gekozen tweede account: sitemap zonder fouten, Leiden/appartement ontdekt maar niet geïndexeerd; zoekverkeer vooral merktermen.
+
+- [x] Eerste SEO-ronde: SSR woningkaarten, bloginhoud, markttabellen, canonicals en 404s hersteld; 32 tests en 14 HTML-controles slagen; desktop/mobiel geverifieerd.
+- [ ] Uitgebreide audit verder uitvoeren volgens docs/SEO-GEO-voortgang.md; oorspronkelijke vijf fasen nog niet volledig afgerond.

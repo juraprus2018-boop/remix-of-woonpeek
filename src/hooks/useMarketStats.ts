@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
 export interface CityRow {
@@ -57,10 +57,11 @@ export interface MarketStatsExtra {
  * Eigen woningmarktdata, live berekend uit het actieve aanbod van Woonaanbod NL.
  * Dit is unieke first-party data (geen overgenomen makelaarsteksten).
  */
-export const useMarketStats = () =>
-  useQuery({
+export const marketStatsOptions = () =>
+  queryOptions({
     queryKey: ["market-stats"],
     staleTime: 30 * 60 * 1000,
+    retry: false,
     queryFn: async (): Promise<MarketStats> => {
       const { data, error } = await supabase.rpc("market_stats");
       if (error) throw error;
@@ -69,13 +70,17 @@ export const useMarketStats = () =>
   });
 
 /** Aanvullende cijfers voor de sectie Woningmarkt Nederland (per gemeente, per week, per provincie). */
-export const useMarketStatsExtra = () =>
-  useQuery({
+export const marketStatsExtraOptions = () =>
+  queryOptions({
     queryKey: ["market-stats-extra"],
     staleTime: 30 * 60 * 1000,
+    retry: false,
     queryFn: async (): Promise<MarketStatsExtra> => {
       const { data, error } = await supabase.rpc("market_stats_extra");
       if (error) throw error;
       return data as unknown as MarketStatsExtra;
     },
   });
+
+export const useMarketStats = () => useQuery(marketStatsOptions());
+export const useMarketStatsExtra = () => useQuery(marketStatsExtraOptions());

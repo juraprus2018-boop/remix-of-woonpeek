@@ -350,15 +350,15 @@ const ListingTypePage = ({ listingType }: ListingTypePageProps) => {
                 </div>
               )}
               <div className="mt-4 text-center">
-                <Link
-                  to={`/woning-zoeken?aanbod=${listingType}${cityName ? `&locatie=${encodeURIComponent(cityName)}` : ""}`}
-                >
-                  <Button variant="outline" className="gap-2">
+                <Button asChild variant="outline" className="h-auto min-h-10 max-w-full whitespace-normal gap-2 py-2">
+                  <Link to={`/woning-zoeken?aanbod=${listingType}${cityName ? `&locatie=${encodeURIComponent(cityName)}` : ""}`}>
+                    <span>
                     Bekijk alle {label.plural.toLowerCase()}
                     {cityName ? ` in ${cityName}` : ""}
+                    </span>
                     <ArrowRight className="h-4 w-4" />
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
               </div>
             </>
           ) : (

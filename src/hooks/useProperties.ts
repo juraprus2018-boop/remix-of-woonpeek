@@ -1,7 +1,8 @@
+import { municipalCityNames } from "@/lib/cityQuery";
 import { orderProviderListings } from "@/lib/providerOrder";
 import { fetchProviderPage } from "@/lib/providerPage";
 import { pickScopedProperty, type LookupScope } from "@/lib/propertyLookup";
-import { useQuery, useInfiniteQuery, useMutation, useQueryClient, queryOptions } from "@tanstack/react-query";
+import { useQuery, useInfiniteQuery, useMutation, useQueryClient, queryOptions, infiniteQueryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Database } from "@/integrations/supabase/types";
@@ -57,7 +58,8 @@ const applyPropertyFilters = <T,>(query: T, filters?: PropertyFilters) => {
     if (isPostalCode) {
       q = q.ilike("postal_code", `%${cityValue}%`);
     } else {
-      q = q.ilike("city", `%${cityValue}%`);
+      const aliases = municipalCityNames(cityValue);
+      q = aliases ? q.or(aliases.map(name => `city.ilike.${name}`).join(",")) : q.ilike("city", `%${cityValue}%`);
     }
   }
 
@@ -77,8 +79,8 @@ const applyPropertyFilters = <T,>(query: T, filters?: PropertyFilters) => {
   return q as T;
 };
 
-export const useProperties = (filters?: PropertyFilters) => {
-  return useQuery({
+export const propertiesOptions = (filters?: PropertyFilters) => {
+  return queryOptions({
     queryKey: ["properties", filters],
     queryFn: async () => {
       // Paginated mode (default)
@@ -97,6 +99,7 @@ export const useProperties = (filters?: PropertyFilters) => {
       // Full mode keeps bounded batches in global provider order too, so a cap
       // cannot select an arbitrary id subset before preferred providers.
       const allProperties: Property[] = [];
+      let totalCount = 0;
       let from = 0;
 
       while (from < MAX_FULL_ROWS) {
@@ -106,6 +109,7 @@ export const useProperties = (filters?: PropertyFilters) => {
             .select(head ? "id" : PROPERTY_LIST_COLUMNS, { count: "exact", head }), filters),
           from, batchSize, filters?.sortBy,
         );
+        totalCount = result.totalCount;
         if (result.properties.length === 0) break;
         allProperties.push(...result.properties.map(restoreListingImages));
         if (result.properties.length < batchSize) break;
@@ -113,15 +117,17 @@ export const useProperties = (filters?: PropertyFilters) => {
       }
 
       const sorted = sortPropertiesClientSide(allProperties, filters?.sortBy);
-      return { properties: sorted, totalCount: sorted.length };
+      return { properties: sorted, totalCount };
 
     },
   });
 };
 
-export const useInfiniteProperties = (filters?: Omit<PropertyFilters, "page" | "disablePagination"> & { pageSize?: number }) => {
+export const useProperties = (filters?: PropertyFilters) => useQuery(propertiesOptions(filters));
+
+export const infinitePropertiesOptions = (filters?: Omit<PropertyFilters, "page" | "disablePagination"> & { pageSize?: number }) => {
   const pageSize = filters?.pageSize || 12;
-  return useInfiniteQuery({
+  return infiniteQueryOptions({
     queryKey: ["infinite-properties", filters],
     queryFn: async ({ pageParam = 1 }) => {
       const from = (pageParam - 1) * pageSize;
@@ -139,6 +145,8 @@ export const useInfiniteProperties = (filters?: Omit<PropertyFilters, "page" | "
     initialPageParam: 1,
   });
 };
+
+export const useInfiniteProperties = (filters?: Omit<PropertyFilters, "page" | "disablePagination">) => useInfiniteQuery(infinitePropertiesOptions(filters));
 
 export const useMapProperties = (filters?: Omit<PropertyFilters, "page" | "pageSize" | "disablePagination">, enabled = true) => {
   return useQuery({
@@ -365,8 +373,8 @@ export const useDeleteProperty = () => {
   });
 };
 
-export const useFeaturedProperties = (listingType: "huur" | "koop" | "all" = "huur") => {
-  return useQuery({
+export const featuredPropertiesOptions = (listingType: "huur" | "koop" | "all" = "huur") => {
+  return queryOptions({
     queryKey: ["featured-properties", listingType],
     queryFn: async () => {
       const result = await fetchProviderPage((head) => {
@@ -378,6 +386,8 @@ export const useFeaturedProperties = (listingType: "huur" | "koop" | "all" = "hu
     },
   });
 };
+
+export const useFeaturedProperties = (listingType: "huur" | "koop" | "all" = "huur") => useSuspenseQuery(featuredPropertiesOptions(listingType));
 
 export const useSimilarProperties = (currentId: string, city: string, listingType: string) => {
   return useQuery({

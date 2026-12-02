@@ -10,7 +10,7 @@ import SearchFilters, { type SearchFilterValues } from "@/components/search/Sear
 import IncomeBanner from "@/components/search/IncomeBanner";
 import RelatedCities from "@/components/city/RelatedCities";
 import SimilarProperties from "@/components/city/SimilarProperties";
-import { useProperties, useFilterFacets } from "@/hooks/useProperties";
+import { useInfiniteProperties, useMapProperties, useFilterFacets } from "@/hooks/useProperties";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -81,7 +81,7 @@ const PropertyTypeCityPage = ({ propertyType }: PropertyTypeCityPageProps) => {
     includeInactive: false,
   });
 
-  const { data, isLoading } = useProperties({
+  const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteProperties({
     city: cityName,
     propertyType,
     listingType: (filters.listingType as Database["public"]["Enums"]["listing_type"]) || undefined,
@@ -89,13 +89,22 @@ const PropertyTypeCityPage = ({ propertyType }: PropertyTypeCityPageProps) => {
     minPrice: filters.minPrice,
     minBedrooms: filters.minBedrooms,
     minSurface: filters.minSurface,
-    disablePagination: true,
+    pageSize: 50,
   });
 
-  const properties = data?.properties || [];
-  const totalCount = data?.totalCount || 0;
+  const properties = useMemo(() => data?.pages.flatMap(page => page.properties) ?? [], [data]);
+  const totalCount = data?.pages[0]?.totalCount || 0;
+  const { data: mapProperties, isLoading: mapLoading } = useMapProperties({
+    city: cityName, propertyType,
+    listingType: (filters.listingType as Database["public"]["Enums"]["listing_type"]) || undefined,
+    maxPrice: filters.maxPrice, minPrice: filters.minPrice,
+    minBedrooms: filters.minBedrooms, minSurface: filters.minSurface,
+  }, view === "map");
   const visibleProperties = properties.slice(0, visibleCount);
-  const handleLoadMore = () => setVisibleCount((c) => c + ITEMS_PER_PAGE);
+  const handleLoadMore = () => {
+    setVisibleCount(c => c + ITEMS_PER_PAGE);
+    if (visibleCount + ITEMS_PER_PAGE >= properties.length && hasNextPage && !isFetchingNextPage) void fetchNextPage();
+  };
 
   const newest = useMemo(() => {
     if (!properties.length) return null;
@@ -308,7 +317,7 @@ const PropertyTypeCityPage = ({ propertyType }: PropertyTypeCityPageProps) => {
               <>
                 {view === "map" ? (
                   <div className="h-[600px] w-full overflow-hidden rounded-2xl border">
-                    <ExploreMap properties={properties as any} />
+                    {mapLoading ? <Skeleton className="h-full w-full" /> : <ExploreMap properties={(mapProperties ?? []) as any} />}
                   </div>
                 ) : (
                   <div className="flex flex-col gap-5">
@@ -322,10 +331,10 @@ const PropertyTypeCityPage = ({ propertyType }: PropertyTypeCityPageProps) => {
                     ))}
                   </div>
                 )}
-                {view === "list" && visibleCount < properties.length && (
+                {view === "list" && visibleCount < totalCount && (
                   <div className="mt-8 text-center">
-                    <Button className="gap-2 bg-accent text-accent-foreground font-semibold shadow-md hover:bg-accent/90" onClick={handleLoadMore}>
-                      Meer woningen laden ({properties.length - visibleCount} resterend)
+                    <Button className="gap-2 bg-accent text-accent-foreground font-semibold shadow-md hover:bg-accent/90" onClick={handleLoadMore} disabled={isFetchingNextPage}>
+                      Meer woningen laden ({Math.max(totalCount - visibleCount, 0)} resterend)
                     </Button>
                   </div>
                 )}

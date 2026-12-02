@@ -3,7 +3,7 @@ import { citySeoContent, pageSlug, PAGE_FILTERS, type CrawlableRental, type City
 /**
  * Server-rendered head for /huurwoningen/{stad}[/{filter}]: title, description, robots,
  * canonical and JSON-LD from today's active rentals, so crawlers get the facts without JS.
- * Runs only during SSR; client navigation keeps using SEOHead, so no extra queries per click.
+ * Loaded on server and client so navigation never discards the page-owned metadata.
  */
 export interface CitySeoHead {
   title: string;
@@ -24,10 +24,10 @@ const ilikePattern = (value: string) => value.replace(/[%_*,()"]/g, "").replace(
 async function fetchCityRentals(patterns: string[]): Promise<CrawlableRental[]> {
   const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
   const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
-  if (!url || !key) return [];
+  if (!url || !key) throw new Error("City data is not configured");
   const rows: CrawlableRental[] = [];
   const or = `(${patterns.map((p) => `city.ilike.${ilikePattern(p)}`).join(",")})`;
-  for (let offset = 0; offset < 10000; offset += 1000) {
+  for (let offset = 0; ; offset += 1000) {
     const query = new URLSearchParams({
       select: "id,city,status,listing_type,property_type,price,surface_area,neighborhood,created_at,title,address_slug,slug",
       status: "eq.actief",
@@ -38,11 +38,13 @@ async function fetchCityRentals(patterns: string[]): Promise<CrawlableRental[]> 
       limit: "1000",
     });
     const res = await fetch(`${url}/rest/v1/properties?${query}`, {
-      headers: { apikey: key, Authorization: `Bearer ${key}` },
+      headers: { apikey: key },
       signal: AbortSignal.timeout(8000),
     });
-    if (!res.ok) return [];
-    const batch = (await res.json()) as CrawlableRental[];
+    if (!res.ok) throw new Error(`City data could not be loaded (${res.status})`);
+    const payload: unknown = await res.json();
+    if (!Array.isArray(payload)) throw new Error("City data returned an invalid response");
+    const batch = payload as CrawlableRental[];
     rows.push(...batch);
     if (batch.length < 1000) break;
   }
@@ -50,8 +52,7 @@ async function fetchCityRentals(patterns: string[]): Promise<CrawlableRental[]> 
 }
 
 export async function loadCitySeoHead(cityParam: string, filterSlug?: string): Promise<CitySeoHead | null> {
-  if (typeof window !== "undefined") return null;
-  try {
+
     const raw = decodeURIComponent(cityParam).toLowerCase();
     const slug = pageSlug(raw);
     if (!slug) return null;
@@ -75,9 +76,6 @@ export async function loadCitySeoHead(cityParam: string, filterSlug?: string): P
       canonical: `${SITE}${path}`,
       schema: page.schema,
     };
-  } catch {
-    return null;
-  }
 }
 
 export function citySeoHeadTags(seo: CitySeoHead | null | undefined) {
@@ -90,6 +88,8 @@ export function citySeoHeadTags(seo: CitySeoHead | null | undefined) {
       { property: "og:title", content: seo.title },
       { property: "og:description", content: seo.description },
       { property: "og:url", content: seo.canonical },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: seo.title },
       { name: "twitter:description", content: seo.description },
     ],
