@@ -1,3 +1,5 @@
+import { fetchProviderPage } from "@/lib/providerPage";
+import { PROPERTY_LIST_COLUMNS, restoreListingImages } from "@/lib/propertyProjection";
 import { useMemo } from "react";
 import { useParams, Link, Navigate } from "@/lib/router-compat";
 import Header from "@/components/layout/Header";
@@ -84,16 +86,10 @@ const VerhuizenVanNaar = () => {
   const { data: topListings, isLoading: l3 } = useQuery({
     queryKey: ["verhuizen-listings", slugTo],
     queryFn: async () => {
-      const { data } = await supabase
-        .from("properties")
-        .select("*")
-        .eq("status", "actief")
-        .eq("listing_type", "huur")
-        .ilike("city", `%${cityTo}%`)
-        .order("provider_priority", { ascending: true })
-        .order("created_at", { ascending: false })
-        .limit(6);
-      return data || [];
+      const result = await fetchProviderPage((head) => supabase.from("properties")
+        .select(head ? "id" : PROPERTY_LIST_COLUMNS, { count: "exact", head })
+        .eq("status", "actief").eq("listing_type", "huur").ilike("city", `%${cityTo}%`), 0, 6);
+      return result.properties.map(restoreListingImages);
     },
   });
 

@@ -1,3 +1,5 @@
+import { orderProviderListings } from "@/lib/providerOrder";
+import { fetchProviderPage } from "@/lib/providerPage";
 import { pickScopedProperty, type LookupScope } from "@/lib/propertyLookup";
 import { useQuery, useInfiniteQuery, useMutation, useQueryClient, queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -31,41 +33,14 @@ interface PropertyFilters {
 
 export type SortOption = "newest" | "price_asc" | "price_desc";
 
-const sortConfig = (sortBy?: SortOption): { column: string; ascending: boolean } => {
-  switch (sortBy) {
-    case "price_asc":
-      return { column: "price", ascending: true };
-    case "price_desc":
-      return { column: "price", ascending: false };
-    default:
-      return { column: "created_at", ascending: false };
-  }
-};
-
 const DEFAULT_BATCH_SIZE = 1000;
 // Harde bovengrens voor "alles ophalen"-modi zodat een groeiende tabel nooit tot timeouts leidt.
 const MAX_FULL_ROWS = 6000;
 const MAX_MAP_ROWS = 15000;
 
 
-// Woningen uit de Huurzone.nl-feed (provider_priority = 0) staan altijd bovenaan in elke sortering.
-
-// Batches worden op primary key opgehaald (goedkoop, geen sort van de hele tabel per batch)
-// en daarna client-side gesorteerd op provider_priority + gekozen sortering.
-const sortPropertiesClientSide = <T extends { provider_priority?: number | null; created_at?: string | null; price?: number | null }>(
-  rows: T[],
-  sortBy?: SortOption
-): T[] => {
-  const { column, ascending } = sortConfig(sortBy);
-  return [...rows].sort((a, b) => {
-    const fp = (a.provider_priority ?? 999) - (b.provider_priority ?? 999);
-    if (fp !== 0) return fp;
-    const av = column === "price" ? Number(a.price ?? 0) : new Date(a.created_at ?? 0).getTime();
-    const bv = column === "price" ? Number(b.price ?? 0) : new Date(b.created_at ?? 0).getTime();
-    return ascending ? av - bv : bv - av;
-  });
-};
-
+// Shared ordering for already-loaded map and complete result sets.
+const sortPropertiesClientSide = orderProviderListings;
 
 const applyPropertyFilters = <T,>(query: T, filters?: PropertyFilters) => {
   let q: any = query;
@@ -111,47 +86,29 @@ export const useProperties = (filters?: PropertyFilters) => {
         const page = filters?.page || 1;
         const pageSize = filters?.pageSize || 12;
         const from = (page - 1) * pageSize;
-        const to = from + pageSize - 1;
-
-        let query = supabase
-          .from("properties")
-          .select(PROPERTY_LIST_COLUMNS as string, { count: "exact" })
-          .order("provider_priority", { ascending: true })
-          .order(sortConfig(filters?.sortBy).column, { ascending: sortConfig(filters?.sortBy).ascending })
-          .order("id", { ascending: true })
-          .range(from, to);
-
-        query = applyPropertyFilters(query, filters);
-
-        const { data, error, count } = await query.overrideTypes<PropertyListRow[], { merge: false }>();
-        if (error) throw error;
-
-        return { properties: ((data || []) as PropertyListRow[]).map(restoreListingImages), totalCount: count || 0 };
+        const result = await fetchProviderPage(
+          (head) => applyPropertyFilters(supabase.from("properties")
+            .select(head ? "id" : PROPERTY_LIST_COLUMNS, { count: "exact", head }), filters),
+          from, pageSize, filters?.sortBy,
+        );
+        return { properties: result.properties.map(restoreListingImages), totalCount: result.totalCount };
       }
 
-      // Full mode (all rows) - fetch in batches to avoid 1000-row API limit.
-      // Batches worden op id gesorteerd (pk-index) zodat Postgres niet per batch
-      // de volledige resultaatset hoeft te sorteren; sortering gebeurt client-side.
+      // Full mode keeps bounded batches in global provider order too, so a cap
+      // cannot select an arbitrary id subset before preferred providers.
       const allProperties: Property[] = [];
       let from = 0;
 
       while (from < MAX_FULL_ROWS) {
         const batchSize = Math.min(DEFAULT_BATCH_SIZE, MAX_FULL_ROWS - from);
-        let batchQuery = supabase
-          .from("properties")
-          .select(PROPERTY_LIST_COLUMNS as string)
-          .order("id", { ascending: true })
-          .range(from, from + batchSize - 1);
-
-        batchQuery = applyPropertyFilters(batchQuery, filters);
-
-        const { data, error } = await batchQuery.overrideTypes<PropertyListRow[], { merge: false }>();
-        if (error) throw error;
-        if (!data || data.length === 0) break;
-
-        allProperties.push(...((data || []) as PropertyListRow[]).map(restoreListingImages));
-
-        if (data.length < batchSize) break;
+        const result = await fetchProviderPage(
+          (head) => applyPropertyFilters(supabase.from("properties")
+            .select(head ? "id" : PROPERTY_LIST_COLUMNS, { count: "exact", head }), filters),
+          from, batchSize, filters?.sortBy,
+        );
+        if (result.properties.length === 0) break;
+        allProperties.push(...result.properties.map(restoreListingImages));
+        if (result.properties.length < batchSize) break;
         from += batchSize;
       }
 
@@ -168,22 +125,12 @@ export const useInfiniteProperties = (filters?: Omit<PropertyFilters, "page" | "
     queryKey: ["infinite-properties", filters],
     queryFn: async ({ pageParam = 1 }) => {
       const from = (pageParam - 1) * pageSize;
-      const to = from + pageSize - 1;
-
-      let query = supabase
-        .from("properties")
-        .select(PROPERTY_LIST_COLUMNS as string, { count: "exact" })
-        .order("provider_priority", { ascending: true })
-        .order("created_at", { ascending: false })
-        .order("id", { ascending: true })
-        .range(from, to);
-
-      query = applyPropertyFilters(query, { ...filters, page: pageParam, pageSize });
-
-      const { data, error, count } = await query.overrideTypes<PropertyListRow[], { merge: false }>();
-      if (error) throw error;
-
-      return { properties: ((data || []) as PropertyListRow[]).map(restoreListingImages), totalCount: count || 0, page: pageParam };
+      const result = await fetchProviderPage(
+        (head) => applyPropertyFilters(supabase.from("properties")
+          .select(head ? "id" : PROPERTY_LIST_COLUMNS, { count: "exact", head }), filters),
+        from, pageSize, filters?.sortBy,
+      );
+      return { properties: result.properties.map(restoreListingImages), totalCount: result.totalCount, page: pageParam };
     },
     getNextPageParam: (lastPage) => {
       const totalPages = Math.ceil(lastPage.totalCount / pageSize);
@@ -422,22 +369,12 @@ export const useFeaturedProperties = (listingType: "huur" | "koop" | "all" = "hu
   return useQuery({
     queryKey: ["featured-properties", listingType],
     queryFn: async () => {
-      let query = supabase
-        .from("properties")
-        .select(PROPERTY_LIST_COLUMNS as string)
-        .eq("status", "actief");
-
-      if (listingType !== "all") {
-        query = query.eq("listing_type", listingType);
-      }
-
-      const { data, error } = await query
-        .order("provider_priority", { ascending: true })
-        .order("created_at", { ascending: false })
-        .limit(12).overrideTypes<PropertyListRow[], { merge: false }>();
-
-      if (error) throw error;
-      return ((data || []) as PropertyListRow[]).map(restoreListingImages);
+      const result = await fetchProviderPage((head) => {
+        let query = supabase.from("properties").select(head ? "id" : PROPERTY_LIST_COLUMNS, { count: "exact", head }).eq("status", "actief");
+        if (listingType !== "all") query = query.eq("listing_type", listingType);
+        return query;
+      }, 0, 12);
+      return result.properties.map(restoreListingImages);
     },
   });
 };
@@ -447,22 +384,13 @@ export const useSimilarProperties = (currentId: string, city: string, listingTyp
     queryKey: ["similar-properties", currentId, city, listingType],
     queryFn: async () => {
       const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-      let query = supabase
-        .from("properties")
-        .select(PROPERTY_LIST_COLUMNS as string)
-        .eq("status", "actief")
-        .eq("city", city)
-        .eq("listing_type", listingType as ListingType)
-        .order("provider_priority", { ascending: true })
-        .order("created_at", { ascending: false })
-        .limit(4);
-      if (currentId && uuidRegex.test(currentId)) {
-        query = query.neq("id", currentId);
-      }
-      const { data, error } = await query.overrideTypes<PropertyListRow[], { merge: false }>();
-
-      if (error) throw error;
-      return ((data || []) as PropertyListRow[]).map(restoreListingImages);
+      const result = await fetchProviderPage((head) => {
+        let query = supabase.from("properties").select(head ? "id" : PROPERTY_LIST_COLUMNS, { count: "exact", head })
+          .eq("status", "actief").eq("city", city).eq("listing_type", listingType as ListingType);
+        if (currentId && uuidRegex.test(currentId)) query = query.neq("id", currentId);
+        return query;
+      }, 0, 4);
+      return result.properties.map(restoreListingImages);
     },
     enabled: !!currentId && !!city && !!listingType,
   });
@@ -591,21 +519,12 @@ export const useNearbyProperties = (
   return useQuery({
     queryKey: ["nearby-properties", cityName, listingType, limit],
     queryFn: async () => {
-      let query = supabase
-        .from("properties")
-        .select(PROPERTY_LIST_COLUMNS as string)
-        .eq("status", "actief")
-        .order("provider_priority", { ascending: true })
-        .order("created_at", { ascending: false })
-        .limit(limit);
-
-      if (listingType) {
-        query = query.eq("listing_type", listingType as ListingType);
-      }
-
-      const { data, error } = await query.overrideTypes<PropertyListRow[], { merge: false }>();
-      if (error) throw error;
-      return ((data || []) as PropertyListRow[]).map(restoreListingImages);
+      const result = await fetchProviderPage((head) => {
+        let query = supabase.from("properties").select(head ? "id" : PROPERTY_LIST_COLUMNS, { count: "exact", head }).eq("status", "actief");
+        if (listingType) query = query.eq("listing_type", listingType as ListingType);
+        return query;
+      }, 0, limit);
+      return result.properties.map(restoreListingImages);
     },
     enabled: enabled && !!cityName,
     staleTime: 60 * 1000,

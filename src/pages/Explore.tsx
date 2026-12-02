@@ -1,3 +1,4 @@
+import { orderProviderListings } from "@/lib/providerOrder";
 import { useState, useMemo, useEffect, useRef, useCallback, lazy, Suspense } from "react";
 import { useSearchParams } from "@/lib/router-compat";
 import Header from "@/components/layout/Header";
@@ -174,9 +175,7 @@ const ExplorePage = () => {
         ) <= distanceKm
       );
     });
-    if (sortBy === "price_asc") return [...nearby].sort((a, b) => (a.price ?? 0) - (b.price ?? 0));
-    if (sortBy === "price_desc") return [...nearby].sort((a, b) => (b.price ?? 0) - (a.price ?? 0));
-    return nearby;
+    return orderProviderListings(nearby, sortBy);
   }, [paginatedList, mapData, postcodeCoords, distanceKm, sortBy, matchesSelection]);
 
   // Map properties from the lightweight query

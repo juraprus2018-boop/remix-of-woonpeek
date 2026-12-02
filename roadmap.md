@@ -69,3 +69,7 @@
   - Regel: bezoekers krijgen buurtvoorzieningen voor een woning, niet rechtstreekse toegang tot de volledige tijdelijke opslag.
   - Gelezen: PropertyDetail, NearbyAmenities, de publieke voorzieningenservice en de databasepolicy. Geen cachegebruik in achtergrondfuncties of databasefuncties gevonden; de woningpagina gebruikt sessieopslag en de aparte service.
   - Controle: databaseprivileges voor anon/authenticated ingetrokken en publieke policy verwijderd; SQL-regressiecontrole opgeslagen.
+
+# Afwisselend woningaanbod
+- [x] Huurzone en Huurwoningen.nl afwisselen vóór overige aanbieders in algemene openbare overzichten; thematische top-10-ranglijsten en eigen makelaarsaanbod behouden hun inhoudelijke selectie.
+- [x] 18 tests geslaagd; homepage, zoeken, Amersfoort en huis-huren met echte woningen gecontroleerd, inclusief tweede reeks op zoeken en Amersfoort zonder duplicaten of runtimefouten. Niet gepubliceerd.

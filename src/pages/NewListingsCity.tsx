@@ -1,3 +1,5 @@
+import { fetchProviderPage } from "@/lib/providerPage";
+import { PROPERTY_LIST_COLUMNS, restoreListingImages } from "@/lib/propertyProjection";
 import { useMemo, useState } from "react";
 import { propertyUrl } from "@/lib/propertyUrl";
 import { useParams, Link } from "@/lib/router-compat";
@@ -53,26 +55,13 @@ const NewListingsCity = () => {
   const { data, isLoading } = useQuery({
     queryKey: ["new-listings-city", citySlug, startIso, endIso, currentPage],
     queryFn: async () => {
-      const from = (currentPage - 1) * pageSize;
-      const to = from + pageSize - 1;
-
-      let query = supabase
-        .from("properties")
-        .select("*", { count: "exact" })
-        .eq("status", "actief")
-        .gte("created_at", startIso)
-        .lt("created_at", endIso)
-        .order("provider_priority", { ascending: true })
-        .order("created_at", { ascending: false })
-        .range(from, to);
-
-      if (citySlug) {
-        query = query.ilike("city", `%${cityName}%`);
-      }
-
-      const { data, error, count } = await query;
-      if (error) throw error;
-      return { properties: (data ?? []) as Property[], totalCount: count ?? 0 };
+      const result = await fetchProviderPage((head) => {
+        let query = supabase.from("properties").select(head ? "id" : PROPERTY_LIST_COLUMNS, { count: "exact", head })
+          .eq("status", "actief").gte("created_at", startIso).lt("created_at", endIso);
+        if (citySlug) query = query.ilike("city", `%${cityName}%`);
+        return query;
+      }, (currentPage - 1) * pageSize, pageSize);
+      return { properties: result.properties.map(restoreListingImages), totalCount: result.totalCount };
     },
     staleTime: 5 * 60 * 1000,
   });

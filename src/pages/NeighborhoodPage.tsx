@@ -1,3 +1,5 @@
+import { fetchProviderPage } from "@/lib/providerPage";
+import { PROPERTY_LIST_COLUMNS, restoreListingImages } from "@/lib/propertyProjection";
 import { useMemo } from "react";
 import { propertyUrl } from "@/lib/propertyUrl";
 import NeighborhoodReviews from "@/components/properties/NeighborhoodReviews";
@@ -41,17 +43,10 @@ const NeighborhoodPage = () => {
   const { data, isLoading } = useQuery({
     queryKey: ["neighborhood-properties", citySlug, neighborhoodSlug],
     queryFn: async () => {
-      const { data, error, count } = await supabase
-        .from("properties")
-        .select("*", { count: "exact" })
-        .eq("status", "actief")
-        .ilike("city", `%${cityName}%`)
-        .ilike("neighborhood", `%${neighborhoodName}%`)
-        .order("provider_priority", { ascending: true })
-        .order("created_at", { ascending: false })
-        .limit(100);
-      if (error) throw error;
-      return { properties: (data ?? []) as Property[], totalCount: count ?? 0 };
+      const result = await fetchProviderPage((head) => supabase.from("properties")
+        .select(head ? "id" : PROPERTY_LIST_COLUMNS, { count: "exact", head })
+        .eq("status", "actief").ilike("city", `%${cityName}%`).ilike("neighborhood", `%${neighborhoodName}%`), 0, 100);
+      return { properties: result.properties.map(restoreListingImages), totalCount: result.totalCount };
     },
     enabled: !!citySlug && !!neighborhoodSlug,
   });

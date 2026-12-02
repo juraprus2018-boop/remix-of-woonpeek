@@ -1,3 +1,5 @@
+import { fetchProviderPage } from "@/lib/providerPage";
+import { PROPERTY_LIST_COLUMNS, restoreListingImages } from "@/lib/propertyProjection";
 import { useParams, Link } from "@/lib/router-compat";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -36,15 +38,10 @@ const MakelaarPage = () => {
         .ilike("source_site", `%${realtor.name.split(" ")[0]}%`)
         .limit(24);
       if (data && data.length > 0) return data;
-      const { data: cityData } = await supabase
-        .from("properties")
-        .select("*")
-        .eq("city", realtor.city)
-        .eq("status", "actief")
-        .order("provider_priority", { ascending: true })
-        .order("created_at", { ascending: false })
-        .limit(12);
-      return cityData ?? [];
+      const result = await fetchProviderPage((head) => supabase.from("properties")
+        .select(head ? "id" : PROPERTY_LIST_COLUMNS, { count: "exact", head })
+        .eq("city", realtor.city).eq("status", "actief"), 0, 12);
+      return result.properties.map(restoreListingImages);
     },
   });
 
