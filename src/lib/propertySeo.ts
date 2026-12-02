@@ -2,6 +2,8 @@ import type { Database } from "@/integrations/supabase/types";
 import { normalizePropertyDetail } from "@/lib/propertyDetailData";
 import { propertyFacts } from "@/lib/propertyFacts";
 import { propertyPath } from "@/lib/propertyUrl";
+import { seoLanguagePolicy } from "@/lib/seoLanguagePolicy";
+import type { Locale } from "@/lib/brand";
 
 type Property = Database["public"]["Tables"]["properties"]["Row"];
 
@@ -30,16 +32,18 @@ export function propertySeo(raw: Property) {
   return { title, description, canonicalPath, image: image && /^https:\/\//.test(image) ? image : undefined };
 }
 
-export function propertyHead(raw: Property | null) {
+export function propertyHead(raw: Property | null, locale: Locale = "nl") {
   if (!raw) {
     return { meta: [{ title: "Woning niet gevonden | Woonaanbod NL" }, { name: "robots", content: "noindex" }] };
   }
   const seo = propertySeo(raw);
   const url = `${SITE}${seo.canonicalPath}`;
+  const policy = seoLanguagePolicy(locale === "nl" ? seo.canonicalPath : `/${locale}${seo.canonicalPath}`, url);
   return {
     meta: [
       { title: seo.title },
       { name: "description", content: seo.description },
+      { name: "robots", content: policy.noindex ? "noindex, follow" : "index, follow, max-image-preview:large" },
       { property: "og:title", content: seo.title },
       { property: "og:description", content: seo.description },
       { property: "og:type", content: "website" },
@@ -49,6 +53,6 @@ export function propertyHead(raw: Property | null) {
         ? [{ property: "og:image", content: seo.image }, { name: "twitter:image", content: seo.image }]
         : []),
     ],
-    links: [{ rel: "canonical", href: url }],
+    links: [{ rel: "canonical", href: policy.canonical }, ...policy.alternates.map(({ hrefLang, href }) => ({ rel: "alternate", hrefLang, href }))],
   };
 }

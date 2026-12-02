@@ -46,9 +46,10 @@ Via het door de gebruiker gekozen tweede Google-account en de geverifieerde dome
 - Geen databasewijzigingen, migraties of deployments.
 
 ## Nog niet afgerond
+- Tweede uitvoeringsronde afgerond voor zoek-SSR en Nederlandse taalindexatiepolicy; bewijs en resterende routetypen staan in SEO-GEO-fase-2.md. Niet het volledige masterplan.
 - Complete inventarisatie van provincie-, buurt-, postcode-, pers-, rapport-, rekentool- en overige landingsroutes.
-- SSR op zoekpagina met URL-filters, pers en andere bronafhankelijke paginatypes.
-- Volledige taalinhoud, wederkerig hreflang en toepassen van de bestaande taalindexatiepolicy; de huidige taalpagina's zijn niet allemaal inhoudelijk vertaald.
+- SSR op pers en andere bronafhankelijke paginatypes, waaronder postcode en buurt. Zoekpagina met URL-filters is nu vooraf geladen en gecontroleerd.
+- Volledige taalinhoud en verdere controle van alle eigen route-heads; de bestaande Nederlandse taalindexatiepolicy is nu toegepast in SEOHead en de openbare woningdetail-/expat-heads. De huidige taalpagina's zijn niet allemaal inhoudelijk vertaald.
 - Herontwerp of uitbreiding van SEO-beheer met echte auditresultaten, filters en CSV-export.
 - Automatische controles van alle sitemapbestanden, afbeeldingen, orphan links en schema-semantiek.
 - Nieuwe unieke rapporten en inhoudelijke GEO-uitbreidingen; geen rankinggaranties of fictieve cijfers.

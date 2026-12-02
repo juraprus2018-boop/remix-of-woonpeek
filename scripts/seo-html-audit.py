@@ -11,6 +11,10 @@ from bs4 import BeautifulSoup
 BASE = sys.argv[1].rstrip('/') if len(sys.argv) > 1 else 'http://localhost:8080'
 PATHS = ['/', '/huurwoningen', '/koopwoningen', '/huurwoningen/amersfoort',
          '/huurwoningen/leiden/appartement', '/huis-huren', '/blog', '/woningmarkt', '/en', '/de', '/fr',
+         '/woning-zoeken', '/woning-zoeken?locatie=Leiden&aanbod=huur&min_prijs=800&max_prijs=1200',
+         '/en/huurwoningen/leiden', '/de/huurwoningen/leiden', '/fr/huurwoningen/leiden',
+         '/en/woning-zoeken?locatie=Leiden&aanbod=huur&max_prijs=1200',
+         '/en/expat-housing', '/de/expat-housing', '/fr/expat-housing',
          '/huurwoningen/geen-bestaande-stad-xyz', '/huurwoningen/leiden/onbekend-filter', '/blog/niet-bestaand-artikel']
 
 
@@ -26,13 +30,21 @@ def inspect(path):
     if len(soup.find_all('h1')) != 1:
         errors.append('h1_count')
     canonicals = [tag.get('href') for tag in soup.select('link[rel=canonical]')]
-    if not missing and canonicals != ['https://www.woonaanbod-nl.nl' + ('' if path == '/' else path)]:
+    bare = path.split('?')[0].rstrip('/')
+    translated = bare.split('/')[1] in ['en', 'de', 'fr'] if bare else False
+    if translated:
+        bare = '/' + '/'.join(bare.split('/')[2:])
+    if not missing and canonicals != ['https://www.woonaanbod-nl.nl' + ('' if bare in ['', '/'] else bare)]:
         errors.append('canonical')
-    if path in ['/', '/huurwoningen', '/koopwoningen', '/huurwoningen/amersfoort', '/huurwoningen/leiden/appartement', '/huis-huren', '/en', '/de', '/fr']:
+    if not missing and (path in ['/', '/huurwoningen', '/koopwoningen', '/huurwoningen/amersfoort', '/huurwoningen/leiden/appartement', '/huis-huren', '/en', '/de', '/fr'] or 'woning-zoeken' in path or '/huurwoningen/leiden' in path):
         if not soup.select('a:has(> article)'):
             errors.append('missing_initial_listing_html')
     if missing and not any('noindex' in (tag.get('content') or '') for tag in soup.select('meta[name=robots]')):
         errors.append('missing_404_noindex')
+    if (translated or '?' in path) and not any('noindex' in (tag.get('content') or '') for tag in soup.select('meta[name=robots]')):
+        errors.append('missing_exclusion_noindex')
+    if any(tag.get('hreflang') not in ['nl', 'x-default'] for tag in soup.select('link[hreflang]')):
+        errors.append('unsupported_hreflang')
     for tag in soup.select('script[type="application/ld+json"]'):
         try:
             json.loads(tag.string or tag.get_text())

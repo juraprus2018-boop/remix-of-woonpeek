@@ -50,7 +50,7 @@ const WEBSITE_LD = {
   publisher: { "@id": `${SITE}/#organization` },
   potentialAction: {
     "@type": "SearchAction",
-    target: `${SITE}/zoeken?locatie={search_term_string}`,
+    target: `${SITE}/woning-zoeken?locatie={search_term_string}`,
     "query-input": "required name=search_term_string",
   },
 };

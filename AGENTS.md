@@ -37,3 +37,5 @@
 - Public homepage and listing loaders prefetch the same shared query options used by their components, so SSR includes real cards and hydration reuses the first page without duplicate fetching.
 - Canonical URLs pass through seoUrl to strip tracking, fragments and trailing slashes; absent social images stay absent instead of falling back to brand artwork.
 - Landing filters are parsed once in landingFilters for loaders and pages; manual SEO HTML checks run with at most two concurrent requests and never infer Google indexation from HTML.
+- Search SSR and interactive list queries share searchFilters and city-name query options, so URL budgets, income caps and fuzzy city matching produce the same first-page cache key.
+- SEOHead and property heads apply seoLanguagePolicy to canonical, robots and alternates in both server HTML and hydration, so translated pages cannot silently acquire conflicting crawl directives.

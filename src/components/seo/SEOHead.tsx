@@ -1,9 +1,10 @@
 import { useEffect } from "react";
 import { useRouterState } from "@tanstack/react-router";
 import { useLocation } from "@/lib/router-compat";
-import { SUPPORTED_LOCALES, DEFAULT_LOCALE, CANONICAL_URL, type Locale } from "@/lib/brand";
+import { CANONICAL_URL } from "@/lib/brand";
 import { stripLocale, withLocale, getLocaleFromPath } from "@/lib/locale";
-import { canonicalUrl, shareImageUrl } from "@/lib/seoUrl";
+import { shareImageUrl } from "@/lib/seoUrl";
+import { seoLanguagePolicy } from "@/lib/seoLanguagePolicy";
 
 interface SEOHeadProps {
   title: string;
@@ -30,26 +31,17 @@ const setMeta = (property: string, content: string) => {
 };
 
 /** Replace all hreflang alternates so they always reflect the current page. */
-const setHreflangAlternates = (pathname: string) => {
+const setHreflangAlternates = (pathname: string, canonical: string, noindex: boolean) => {
   document
     .querySelectorAll('link[rel="alternate"][hreflang]')
     .forEach((el) => el.parentElement?.removeChild(el));
-  const bare = stripLocale(pathname);
-  const base = CANONICAL_URL || "";
-  SUPPORTED_LOCALES.forEach((lng) => {
-    const path = withLocale(bare, lng as Locale);
+  seoLanguagePolicy(pathname, canonical, noindex).alternates.forEach(({ hrefLang, href }) => {
     const link = document.createElement("link");
     link.setAttribute("rel", "alternate");
-    link.setAttribute("hreflang", lng);
-    link.setAttribute("href", base + path);
+    link.setAttribute("hreflang", hrefLang);
+    link.setAttribute("href", href);
     document.head.appendChild(link);
   });
-  // x-default → Dutch (primary market)
-  const xDefault = document.createElement("link");
-  xDefault.setAttribute("rel", "alternate");
-  xDefault.setAttribute("hreflang", "x-default");
-  xDefault.setAttribute("href", base + withLocale(bare, DEFAULT_LOCALE));
-  document.head.appendChild(xDefault);
 };
 
 /** Inject (or replace) a JSON-LD script tag identified by a stable id. */
@@ -85,29 +77,13 @@ const SEOHead = ({ title, description, canonical, ogImage, ogType = "website", n
       robotsEl.setAttribute("name", "robots");
       document.head.appendChild(robotsEl);
     }
-    robotsEl.setAttribute("content", noindex ? "noindex, follow" : "index, follow, max-image-preview:large");
+    const policy = seoLanguagePolicy(location.pathname, canonicalPathOf(canonical || location.pathname), noindex);
+    robotsEl.setAttribute("content", policy.noindex ? "noindex, follow" : "index, follow, max-image-preview:large");
 
-    // Canonical: prefix with current locale so each language has its own canonical.
+    // The Dutch version owns the canonical; translated experiences remain noindex.
     const locale = getLocaleFromPath(location.pathname);
     const baseUrl = CANONICAL_URL || "";
-    // Defensive: accept absolute URLs, protocol-relative URLs or paths.
-    const toPath = (value: string) => {
-      let v = value.trim();
-      if (!v) return "/";
-      if (/^\/\//.test(v)) v = `https:${v}`;
-      if (/^https?:\/\//i.test(v)) {
-        try {
-          const u = new URL(v);
-          v = `${u.pathname}${u.search}${u.hash}`;
-        } catch {
-          v = v.replace(/^https?:\/\/[^/]*/i, "") || "/";
-        }
-      }
-      if (!v.startsWith("/")) v = `/${v}`;
-      return v;
-    };
-    const bareSource = stripLocale(toPath(canonical || location.pathname));
-    const resolvedCanonical = canonicalUrl(withLocale(bareSource, locale));
+    const resolvedCanonical = policy.canonical;
 
 
     let canonicalEl = document.querySelector('link[rel="canonical"]');
@@ -118,7 +94,7 @@ const SEOHead = ({ title, description, canonical, ogImage, ogType = "website", n
     }
     canonicalEl.setAttribute("href", resolvedCanonical);
 
-    setHreflangAlternates(location.pathname);
+    setHreflangAlternates(location.pathname, resolvedCanonical, policy.noindex);
 
     setMeta("og:title", title);
     setMeta("og:description", description);
@@ -149,7 +125,7 @@ const SEOHead = ({ title, description, canonical, ogImage, ogType = "website", n
     setNamedMeta("ICBM", geoPosition ? `${geoPosition.lat}, ${geoPosition.lng}` : null);
 
     // Auto WebPage JSON-LD tied to Organization + WebSite on every route.
-    if (!noindex) {
+    if (!policy.noindex) {
       const orgId = `${baseUrl || "https://www.woonaanbod-nl.nl"}/#organization`;
       const siteId = `${baseUrl || "https://www.woonaanbod-nl.nl"}/#website`;
       setJsonLd("seo-jsonld-webpage", {
@@ -203,6 +179,9 @@ const SEOHead = ({ title, description, canonical, ogImage, ogType = "website", n
         // Remove on home route
         document.getElementById("seo-jsonld-breadcrumbs")?.remove();
       }
+    } else {
+      document.getElementById("seo-jsonld-webpage")?.remove();
+      document.getElementById("seo-jsonld-breadcrumbs")?.remove();
     }
   }, [title, description, canonical, ogImage, ogType, noindex, geoPlacename, geoPosition?.lat, geoPosition?.lng, location.pathname, routeHasTitle]);
 
@@ -212,15 +191,16 @@ const SEOHead = ({ title, description, canonical, ogImage, ogType = "website", n
   // own title, description and canonical without JavaScript. Routes that already set
   // their own head() (woningpagina's, stadshubs) keep that and skip these.
   if (routeHasTitle) return null;
-  const ssrLocale = getLocaleFromPath(location.pathname);
-  const ssrCanonical = canonicalUrl(withLocale(stripLocale(canonicalPathOf(canonical || location.pathname)), ssrLocale));
+  const policy = seoLanguagePolicy(location.pathname, canonicalPathOf(canonical || location.pathname), noindex);
+  const ssrCanonical = policy.canonical;
   const ssrImage = shareImageUrl(ogImage);
   return (
     <>
       <title>{title}</title>
       <meta name="description" content={description} />
-      <meta name="robots" content={noindex ? "noindex, follow" : "index, follow, max-image-preview:large"} />
+      <meta name="robots" content={policy.noindex ? "noindex, follow" : "index, follow, max-image-preview:large"} />
       <link rel="canonical" href={ssrCanonical} />
+      {policy.alternates.map(({ hrefLang, href }) => <link key={hrefLang} rel="alternate" hrefLang={hrefLang} href={href} />)}
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />
       <meta property="og:url" content={ssrCanonical} />

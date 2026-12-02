@@ -125,6 +125,16 @@ export const propertiesOptions = (filters?: PropertyFilters) => {
 
 export const useProperties = (filters?: PropertyFilters) => useQuery(propertiesOptions(filters));
 
+export const searchCityNamesOptions = () => queryOptions({
+  queryKey: ["all-city-names"],
+  queryFn: async () => {
+    const { data, error } = await supabase.rpc("get_city_counts");
+    if (error) throw error;
+    return ((data ?? []) as { city: string }[]).map(row => row.city).filter(Boolean);
+  },
+  staleTime: 30 * 60 * 1000,
+});
+
 export const infinitePropertiesOptions = (filters?: Omit<PropertyFilters, "page" | "disablePagination"> & { pageSize?: number }) => {
   const pageSize = filters?.pageSize || 12;
   return infiniteQueryOptions({

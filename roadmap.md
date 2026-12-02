@@ -84,3 +84,5 @@
 
 - [x] Eerste SEO-ronde: SSR woningkaarten, bloginhoud, markttabellen, canonicals en 404s hersteld; 32 tests en 14 HTML-controles slagen; desktop/mobiel geverifieerd.
 - [ ] Uitgebreide audit verder uitvoeren volgens docs/SEO-GEO-voortgang.md; oorspronkelijke vijf fasen nog niet volledig afgerond.
+- [x] Tweede SEO-ronde: URL-zoekfilters vooraf laden, bestaande Nederlandse taalindexatiepolicy toepassen en aanvullende routetypen inventariseren.
+- [x] Tweede SEO-ronde: 44 regressietests, 23 HTML-controles en echte zoek-/woningflows op desktop en mobiel gecontroleerd; voortgang vastgelegd in docs/SEO-GEO-fase-2.md zonder publicatie.

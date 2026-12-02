@@ -93,7 +93,10 @@ export function citySeoHeadTags(seo: CitySeoHead | null | undefined) {
       { name: "twitter:title", content: seo.title },
       { name: "twitter:description", content: seo.description },
     ],
-    links: [{ rel: "canonical", href: seo.canonical }],
+    links: [{ rel: "canonical", href: seo.canonical }, ...(seo.indexable ? [
+      { rel: "alternate", hrefLang: "nl", href: seo.canonical },
+      { rel: "alternate", hrefLang: "x-default", href: seo.canonical },
+    ] : [])],
     scripts: [{ type: "application/ld+json", children: JSON.stringify(seo.schema).replace(/</g, "\\u003c") }],
   };
 }

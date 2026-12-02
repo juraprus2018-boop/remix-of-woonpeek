@@ -12,7 +12,11 @@ export const Route = createFileRoute("/")({
     { property: "og:url", content: "https://www.woonaanbod-nl.nl" },
     { name: "robots", content: "index, follow, max-image-preview:large" },
     { name: "twitter:card", content: "summary_large_image" },
-  ], links: [{ rel: "canonical", href: "https://www.woonaanbod-nl.nl" }] }),
+  ], links: [
+    { rel: "canonical", href: "https://www.woonaanbod-nl.nl" },
+    { rel: "alternate", hrefLang: "nl", href: "https://www.woonaanbod-nl.nl" },
+    { rel: "alternate", hrefLang: "x-default", href: "https://www.woonaanbod-nl.nl" },
+  ] }),
   loader: ({ context }) => context.queryClient.ensureQueryData(featuredPropertiesOptions()),
   component: Index,
 });

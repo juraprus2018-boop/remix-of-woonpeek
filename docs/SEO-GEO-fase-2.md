@@ -1,0 +1,37 @@
+# SEO/GEO, tweede uitvoeringsronde
+
+Datum: 2 december 2026. Geen publicatie uitgevoerd.
+
+## Afgerond
+- Zoekpagina en EN/DE/FR-varianten laden hun eerste 12 resultaten vooraf vanuit dezelfde query als de interactieve lijst. De bestaande budgetparser en inkomensgrens blijven leidend.
+- Stadscorrectie gebruikt in de loader dezelfde plaatsnamen en dezelfde fuzzy matching als in de browser.
+- De canonical van zoeken verwijst naar de bestaande `/woning-zoeken`, niet meer naar de oude redirect `/zoeken`. Tijdelijke URL-zoekfilters krijgen noindex,follow; de landelijke zoekpagina blijft indexeerbaar.
+- De bestaande Nederlandse indexatieafspraak wordt nu ook in runtime-HTML toegepast: EN/DE/FR blijven bruikbaar, krijgen noindex,follow en verwijzen canoniek naar hun Nederlandse tegenhanger. Er worden geen vreemde-taalalternatieven voor noindex-pagina's geadverteerd.
+- Nederlandse indexeerbare pagina's met SEOHead, de homepage, stadshubs en woningdetails geven alleen nl/x-default-alternatieven. Woningdetails en expatpagina's met eigen route-head nemen dezelfde uitsluiting over.
+- Het WebSite SearchAction verwijst naar `/woning-zoeken`.
+- Bronfouten tijdens de eerste zoekquery worden niet als nul woningen opgeslagen; de zoekpagina toont een foutmelding met opnieuw-proberenknop.
+
+## Gecontroleerd
+- Voor de wijziging: zoeken in Leiden met €800–€1200 gaf HTTP 200 maar geen woningkaarten in de eerste HTML; canonical wees naar `/zoeken`. Engelse Leiden-pagina en Engelse homepage waren indexeerbaar met eigen taalcanonical.
+- Na de wijziging: zoeken geeft 12 echte kaarten in de eerste HTML, de bestaande canonical en noindex bij URL-filters. De Engelse pagina's behouden hun inhoud, maar volgen de Nederlandse indexatieafspraak.
+- 44 tests in 10 bestanden geslaagd, inclusief budget, inkomensgrens, cache-overeenkomst, bronfouten, aanbiederafwisseling, stadmetadata en taalpolicy.
+- 23 HTML-controles zonder fouten voor status, title, H1, canonical, initiële kaarten waar vereist, taal-/zoekuitsluiting en parseerbare JSON-LD.
+- Browser op 1199×882 en 390×844: eerste 12 kaarten, alle gecontroleerde prijzen binnen €800–€1200, verder laden tot 47 zichtbare unieke kaarten, budget in URL behouden, geen horizontale overloop of runtimefouten. De totaaltelling was 57 bronadvertenties; de bestaande adresdeduplicatie verklaart dat dit geen 57 unieke kaarten hoeft te zijn.
+- Echte woning via de zoekresultaten geopend; Engelse versie gecontroleerd op noindex en Nederlandse canonical.
+- Laatste automatische compilatiecontrole: OK.
+
+## Aanvullende inventarisatie, niet als opgelost beschouwd
+De routeboom bevat 444 routebestanden, inclusief taalvarianten, technische routes en redirects. Dit is geen getal voor openbare of geïndexeerde pagina's.
+
+| Groep | Vastgesteld | Resterende controle |
+| --- | --- | --- |
+| Persoverzicht en persdetail | Eigen pagina's en publieke queries aanwezig; routes hebben nog geen loader. Detailquery slikt bronfout in. | Vooraf laden, ontbrekende persdetailpagina en bronfouten onderscheiden; datums en schema toetsen. |
+| Postcode | `/postcode/2311` geeft HTTP 200 en eigen metadata, maar geen initiële woninglinks in de steekproef. | Query vooraf laden en minimaal 6 actieve huurwoningen als indexatiecriterium aantonen. |
+| Buurt | `/buurt/leiden/binnenstad` geeft HTTP 200 en eigen metadata, maar geen initiële woninglinks in de steekproef. Query en buurtfacetten staan in de pagina. | Vooraf laden, foutstatus en huursteekproef toetsen. |
+| Rapporten en rekentools | Routes aanwezig; deze ronde niet inhoudelijk of volledig gecontroleerd. | Eigen titels/schema, steekproeven, bronvermelding en interne links per paginatype. |
+| Taalinhoud | Bestaande vaste vertalingen behouden; sommige inhoud blijft Nederlands of Engels. | Inhoudelijke vertaling apart beoordelen; geen automatische AI-vertaling toegevoegd. |
+| Sitemap en statische hosting | Deze ronde geen generator of publicatie gewijzigd. | Werkelijke productie-HTML voor postcode/buurt/filter en samenhang met sitemap controleren; huidige preview-SSR is geen bewijs voor gepubliceerde statische bestanden. |
+
+Het volledige SEO/GEO-masterplan blijft open. De volgende inhoudelijke stap is pers-, postcode- en buurtpagina's vooraf laden met betrouwbare indexatiecriteria, daarna schema- en interne-linkcontroles uitbreiden.
+
+De wijzigingen bereiken het eigen domein pas na publiceren. Geen Google-indexatie of rankingverbetering geclaimd.

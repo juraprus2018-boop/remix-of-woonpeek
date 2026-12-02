@@ -8,7 +8,7 @@ import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import SEOHead from "@/components/seo/SEOHead";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useInfiniteProperties, useFilterFacets, useMapProperties } from "@/hooks/useProperties";
+import { infinitePropertiesOptions, searchCityNamesOptions, useFilterFacets, useMapProperties } from "@/hooks/useProperties";
 import { Search, SlidersHorizontal, List, Map as MapIcon, Loader2, Share2, Check } from "lucide-react";
 import { clientOnlyLazy } from "@/lib/clientOnly";
 const ExploreMap = clientOnlyLazy(() => import("@/components/explore/ExploreMap"));
@@ -29,10 +29,10 @@ import AdSlot from "@/components/ads/AdSlot";
 import HuurzoneTip from "@/components/ads/HuurzoneTip";
 import { toast } from "@/hooks/use-toast";
 import { useTranslation } from "react-i18next";
-import { readSearchBudget, writeSearchBudget } from "@/lib/searchBudget";
+import { writeSearchBudget } from "@/lib/searchBudget";
+import { readSearchFilters, searchPropertyFilters } from "@/lib/searchFilters";
 import { matchCity } from "@/lib/fuzzyCity";
-import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { useSuspenseQuery, useSuspenseInfiniteQuery } from "@tanstack/react-query";
 
 const EMPTY_FILTERS: SearchFilterValues = {
   city: "",
@@ -50,29 +50,12 @@ const SearchPage = () => {
   const [viewMode, setViewMode] = useState<"list" | "map">("list");
   const [shareCopied, setShareCopied] = useState(false);
   const [commute, setCommute] = useState<CommuteValue | null>(null);
-  const pageSize = 12;
 
-  const [filters, setFilters] = useState<SearchFilterValues>({
-    ...EMPTY_FILTERS,
-    city: searchParams.get("locatie") || "",
-    propertyType: (searchParams.get("type") as SearchFilterValues["propertyType"]) || "",
-    listingType: (searchParams.get("aanbod") as SearchFilterValues["listingType"]) || "",
-    ...readSearchBudget(searchParams),
-    minBedrooms: searchParams.get("min_kamers") ? Number(searchParams.get("min_kamers")) : undefined,
-    grossIncome: searchParams.get("inkomen") ? Number(searchParams.get("inkomen")) : undefined,
-  });
+  const [filters, setFilters] = useState<SearchFilterValues>(() => readSearchFilters(searchParams));
 
   // Debounced city value for the actual query
   const [debouncedCity, setDebouncedCity] = useState(filters.city);
-  const { data: allCities = [] } = useQuery({
-    queryKey: ["all-city-names"],
-    queryFn: async () => {
-      const { data, error } = await supabase.rpc("get_city_counts");
-      if (error) throw error;
-      return ((data ?? []) as { city: string }[]).map((r) => r.city).filter(Boolean);
-    },
-    staleTime: 30 * 60 * 1000,
-  });
+  const { data: allCities } = useSuspenseQuery(searchCityNamesOptions());
   // Typfout in plaatsnaam (bv. "zouterwoude") wordt de juiste plaats; onbekende tekst blijft vrij zoeken.
   const searchCity = (debouncedCity && matchCity(debouncedCity, allCities)) || debouncedCity;
   const debounceRef = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -136,17 +119,9 @@ const SearchPage = () => {
     includeInactive: filters.includeInactive,
   });
 
-  const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteProperties({
-    city: searchCity || undefined,
-    propertyType: filters.propertyType || undefined,
-    listingType: applyIncomeCap && !filters.listingType ? "huur" : (filters.listingType || undefined),
-    maxPrice: effectiveMaxPrice,
-    minPrice: filters.minPrice,
-    minBedrooms: filters.minBedrooms,
-    minSurface: filters.minSurface,
-    includeInactive: filters.includeInactive,
-    pageSize,
-  });
+  const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } = useSuspenseInfiniteQuery(
+    infinitePropertiesOptions(searchPropertyFilters(filters, searchCity)),
+  );
   const properties = data?.pages.flatMap(p => p.properties) || [];
   const totalCount = data?.pages[0]?.totalCount || 0;
 
@@ -250,17 +225,9 @@ const SearchPage = () => {
     return t("meta.searchDesc", { total: totalCount, typeWord, loc: locPart });
   }, [debouncedCity, filters.listingType, totalCount, t]);
 
-  const canonicalUrl = useMemo(() => {
-    const params = new URLSearchParams();
-    if (debouncedCity) params.set("locatie", debouncedCity);
-    if (filters.listingType) params.set("aanbod", filters.listingType);
-    const qs = params.toString();
-    return `/zoeken${qs ? `?${qs}` : ""}`;
-  }, [debouncedCity, filters.listingType]);
-
   return (
     <div className="flex min-h-screen flex-col">
-      <SEOHead title={seoTitle} description={seoDescription} canonical={canonicalUrl} />
+      <SEOHead title={seoTitle} description={seoDescription} canonical="/woning-zoeken" noindex={searchParams.size > 0} />
       <Header />
       <main className="flex-1">
         <div className="container pt-4">

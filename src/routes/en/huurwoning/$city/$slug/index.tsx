@@ -12,7 +12,7 @@ export const Route = createFileRoute("/en/huurwoning/$city/$slug/")({
     if (!property) throw notFound();
     return property;
   },
-  head: ({ loaderData }) => propertyHead(loaderData ?? null),
+  head: ({ loaderData }) => propertyHead(loaderData ?? null, "en"),
   component: PropertyDetail,
   notFoundComponent: NotFound,
 });

@@ -11,6 +11,6 @@ export const Route = createFileRoute("/en/aanbod/$slug/")({
       return null;
     }
   },
-  head: ({ loaderData }) => propertyHead(loaderData ?? null),
+  head: ({ loaderData }) => propertyHead(loaderData ?? null, "en"),
   component: PropertyDetail,
 });

@@ -11,6 +11,8 @@ export const Route = createFileRoute("/en/expat-housing/")({
       meta: [
         { title },
         { name: "description", content: description },
+        { name: "robots", content: "noindex, follow" },
+        { name: "twitter:card", content: "summary" },
         { property: "og:title", content: title },
         { property: "og:description", content: description },
         { property: "og:url", content: url },
