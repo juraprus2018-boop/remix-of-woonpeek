@@ -3,7 +3,7 @@ import { useParams, Link } from "@/lib/router-compat";
 import type * as Leaflet from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { heatmapPropertiesOptions, isHeatmapIndexable } from "@/lib/rentalReportQueries";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import SEOHead from "@/components/seo/SEOHead";
@@ -32,22 +32,7 @@ const RentHeatmapPage = () => {
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<Leaflet.Map | null>(null);
 
-  const { data: properties, isLoading } = useQuery({
-    queryKey: ["heatmap-properties", citySlug],
-    queryFn: async () => {
-      const { data } = await supabase
-        .from("properties")
-        .select("price, postal_code, latitude, longitude, surface_area, listing_type")
-        .eq("status", "actief")
-        .eq("listing_type", "huur")
-        .ilike("city", `%${cityName}%`)
-        .not("postal_code", "is", null)
-        .not("latitude", "is", null)
-        .not("longitude", "is", null);
-      return data || [];
-    },
-    enabled: !!cityName,
-  });
+  const { data: properties, isLoading } = useQuery({ ...heatmapPropertiesOptions(citySlug), enabled: !!cityName });
 
   const aggregates = useMemo<PC4Agg[]>(() => {
     if (!properties?.length) return [];
@@ -179,7 +164,7 @@ const RentHeatmapPage = () => {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <SEOHead title={title} description={description} canonical={`/heatmap/${citySlug}`} />
+      <SEOHead title={title} description={description} canonical={`/heatmap/${citySlug}`} noindex={!isLoading && !isHeatmapIndexable(aggregates.map((a) => a.count))} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(datasetJsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
 

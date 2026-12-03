@@ -5,7 +5,7 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import SEOHead from "@/components/seo/SEOHead";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
-import { supabase } from "@/integrations/supabase/client";
+import { rentIndexSnapshotsOptions, rentIndexLiveOptions, isRentIndexIndexable } from "@/lib/rentalReportQueries";
 import { Skeleton } from "@/components/ui/skeleton";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Area, AreaChart } from "recharts";
 import { TrendingUp, TrendingDown, Minus, ArrowRight } from "lucide-react";
@@ -22,43 +22,8 @@ const RentIndexPage = () => {
   const { city: citySlug = "" } = useParams<{ city: string }>();
   const cityName = citySlugToName(citySlug);
 
-  const { data: snapshots, isLoading } = useQuery({
-    queryKey: ["rent-index", citySlug],
-    queryFn: async () => {
-      const { data } = await supabase
-        .from("rent_index_snapshots")
-        .select("*")
-        .eq("city_slug", citySlug)
-        .order("snapshot_month", { ascending: true })
-        .limit(36);
-      return data || [];
-    },
-  });
-
-  // Live current month from properties (fallback as latest data point)
-  const { data: liveStats } = useQuery({
-    queryKey: ["rent-index-live", citySlug],
-    queryFn: async () => {
-      const { data } = await supabase
-        .from("properties")
-        .select("price, surface_area")
-        .eq("status", "actief")
-        .eq("listing_type", "huur")
-        .ilike("city", `%${cityName}%`);
-      if (!data?.length) return null;
-      const prices = data.map((p) => Number(p.price)).filter((n) => n > 0).sort((a, b) => a - b);
-      const m2 = data.filter((p) => p.surface_area && p.price).map((p) => Number(p.price) / (p.surface_area as number));
-      return {
-        avg: Math.round(prices.reduce((s, n) => s + n, 0) / prices.length),
-        median: prices[Math.floor(prices.length / 2)],
-        min: prices[0],
-        max: prices[prices.length - 1],
-        sample: prices.length,
-        ppm2: m2.length ? Math.round(m2.reduce((s, n) => s + n, 0) / m2.length) : null,
-      };
-    },
-    enabled: !!cityName,
-  });
+  const { data: snapshots, isLoading } = useQuery(rentIndexSnapshotsOptions(citySlug));
+  const { data: liveStats, isLoading: liveLoading } = useQuery({ ...rentIndexLiveOptions(citySlug), enabled: !!cityName });
 
   const chartData = useMemo(() => {
     const arr = (snapshots || []).map((s) => ({
@@ -115,7 +80,7 @@ const RentIndexPage = () => {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <SEOHead title={title} description={description} canonical={`/huurprijs-index/${citySlug}`} />
+      <SEOHead title={title} description={description} canonical={`/huurprijs-index/${citySlug}`} noindex={!liveLoading && !isRentIndexIndexable(liveStats?.sample ?? 0)} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(datasetJsonLd) }} />
 
       <Header />
@@ -131,7 +96,7 @@ const RentIndexPage = () => {
               Huurprijs-index {cityName}
             </h1>
             <p className="mt-3 max-w-2xl text-muted-foreground">
-              De officiële huurprijs-index van {cityName}, elke maand opnieuw berekend op basis van het actieve aanbod. Vaste URL — bookmark deze pagina voor de maandelijkse update.
+              De officiële huurprijs-index van {cityName}, elke maand opnieuw berekend op basis van het actieve aanbod. Vaste URL: bookmark deze pagina voor de maandelijkse update.
             </p>
             <p className="mt-2 text-xs text-muted-foreground">Laatst bijgewerkt: {month} {year}</p>
           </div>

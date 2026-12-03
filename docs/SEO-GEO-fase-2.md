@@ -40,3 +40,10 @@ De wijzigingen bereiken het eigen domein pas na publiceren. Geen Google-indexati
 - Postcode laadt vooraf; ongeldige postcode geeft 404 in plaats van een clientredirect. /postcode/2311: 28 woningkaarten in eerste HTML, indexeerbaar.
 - Buurt laadt vooraf en krijgt noindex,follow onder 6 actieve huurwoningen. /buurt/leiden/binnenstad heeft 0 woningen en is nu noindex.
 - Open: rapporten en rekentools, schema- en interne-linkcontroles, sitemapsamenhang voor postcode/buurt in productie-HTML.
+
+## Fase 4 (3 december 2026)
+- Huurprijs-index en heatmap laden vooraf: Leiden toont gemiddelde € 1.676, mediaan € 1.745, € 28/m² en steekproef 207 in de eerste HTML; heatmap Leiden 14 postcodes.
+- Beide lazen eerder maximaal 1000 rijen en negeerden bronfouten; nu volledig gepagineerd per exacte stad en fouten worden niet als lege cijfers getoond.
+- Noindex onder 6 huurwoningen; heatmap ook pas met een postcode met minstens 3 prijzen (conform sitemapregel).
+- Rekentools (budgetcheck, huurprijs-check, hypotheek) zijn statisch en hadden al title, H1 en canonical.
+- Open: toplijst, cijfers en markt per stad vooraf laden; schema- en interne-linkcontroles.
