@@ -49,6 +49,7 @@ import {
   Ruler,
   Tag,
   X,
+  Lock,
 } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { useRecentlyViewed } from "@/hooks/useRecentlyViewed";
@@ -233,8 +234,14 @@ const PropertyDetail = () => {
     return listingType === "huur" ? `${formatted} per maand` : formatted;
   };
 
-  const nextImage = () => setCurrentImageIndex((prev) => (prev + 1) % images.length);
-  const prevImage = () => setCurrentImageIndex((prev) => (prev - 1 + images.length) % images.length);
+  // Teaser zoals huurportalen: na 3 foto's verwijst een vergrendelde dia naar de aanbieder.
+  const FREE_PHOTOS = 3;
+  const lockPhotos = Boolean(sourceInfo.source_url) && property.status === "actief" && images.length > FREE_PHOTOS;
+  const slideCount = lockPhotos ? FREE_PHOTOS + 1 : images.length;
+  const isLockSlide = lockPhotos && currentImageIndex >= FREE_PHOTOS;
+  const nextImage = () => setCurrentImageIndex((prev) => (prev + 1) % slideCount);
+  const prevImage = () => setCurrentImageIndex((prev) => (prev - 1 + slideCount) % slideCount);
+  const lockDescription = Boolean(sourceInfo.source_url) && property.status === "actief" && (property.description?.length ?? 0) > 200;
 
   const citySlugVal = property.city.toLowerCase().replace(/\s+/g, "-");
   const cityLabel = property.city || "Onbekende plaats";
@@ -510,7 +517,7 @@ const PropertyDetail = () => {
                       <button
                         key={idx}
                         type="button"
-                        onClick={() => { setLightboxOpen(true); setCurrentImageIndex(images[idx] ? idx : 0); }}
+                        onClick={() => { if (isLast && lockPhotos) { openSource(); return; } setLightboxOpen(true); setCurrentImageIndex(images[idx] ? idx : 0); }}
                         className="group relative overflow-hidden rounded-2xl border border-border"
                       >
                         <img
@@ -523,7 +530,14 @@ const PropertyDetail = () => {
                           className="h-[125px] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] sm:h-[164px] lg:h-[234px]"
                           onError={(e) => { e.currentTarget.src = propertyPlaceholder; }}
                         />
-                        {isLast && remaining > 0 && (
+                        {isLast && remaining > 0 && lockPhotos && (
+                          <span className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-background/60 p-2 text-center backdrop-blur-md">
+                            <Lock className="h-5 w-5 text-foreground" />
+                            <span className="text-xs font-bold text-foreground sm:text-sm">Nog {remaining} foto's</span>
+                            <span className="rounded-full bg-accent px-3 py-1 text-xs font-bold text-accent-foreground sm:text-sm">Bekijk bij {providerLabel}</span>
+                          </span>
+                        )}
+                        {isLast && remaining > 0 && !lockPhotos && (
                           <span className="absolute inset-0 flex items-center justify-center gap-2 bg-foreground/55 text-lg font-bold text-background backdrop-blur-[1px]">
                             <Search className="h-5 w-5" />
                             +{remaining}
@@ -573,12 +587,26 @@ const PropertyDetail = () => {
               <DialogDescription>Bekijk alle foto's</DialogDescription>
             </DialogHeader>
             <div className="relative flex items-center justify-center" style={{ minHeight: "70vh" }}>
+              {isLockSlide ? (
+                <div className="relative flex h-[70vh] w-full items-center justify-center overflow-hidden">
+                  <img src={images[FREE_PHOTOS]} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-2xl" />
+                  <div className="relative mx-4 max-w-sm rounded-2xl bg-background p-6 text-center shadow-xl">
+                    <Lock className="mx-auto mb-3 h-6 w-6 text-foreground" />
+                    <p className="font-display text-lg font-bold text-foreground">Nog {images.length - FREE_PHOTOS} foto's van deze woning</p>
+                    <p className="mt-1 text-sm text-muted-foreground">Bekijk alle foto's en reageer direct bij {providerLabel}.</p>
+                    <Button variant="accent" className="mt-4 h-auto min-h-11 w-full whitespace-normal rounded-full font-bold" onClick={openSource}>
+                      Bekijk alle foto's <ExternalLink className="ml-2 h-4 w-4 shrink-0" />
+                    </Button>
+                  </div>
+                </div>
+              ) : (
               <img
                 src={images[currentImageIndex]}
                 alt={`Foto ${currentImageIndex + 1} van ${images.length} - ${[property.street, property.house_number].filter(Boolean).join(" ") || property.title}${property.city ? `, ${property.city}` : ""}`}
                 className="max-h-[80vh] max-w-full object-contain"
                 onError={(e) => { e.currentTarget.src = propertyPlaceholder; }}
               />
+              )}
               {images.length > 1 && (
                 <>
                   <Button variant="secondary" size="icon" className="absolute left-4 top-1/2 -translate-y-1/2" onClick={(e) => { e.stopPropagation(); prevImage(); }}>
@@ -588,16 +616,17 @@ const PropertyDetail = () => {
                     <ChevronRight className="h-5 w-5" />
                   </Button>
                   <div className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-background/80 px-4 py-1.5 text-sm font-medium text-foreground">
-                    {currentImageIndex + 1} / {images.length}
+                    {Math.min(currentImageIndex + 1, images.length)} / {images.length}
                   </div>
                 </>
               )}
             </div>
             {images.length > 1 && (
               <div className="flex gap-1 overflow-x-auto bg-black p-2">
-                {images.map((img, i) => (
-                  <button key={i} onClick={() => setCurrentImageIndex(i)} className={cn("h-16 w-20 flex-shrink-0 overflow-hidden rounded transition-all", i === currentImageIndex ? "ring-2 ring-primary" : "opacity-50 hover:opacity-80")}>
-                    <img src={img} alt={`Miniatuur foto ${i + 1} - ${[property.street, property.house_number].filter(Boolean).join(" ") || property.title}${property.city ? `, ${property.city}` : ""}`} loading="lazy" width={80} height={64} className="h-full w-full object-cover" onError={(e) => { e.currentTarget.src = propertyPlaceholder; }} />
+                {(lockPhotos ? images.slice(0, FREE_PHOTOS + 1) : images).map((img, i) => (
+                  <button key={i} onClick={() => setCurrentImageIndex(i)} className={cn("relative h-16 w-20 shrink-0 overflow-hidden rounded transition-all", i === currentImageIndex ? "ring-2 ring-primary" : "opacity-50 hover:opacity-80")}>
+                    <img src={img} alt={`Miniatuur foto ${i + 1} - ${[property.street, property.house_number].filter(Boolean).join(" ") || property.title}${property.city ? `, ${property.city}` : ""}`} loading="lazy" width={80} height={64} className={cn("h-full w-full object-cover", lockPhotos && i >= FREE_PHOTOS && "blur-sm")} onError={(e) => { e.currentTarget.src = propertyPlaceholder; }} />
+                    {lockPhotos && i >= FREE_PHOTOS && <Lock className="absolute inset-0 m-auto h-5 w-5 text-white" />}
                   </button>
                 ))}
               </div>
@@ -739,16 +768,25 @@ const PropertyDetail = () => {
                 {property.description ? (
                   <div>
                     {/* Volledige tekst blijft in de HTML voor zoekmachines; bezoekers zien een ingekorte versie. */}
-                    <div className={cn("relative whitespace-pre-wrap leading-relaxed text-muted-foreground", sourceInfo.source_url && property.description.length > 400 && "max-h-48 overflow-hidden")}>
+                    <div className={cn("relative whitespace-pre-wrap leading-relaxed text-muted-foreground", lockDescription && "max-h-24 overflow-hidden")}>
                       {property.description.replace(/<[^>]*>/g, "").replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&").replace(/&lt;/gi, "<").replace(/&gt;/gi, ">").replace(/&quot;/gi, '"').replace(/&#39;/gi, "'")}
-                      {sourceInfo.source_url && property.description.length > 400 && (
-                        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-background to-transparent" />
+                      {lockDescription && (
+                        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-linear-to-t from-background to-transparent" />
                       )}
                     </div>
-                    {sourceInfo.source_url && property.description.length > 400 && (
-                      <Button variant="accent" className="mt-3 h-auto min-h-11 w-full whitespace-normal rounded-full font-bold sm:w-auto" onClick={openSource}>
-                        Lees de volledige beschrijving bij {providerLabel} <ExternalLink className="ml-2 h-4 w-4 shrink-0" />
-                      </Button>
+                    {lockDescription && (
+                      <div className="relative z-10 mx-auto -mt-4 max-w-md rounded-2xl border border-border bg-card p-6 text-center shadow-lg">
+                        <p className="font-display text-lg font-bold text-foreground">Er wachten meer details op je!</p>
+                        <p className="mt-1 text-sm text-muted-foreground">Bekijk de volledige advertentie bij {providerLabel} en reageer direct.</p>
+                        <ul className="mx-auto mt-4 w-fit space-y-2 text-left text-sm text-foreground">
+                          <li className="flex items-center gap-2"><Check className="h-4 w-4 shrink-0 text-accent" /> Lees de volledige beschrijving</li>
+                          <li className="flex items-center gap-2"><Check className="h-4 w-4 shrink-0 text-accent" /> Bekijk alle {images.length > 1 ? `${images.length} ` : ""}foto's</li>
+                          <li className="flex items-center gap-2"><Check className="h-4 w-4 shrink-0 text-accent" /> Reageer als een van de eersten</li>
+                        </ul>
+                        <Button variant="accent" className="mt-5 h-auto min-h-11 w-full whitespace-normal rounded-full font-bold" onClick={openSource}>
+                          Bekijk alle details bij {providerLabel} <ExternalLink className="ml-2 h-4 w-4 shrink-0" />
+                        </Button>
+                      </div>
                     )}
                   </div>
                 ) : (
