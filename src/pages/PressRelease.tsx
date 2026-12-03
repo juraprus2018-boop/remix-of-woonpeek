@@ -1,7 +1,7 @@
 import { Link, useParams } from "@/lib/router-compat";
 import { useQuery } from "@tanstack/react-query";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { supabase } from "@/integrations/supabase/client";
+import { pressReleaseOptions } from "@/lib/pressQueries";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
@@ -16,15 +16,9 @@ import { PRESS_KIND_LABEL, formatDateNL, downloadCsv, type PressChart, type Pres
 
 const PressRelease = () => {
   const { slug = "" } = useParams();
-  const { data: p, isLoading } = useQuery({
-    queryKey: ["press", slug],
-    queryFn: async () => {
-      const { data } = await supabase.from("press_releases").select("*").eq("slug", slug).eq("status", "published").maybeSingle();
-      return data;
-    },
-  });
+  const { data: p, isLoading, isError } = useQuery(pressReleaseOptions(slug));
 
-  if (!isLoading && !p) return <NotFound />;
+  if (!isLoading && !isError && !p) return <NotFound />;
   const chart = p?.chart as unknown as PressChart | null;
   const table = (p?.data as any)?.table as PressTable | undefined;
   const findings = (p?.findings as unknown as string[]) ?? [];

@@ -1,5 +1,4 @@
-import { fetchProviderPage } from "@/lib/providerPage";
-import { PROPERTY_LIST_COLUMNS, restoreListingImages } from "@/lib/propertyProjection";
+import { neighborhoodPropertiesOptions, cityNeighborhoodsOptions, slugToName, countRentals, MIN_INDEXABLE_RENTALS } from "@/lib/neighborhoodQueries";
 import { useMemo } from "react";
 import { propertyUrl } from "@/lib/propertyUrl";
 import NeighborhoodReviews from "@/components/properties/NeighborhoodReviews";
@@ -13,7 +12,6 @@ import RelatedCities from "@/components/city/RelatedCities";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
 import { ChevronRight, MapPin, Search } from "lucide-react";
 import { cityPath, citySlugToName } from "@/lib/cities";
 import type { Database } from "@/integrations/supabase/types";
@@ -32,51 +30,13 @@ const PropertyCardSkeleton = () => (
   </div>
 );
 
-const slugToName = (slug: string) =>
-  slug.replace(/-/g, " ").replace(/\b\w/g, (l) => l.toUpperCase());
-
 const NeighborhoodPage = () => {
   const { city: citySlug, neighborhood: neighborhoodSlug } = useParams<{ city: string; neighborhood: string }>();
   const cityName = citySlug ? citySlugToName(citySlug) : "";
   const neighborhoodName = neighborhoodSlug ? slugToName(neighborhoodSlug) : "";
 
-  const { data, isLoading } = useQuery({
-    queryKey: ["neighborhood-properties", citySlug, neighborhoodSlug],
-    queryFn: async () => {
-      const result = await fetchProviderPage((head) => supabase.from("properties")
-        .select(head ? "id" : PROPERTY_LIST_COLUMNS, { count: "exact", head })
-        .eq("status", "actief").ilike("city", `%${cityName}%`).ilike("neighborhood", `%${neighborhoodName}%`), 0, 100);
-      return { properties: result.properties.map(restoreListingImages), totalCount: result.totalCount };
-    },
-    enabled: !!citySlug && !!neighborhoodSlug,
-  });
-
-  // Fetch other neighborhoods in this city
-  const { data: neighborhoods } = useQuery({
-    queryKey: ["city-neighborhoods", citySlug],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("properties")
-        .select("neighborhood")
-        .eq("status", "actief")
-        .ilike("city", `%${cityName}%`)
-        .not("neighborhood", "is", null)
-        .limit(5000);
-      if (error) throw error;
-      const counts: Record<string, number> = {};
-      for (const row of data || []) {
-        if (row.neighborhood) {
-          counts[row.neighborhood] = (counts[row.neighborhood] || 0) + 1;
-        }
-      }
-      return Object.entries(counts)
-        .filter(([name]) => name.toLowerCase() !== neighborhoodName.toLowerCase())
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, 12)
-        .map(([name, count]) => ({ name, count, slug: name.trim().toLowerCase().replace(/\s+/g, "-") }));
-    },
-    enabled: !!citySlug,
-  });
+  const { data, isLoading } = useQuery({ ...neighborhoodPropertiesOptions(citySlug ?? "", neighborhoodSlug ?? ""), enabled: !!citySlug && !!neighborhoodSlug });
+  const { data: neighborhoods } = useQuery({ ...cityNeighborhoodsOptions(citySlug ?? "", neighborhoodSlug ?? ""), enabled: !!citySlug });
 
   const properties = data?.properties ?? [];
   const totalCount = data?.totalCount ?? 0;
@@ -137,7 +97,7 @@ const NeighborhoodPage = () => {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <SEOHead title={pageTitle} description={pageDescription} canonical={canonicalPath} geoPlacename={`${neighborhoodName}, ${cityName}`} />
+      <SEOHead title={pageTitle} description={pageDescription} canonical={canonicalPath} noindex={!isLoading && countRentals(properties) < MIN_INDEXABLE_RENTALS} geoPlacename={`${neighborhoodName}, ${cityName}`} />
       <Header />
       <main className="flex-1">
         {jsonLd.map((schema, i) => (

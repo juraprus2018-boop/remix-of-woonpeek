@@ -39,3 +39,4 @@
 - Landing filters are parsed once in landingFilters for loaders and pages; manual SEO HTML checks run with at most two concurrent requests and never infer Google indexation from HTML.
 - Search SSR and interactive list queries share searchFilters and city-name query options, so URL budgets, income caps and fuzzy city matching produce the same first-page cache key.
 - SEOHead and property heads apply seoLanguagePolicy to canonical, robots and alternates in both server HTML and hydration, so translated pages cannot silently acquire conflicting crawl directives.
+- Press, postcode and buurt routes prefetch shared query options in their loaders; postcode and buurt pages are noindex below 6 active rentals and press source errors never render as 404, so crawlers get real first HTML without thin or false-missing pages.

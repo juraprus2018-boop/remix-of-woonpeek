@@ -35,3 +35,8 @@ De routeboom bevat 444 routebestanden, inclusief taalvarianten, technische route
 Het volledige SEO/GEO-masterplan blijft open. De volgende inhoudelijke stap is pers-, postcode- en buurtpagina's vooraf laden met betrouwbare indexatiecriteria, daarna schema- en interne-linkcontroles uitbreiden.
 
 De wijzigingen bereiken het eigen domein pas na publiceren. Geen Google-indexatie of rankingverbetering geclaimd.
+## Fase 3 (3 december 2026)
+- Persoverzicht en persdetail laden vooraf; onbekende publicatie geeft 404/noindex, bronfout wordt niet meer als 404 getoond. Gecontroleerd: /pers 14 publicatielinks in eerste HTML, detail met H1 en bevindingen.
+- Postcode laadt vooraf; ongeldige postcode geeft 404 in plaats van een clientredirect. /postcode/2311: 28 woningkaarten in eerste HTML, indexeerbaar.
+- Buurt laadt vooraf en krijgt noindex,follow onder 6 actieve huurwoningen. /buurt/leiden/binnenstad heeft 0 woningen en is nu noindex.
+- Open: rapporten en rekentools, schema- en interne-linkcontroles, sitemapsamenhang voor postcode/buurt in productie-HTML.

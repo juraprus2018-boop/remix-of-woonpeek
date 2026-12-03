@@ -7,6 +7,7 @@ import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import SEOHead from "@/components/seo/SEOHead";
 import AdSlot from "@/components/ads/AdSlot";
 import { useProperties } from "@/hooks/useProperties";
+import { countRentals, MIN_INDEXABLE_RENTALS } from "@/lib/neighborhoodQueries";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -53,6 +54,7 @@ const PostcodePage = () => {
         title={title}
         description={description}
         canonical={`/postcode/${postcode}`}
+        noindex={!isLoading && countRentals(properties) < MIN_INDEXABLE_RENTALS}
         geoPlacename={cityLabel || undefined}
       />
       <Header />

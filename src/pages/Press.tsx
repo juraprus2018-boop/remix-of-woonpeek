@@ -1,6 +1,6 @@
 import { Link } from "@/lib/router-compat";
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { pressListOptions } from "@/lib/pressQueries";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
@@ -13,19 +13,7 @@ import brandLogo from "@/assets/brand/logo-color.png.asset.json";
 
 const Press = () => {
   const { data: contact } = usePressContact();
-  const { data: items = [], isLoading } = useQuery({
-    queryKey: ["press-list"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("press_releases")
-        .select("slug, kind, title, summary, city_name, reference_date, sample_size, published_at")
-        .eq("status", "published")
-        .order("published_at", { ascending: false })
-        .limit(100);
-      if (error) throw error;
-      return data ?? [];
-    },
-  });
+  const { data: items = [], isLoading } = useQuery(pressListOptions());
 
   return (
     <div className="flex min-h-screen flex-col">
