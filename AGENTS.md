@@ -42,3 +42,4 @@
 - Press, postcode and buurt routes prefetch shared query options in their loaders; postcode and buurt pages are noindex below 6 active rentals and press source errors never render as 404, so crawlers get real first HTML without thin or false-missing pages.
 - Rent-index and heatmap routes prefetch rentalReportQueries, which page through all exact-city active rentals and throw on source errors; they are noindex below 6 rentals (heatmap also needs a postcode with 3 prices), so reports never show truncated or invented samples.
 - Top lists, market monitor and CBS figure pages prefetch cityReportQueries in their loaders with exact-city, paginated reads; rent stats exclude sales and thin samples are noindex, so first HTML never shows truncated or mixed figures.
+- City hub and filter pages skip their own CollectionPage/ItemList/Breadcrumb JSON-LD when the route head already emits it (useRouteHeadSchema), so each page carries one copy of every schema type.

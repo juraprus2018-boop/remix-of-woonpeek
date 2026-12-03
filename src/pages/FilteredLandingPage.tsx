@@ -1,3 +1,4 @@
+import { useRouteHeadSchema } from "@/hooks/useRouteHeadSchema";
 import { parseLandingFilter } from "@/lib/landingFilters";
 import { useMemo } from "react";
 import { propertyUrl } from "@/lib/propertyUrl";
@@ -62,6 +63,7 @@ const PropertyCardSkeleton = () => (
  *   /aanbod-in/:city/:bedrooms-kamers    → bedroom filter
  */
 const FilteredLandingPage = ({ propertyType, listingType }: FilteredLandingPageProps = {}) => {
+  const headSchema = useRouteHeadSchema();
   const { city: citySlug, filter } = useParams<{ city: string; filter: string }>();
   const location = useLocation();
   const legacyBeds = filter?.match(/^(\d+)-kamers$/);
@@ -237,7 +239,7 @@ const FilteredLandingPage = ({ propertyType, listingType }: FilteredLandingPageP
       <SEOHead title={pageTitle} description={pageDescription} canonical={canonicalPath} noindex={!isLoading && !isIndexable} geoPlacename={cityName} />
       <Header />
       <main className="flex-1">
-        {jsonLd.map((schema, i) => (
+        {!headSchema && jsonLd.map((schema, i) => (
           <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
         ))}
 
@@ -245,7 +247,7 @@ const FilteredLandingPage = ({ propertyType, listingType }: FilteredLandingPageP
         <section className="border-b bg-gradient-to-b from-primary/5 to-background py-12">
           <div className="container">
             <div className="mb-4">
-              <Breadcrumbs items={breadcrumbs} />
+              <Breadcrumbs items={breadcrumbs} schema={!headSchema} />
             </div>
             <div className="max-w-3xl">
               <h1 className="font-display text-3xl font-bold text-foreground md:text-4xl">

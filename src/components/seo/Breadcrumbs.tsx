@@ -8,9 +8,11 @@ interface BreadcrumbItem {
 
 interface BreadcrumbsProps {
   items: BreadcrumbItem[];
+  /** Set false when the route head already emits a BreadcrumbList, to avoid duplicate structured data. */
+  schema?: boolean;
 }
 
-const Breadcrumbs = ({ items }: BreadcrumbsProps) => {
+const Breadcrumbs = ({ items, schema = true }: BreadcrumbsProps) => {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -33,10 +35,12 @@ const Breadcrumbs = ({ items }: BreadcrumbsProps) => {
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      {schema && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+      )}
       <nav className="min-w-0 overflow-hidden text-sm text-muted-foreground" aria-label="Breadcrumb">
         <ol className="flex min-w-0 items-center gap-1 overflow-hidden">
 

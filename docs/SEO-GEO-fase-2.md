@@ -54,3 +54,9 @@ De wijzigingen bereiken het eigen domein pas na publiceren. Geen Google-indexati
 - Noindex onder 6 huurwoningen (toplijsten, markt), buurten onder 3 gerankte buurten, cijfers zonder CBS-inwonertal. Leiden-buurten is noindex: te weinig ingevulde buurten.
 - Cijfers: react-helmet vervangen door SEOHead, gedachtestreepjes verwijderd; CBS-storing toont foutmelding.
 - Open: schema- en interne-linkcontroles, sitemapsamenhang.
+
+## Fase 6 (3 december 2026)
+- Gestructureerde gegevens op 17 paginatypen gecontroleerd: alles parseerbaar, geen lege of "laden"-waarden.
+- Dubbele CollectionPage, ItemList en BreadcrumbList op stadshubs en filterpagina's verwijderd (route-head houdt de enige kopie); dubbele BreadcrumbList op heatmap verwijderd.
+- Stadshub linkte niet naar de eigen rapporten; nu links naar huurprijs-index, heatmap, markt, goedkoopste-toplijst en cijfers.
+- Open: sitemapsamenhang in productie-HTML, Core Web Vitals.

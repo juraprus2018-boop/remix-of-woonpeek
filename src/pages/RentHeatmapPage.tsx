@@ -152,21 +152,11 @@ const RentHeatmapPage = () => {
     })),
   };
 
-  const breadcrumbJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: CANONICAL_URL },
-      { "@type": "ListItem", position: 2, name: cityName, item: `${CANONICAL_URL}${cityPath(cityName)}` },
-      { "@type": "ListItem", position: 3, name: "Huurprijs heatmap", item: `${CANONICAL_URL}/heatmap/${citySlug}` },
-    ],
-  };
 
   return (
     <div className="flex min-h-screen flex-col">
       <SEOHead title={title} description={description} canonical={`/heatmap/${citySlug}`} noindex={!isLoading && !isHeatmapIndexable(aggregates.map((a) => a.count))} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(datasetJsonLd) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
 
       <Header />
       <main className="flex-1">

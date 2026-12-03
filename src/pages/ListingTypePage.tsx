@@ -1,3 +1,4 @@
+import { useRouteHeadSchema } from "@/hooks/useRouteHeadSchema";
 import { useMemo, useState } from "react";
 import { propertyUrl } from "@/lib/propertyUrl";
 import { useParams, Link, Navigate } from "@/lib/router-compat";
@@ -53,6 +54,7 @@ const PropertyCardSkeleton = () => (
 );
 
 const ListingTypePage = ({ listingType }: ListingTypePageProps) => {
+  const headSchema = useRouteHeadSchema();
   const { city: citySlug } = useParams<{ city: string }>();
   const label = LABELS[listingType];
 
@@ -235,7 +237,7 @@ const ListingTypePage = ({ listingType }: ListingTypePageProps) => {
       <SEOHead title={pageTitle} description={pageDesc} canonical={canonical} geoPlacename={cityName} noindex={!!cityName && !isLoading && totalCount < 6} />
       <Header />
       <main className="flex-1">
-        {jsonLd.map((schema, i) => (
+        {!headSchema && jsonLd.map((schema, i) => (
           <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
         ))}
 
@@ -243,7 +245,7 @@ const ListingTypePage = ({ listingType }: ListingTypePageProps) => {
         <section className="border-b bg-gradient-to-b from-primary/5 to-background py-12">
           <div className="container">
             <div className="mb-4">
-              <Breadcrumbs items={breadcrumbs} />
+              <Breadcrumbs items={breadcrumbs} schema={!headSchema} />
             </div>
             <div>
               <h1 className="font-display text-3xl font-bold text-foreground md:text-4xl">
@@ -479,6 +481,17 @@ const ListingTypePage = ({ listingType }: ListingTypePageProps) => {
                   <Link to={`/huurwoningen/${citySlug}/studio`} className="text-primary underline hover:no-underline">
                     studio's in {cityName}
                   </Link>. Vergelijk het volledige aanbod en vind de woning die bij jou past.
+                </p>
+              )}
+              {validCityName && listingType === "huur" && (
+                <p>
+                  Meer over huren in {cityName}: bekijk de{" "}
+                  <Link to={`/huurprijs-index/${citySlug}`} className="text-primary underline hover:no-underline">huurprijs-index</Link>, de{" "}
+                  <Link to={`/heatmap/${citySlug}`} className="text-primary underline hover:no-underline">huurprijzen per postcode</Link>, de{" "}
+                  <Link to={`/markt/${citySlug}`} className="text-primary underline hover:no-underline">huurprijzen per woningtype</Link>, de{" "}
+                  <Link to={`/toplijst/${citySlug}/goedkoop-huur`} className="text-primary underline hover:no-underline">10 goedkoopste huurwoningen</Link>{" "}
+                  en de{" "}
+                  <Link to={`/cijfers/${citySlug}`} className="text-primary underline hover:no-underline">CBS-cijfers over {cityName}</Link>.
                 </p>
               )}
             </div>
