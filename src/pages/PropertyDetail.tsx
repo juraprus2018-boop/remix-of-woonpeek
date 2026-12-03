@@ -235,7 +235,7 @@ const PropertyDetail = () => {
   };
 
   // Teaser zoals huurportalen: na 3 foto's verwijst een vergrendelde dia naar de aanbieder.
-  const FREE_PHOTOS = 3;
+  const FREE_PHOTOS = 2;
   const lockPhotos = Boolean(sourceInfo.source_url) && property.status === "actief" && images.length > FREE_PHOTOS;
   const slideCount = lockPhotos ? FREE_PHOTOS + 1 : images.length;
   const isLockSlide = lockPhotos && currentImageIndex >= FREE_PHOTOS;
@@ -512,7 +512,7 @@ const PropertyDetail = () => {
                   {[1, 2].map((idx) => {
                     const img = images[idx] ?? images[0];
                     const isLast = idx === 2;
-                    const remaining = images.length - 3;
+                    const remaining = lockPhotos ? images.length - FREE_PHOTOS : images.length - 3;
                     return (
                       <button
                         key={idx}
@@ -530,7 +530,7 @@ const PropertyDetail = () => {
                           className="h-[125px] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] sm:h-[164px] lg:h-[234px]"
                           onError={(e) => { e.currentTarget.src = propertyPlaceholder; }}
                         />
-                        {isLast && remaining > 0 && lockPhotos && (
+                        {isLast && lockPhotos && (
                           <span className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-background/60 p-2 text-center backdrop-blur-md">
                             <Lock className="h-5 w-5 text-foreground" />
                             <span className="text-xs font-bold text-foreground sm:text-sm">Nog {remaining} foto's</span>
