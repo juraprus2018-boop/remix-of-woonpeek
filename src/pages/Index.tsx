@@ -6,6 +6,9 @@ import {
   Search,
   MapPin,
   X,
+  Home,
+  Building2,
+  BedDouble,
 } from "lucide-react";
 
 import Header from "@/components/layout/Header";
@@ -193,6 +196,27 @@ const Index = () => {
                 </button>
               </div>
             </form>
+
+            {/* Drie snelblokken onder de zoekbalk */}
+            <div className="mt-3 grid grid-cols-3 gap-2 md:mt-4 md:gap-3">
+              {([
+                { to: "/huurwoningen", label: t("nav.categories.rentals"), desc: t("nav.categories.rentalsDesc"), Icon: Home },
+                { to: "/appartement-huren", label: t("nav.categories.apartments"), desc: t("nav.categories.apartmentsDesc"), Icon: Building2 },
+                { to: "/kamer-huren", label: t("nav.categories.rooms"), desc: t("nav.categories.roomsDesc"), Icon: BedDouble },
+              ] as const).map(({ to, label, desc, Icon }) => (
+                <Link
+                  key={to}
+                  to={to}
+                  className="group flex min-h-14 flex-col justify-center gap-0.5 rounded-xl border border-border bg-card px-2.5 py-2 text-center shadow-card transition-shadow hover:shadow-card-hover sm:px-4 sm:py-3 sm:text-left"
+                >
+                  <span className="flex items-center justify-center gap-1.5 text-xs font-bold text-foreground sm:justify-start sm:text-sm md:text-base">
+                    <Icon className="hidden h-4 w-4 shrink-0 text-accent sm:block" />
+                    {label}
+                  </span>
+                  <span className="hidden text-xs text-muted-foreground sm:block">{desc}</span>
+                </Link>
+              ))}
+            </div>
 
             <div className="-mx-4 mt-3 flex items-center gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:mt-4 md:flex-wrap md:overflow-visible md:px-0">
               <span className="shrink-0 text-sm font-semibold text-muted-foreground">{t("hero.popular")}</span>
