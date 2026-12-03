@@ -84,7 +84,7 @@ const MIN_SAMPLE = 6;
 const neighborhoodSlug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 /**
- * Rent-index, heatmap and buurt paths, counted the way those pages count (exact city name from the slug),
+ * Postcode (6 rentals), rent-index, heatmap and buurt paths, counted the way those pages count (exact city name from the slug),
  * so the sitemap only lists URLs that render indexable. Buurten only when the slug round-trips to the name.
  */
 export function reportPaths(rows: CrawlableRental[]): string[] {
@@ -96,6 +96,15 @@ export function reportPaths(rows: CrawlableRental[]): string[] {
     cities.set(slug, [...(cities.get(slug) ?? []), r]);
   }
   const out: string[] = [];
+  const postcodes = new Map<string, number>();
+  for (const r of rows) {
+    if (r.status !== "actief" || r.listing_type !== "huur") continue;
+    const pc = r.postal_code?.replace(/\s/g, "").slice(0, 4);
+    if (pc && /^\d{4}$/.test(pc)) postcodes.set(pc, (postcodes.get(pc) ?? 0) + 1);
+  }
+  for (const [pc, n] of [...postcodes.entries()].sort(([a], [b]) => a.localeCompare(b))) {
+    if (n >= MIN_SAMPLE) out.push(`/postcode/${pc}`);
+  }
   for (const [slug, list] of [...cities.entries()].sort(([a], [b]) => a.localeCompare(b))) {
     if (list.length < MIN_SAMPLE) continue;
     out.push(`/huurprijs-index/${slug}`);

@@ -65,3 +65,6 @@ De wijzigingen bereiken het eigen domein pas na publiceren. Geen Google-indexati
 - Sitemap-steden bevat nu ook /huurprijs-index, /heatmap en /buurt met dezelfde telregels als die pagina's (exacte plaatsnaam, minstens 6 huurwoningen, heatmap een postcode met 3 prijzen met locatie). Aliassen zoals 's-Gravenhage blijven eruit.
 - Postcodepagina's nog niet in de sitemap: de pagina telt huur en koop samen, wat niet aansluit op de huurregel.
 - Pas zichtbaar na publiceren; de sitemap wordt alleen in de productiebuild gemaakt.
+
+## Fase 8 (3 december 2026)
+- Postcodes met minstens 6 actieve huurwoningen (4-cijferig deel) staan nu in sitemap-steden; de pagina telt al op huurwoningen voor noindex. Live data: 718 van 2003 postcodes voldoen.

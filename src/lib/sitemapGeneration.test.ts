@@ -70,12 +70,12 @@ describe("report sitemap paths", () => {
   });
   it("lists reports and buurten only with 6 rentals, heatmap only with a 3-price postcode", () => {
     expect(reportPaths(Array.from({ length: 5 }, (_, i) => row(i)))).toEqual([]);
-    expect(reportPaths(Array.from({ length: 6 }, (_, i) => row(i)))).toEqual(["/huurprijs-index/leiden", "/heatmap/leiden", "/buurt/leiden/binnenstad"]);
+    expect(reportPaths(Array.from({ length: 6 }, (_, i) => row(i)))).toEqual(["/postcode/2311", "/huurprijs-index/leiden", "/heatmap/leiden", "/buurt/leiden/binnenstad"]);
     const spread = Array.from({ length: 6 }, (_, i) => row(i, { postal_code: `23${10 + i} AB`, neighborhood: null }));
     expect(reportPaths(spread)).toEqual(["/huurprijs-index/leiden"]);
   });
   it("skips sales and alias city names that the report pages do not count", () => {
     expect(reportPaths(Array.from({ length: 6 }, (_, i) => row(i, { listing_type: "koop" })))).toEqual([]);
-    expect(reportPaths(Array.from({ length: 6 }, (_, i) => row(i, { city: "'s-Gravenhage" })))).toEqual([]);
+    expect(reportPaths(Array.from({ length: 6 }, (_, i) => row(i, { city: "'s-Gravenhage", postal_code: null })))).toEqual([]);
   });
 });
