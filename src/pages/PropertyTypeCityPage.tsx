@@ -320,15 +320,13 @@ const PropertyTypeCityPage = ({ propertyType }: PropertyTypeCityPageProps) => {
                     {mapLoading ? <Skeleton className="h-full w-full" /> : <ExploreMap properties={(mapProperties ?? []) as any} />}
                   </div>
                 ) : (
-                  <div className="property-grid">
+                  <div className="property-grid property-ad-grid">
                     {visibleProperties.map((property, index) => (
                       <div key={property.id} className="contents">
                         <PropertyCard property={property} userIncome={filters.grossIncome} />
-                        {index === 5 && (
-                          <AdSlot slotKey="city_page" advertiser="Huurwoningen.nl" className="my-2" />
-                        )}
                       </div>
                     ))}
+                    {visibleProperties.length >= 6 && <AdSlot slotKey="city_page" advertiser="Huurwoningen.nl" className="property-grid-ad my-2" />}
                   </div>
                 )}
                 {view === "list" && visibleCount < totalCount && (

@@ -441,7 +441,7 @@ const CityPage = () => {
                 </div>
               ) : filteredProperties.length > 0 ? (
                 <>
-                    <div className="property-grid">
+                    <div className="property-grid property-ad-grid">
 
                     {filteredProperties.slice(0, visibleCount).map((property, index) => (
                       <div key={property.id} className="contents">
@@ -450,11 +450,9 @@ const CityPage = () => {
                           cityAvgPrice={property.property_type ? marketData?.avgPriceByType?.[property.property_type] : undefined}
                           userIncome={filters.grossIncome}
                         />
-                        {index === 5 && (
-                          <AdSlot slotKey="city_page" advertiser="Huurwoningen.nl" className="my-2" />
-                        )}
                       </div>
                     ))}
+                    {Math.min(filteredProperties.length, visibleCount) >= 6 && <AdSlot slotKey="city_page" advertiser="Huurwoningen.nl" className="property-grid-ad my-2" />}
                   </div>
                   {visibleCount < filteredProperties.length && (
                     <div className="mt-8 text-center">

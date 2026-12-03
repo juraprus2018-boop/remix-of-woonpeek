@@ -275,6 +275,17 @@
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
   & > :not(.pc-cell, .contents, .pc-skel), & > .contents > :not(.pc-cell) { grid-column: 1 / -1; }
 }
+/* Match the banner position to two complete desktop rows, using the grid's
+   actual width rather than the viewport (search also has a sidebar). */
+@utility property-ad-grid {
+  container-type: inline-size;
+  & > .contents:nth-child(n+7) > .pc-cell { order: 2; }
+  & > .property-grid-ad { order: 1; }
+  @container (min-width: 1220px) {
+    & > .contents:nth-child(n+7) > .pc-cell { order: 0; }
+    & > .contents:nth-child(n+9) > .pc-cell { order: 2; }
+  }
+}
 @utility bg-cream { background-color: hsl(var(--sun-tint)); }
 @utility bg-cream-deep { background-color: hsl(var(--sun-soft)); }
 @utility bg-forest { background-color: hsl(var(--ink)); }

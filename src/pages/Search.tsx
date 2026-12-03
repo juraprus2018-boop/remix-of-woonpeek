@@ -429,18 +429,16 @@ const SearchPage = () => {
               ) : visibleListProperties && visibleListProperties.length > 0 ? (
               viewMode === "list" ? (
                   <>
-                    <div className="property-grid">
+                    <div className="property-grid property-ad-grid">
                       {visibleListProperties.map((property, index) => (
                         <div key={property.id} className="contents">
                           <PropertyCard
                             property={property}
                             userIncome={filters.grossIncome}
                           />
-                          {index === 5 && (
-                            <AdSlot slotKey="search_page" advertiser="Huurzone.nl" className="my-2" />
-                          )}
                         </div>
                       ))}
+                      {visibleListProperties.length >= 6 && <AdSlot slotKey="search_page" advertiser="Huurzone.nl" className="property-grid-ad my-2" />}
                     </div>
                     {/* Infinite scroll trigger */}
                     <div ref={loadMoreRef} className="flex justify-center py-8">
