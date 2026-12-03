@@ -21,6 +21,7 @@ import { matchCity, suggestCities } from "@/lib/fuzzyCity";
 import { parseNaturalSearch } from "@/lib/naturalSearch";
 import { useEffect, useState } from "react";
 import { chooseHomeHighlight } from "@/lib/homeHighlight";
+import { homePopularCityTiles, HOME_POPULAR_CITY_QUERIES } from "@/lib/homePopularCities";
 import { propertyPath } from "@/lib/propertyUrl";
 import { propertyFacts } from "@/lib/propertyFacts";
 import { optimizeImage } from "@/lib/imageOptimization";
@@ -31,25 +32,23 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
 
-const useTopHuurCities = () =>
+const useHomeCityCounts = () =>
   useQuery({
-    queryKey: ["top-huur-cities-home"],
+    queryKey: ["home-popular-city-counts"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("properties")
-        .select("city")
-        .eq("listing_type", "huur")
-        .eq("status", "actief");
-      if (error) throw error;
-      const counts = new Map<string, number>();
-      (data ?? []).forEach((r: { city: string | null }) => {
-        if (!r.city) return;
-        counts.set(r.city, (counts.get(r.city) ?? 0) + 1);
-      });
-      return Array.from(counts.entries())
-        .map(([name, count]) => ({ name, count }))
-        .sort((a, b) => b.count - a.count)
-        .slice(0, 8);
+      const results = await Promise.all(
+        HOME_POPULAR_CITY_QUERIES.map(async ({ name, cities }) => {
+          const { count, error } = await supabase
+            .from("properties")
+            .select("city", { count: "exact", head: true })
+            .eq("listing_type", "huur")
+            .eq("status", "actief")
+            .in("city", cities);
+          if (error) throw error;
+          return { name, count: count ?? 0 };
+        }),
+      );
+      return results;
     },
     staleTime: 5 * 60 * 1000,
   });
@@ -57,7 +56,7 @@ const useTopHuurCities = () =>
 const Index = () => {
   const { t } = useTranslation();
   const { data: properties, isLoading } = useFeaturedProperties();
-  const { data: popularCities = [] } = useTopHuurCities();
+  const { data: homeCityCounts = [] } = useHomeCityCounts();
   const [query, setQuery] = useState("");
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
@@ -123,11 +122,9 @@ const Index = () => {
     ?? featured.find((p) => p.images?.[0] && p.status === "actief");
   const gridItems = featured.filter((p: any) => p.id !== highlight?.id).slice(0, 12);
   const [alertEmail, setAlertEmail] = useState("");
-  const fallbackCities = ["Amsterdam", "Rotterdam", "Utrecht", "Den Haag", "Eindhoven", "Groningen"];
-  const heroCities = (popularCities.length ? popularCities.map((c) => c.name) : fallbackCities).slice(0, 6);
-  const cityTiles: { name: string; count?: number }[] = popularCities.length
-    ? popularCities.slice(0, 6)
-    : fallbackCities.map((name) => ({ name }));
+  // Populaire steden op de homepage zijn vast: Amsterdam, Eindhoven, Almere en Den Bosch.
+  const cityTiles = homePopularCityTiles(homeCityCounts);
+  const heroCities = cityTiles.map((c) => c.name);
 
   return (
     <div className="min-h-screen bg-background">
@@ -362,7 +359,7 @@ const Index = () => {
               {t("home.allCities")} <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {cityTiles.map((c) => (
               <Link
                 key={c.name}
