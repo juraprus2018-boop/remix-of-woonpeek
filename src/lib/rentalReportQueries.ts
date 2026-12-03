@@ -5,10 +5,12 @@ import { citySlugToName } from "@/lib/cities";
 const PAGE = 1000;
 
 /** Reads every active rental row for one exact city in pages, so reports never silently stop at 1000 rows. */
-async function fetchAllCityRentals<T>(cityName: string, columns: string, onlyWithLocation = false): Promise<T[]> {
+export async function fetchAllCityRentals<T>(cityName: string, columns: string, onlyWithLocation = false, listingType: "huur" | null = "huur", onlyWithNeighborhood = false): Promise<T[]> {
   const page = async (offset: number) => {
     let q = supabase.from("properties").select(columns, { count: "exact" })
-      .eq("status", "actief").eq("listing_type", "huur").ilike("city", cityName);
+      .eq("status", "actief").ilike("city", cityName);
+    if (listingType) q = q.eq("listing_type", listingType);
+    if (onlyWithNeighborhood) q = q.not("neighborhood", "is", null);
     if (onlyWithLocation) q = q.not("postal_code", "is", null).not("latitude", "is", null).not("longitude", "is", null);
     const { data, error, count } = await q.order("id", { ascending: true }).range(offset, offset + PAGE - 1);
     if (error) throw error;

@@ -1,42 +1,21 @@
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useParams, Link } from "@/lib/router-compat";
-import { Helmet } from "react-helmet-async";
+import SEOHead from "@/components/seo/SEOHead";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { supabase } from "@/integrations/supabase/client";
+import { cityStatsOptions } from "@/lib/cityReportQueries";
 import { Users, Home, Euro, MapPin, Building2, Baby, TrendingUp } from "lucide-react";
 
-interface CbsData {
-  period?: string;
-  city_name?: string;
-  inhabitants?: number;
-  men?: number;
-  women?: number;
-  age_0_15?: number;
-  age_15_25?: number;
-  age_25_45?: number;
-  age_45_65?: number;
-  age_65_plus?: number;
-  avg_household_size?: number;
-  households?: number;
-  single_households?: number;
-  population_density?: number;
-  area_km2?: number;
-  avg_income?: number;
-  avg_house_value?: number;
-  housing_stock?: number;
-}
-
 const fmt = (n: number | null | undefined, suffix = "") => {
-  if (n === null || n === undefined) return "—";
+  if (n === null || n === undefined) return "onbekend";
   return new Intl.NumberFormat("nl-NL").format(Math.round(n)) + suffix;
 };
 const fmtEuro = (n: number | null | undefined) => {
-  if (n === null || n === undefined) return "—";
+  if (n === null || n === undefined) return "onbekend";
   return "€ " + new Intl.NumberFormat("nl-NL").format(Math.round(n * (n < 1000 ? 1000 : 1)));
 };
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -44,36 +23,11 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 export default function CityStats() {
   const { city } = useParams<{ city: string }>();
   const cityName = city ? cap(city.replace(/-/g, " ")) : "";
-  const [data, setData] = useState<CbsData | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [propertyCount, setPropertyCount] = useState(0);
-
-  useEffect(() => {
-    if (!city) return;
-    let alive = true;
-    setLoading(true);
-    setError(null);
-
-    (async () => {
-      try {
-        const [{ data: cbsRes, error: cbsErr }, { count }] = await Promise.all([
-          supabase.functions.invoke("fetch-cbs-stats", { body: { city: cityName } }),
-          supabase.from("properties").select("*", { count: "exact", head: true }).ilike("city", cityName).eq("status", "actief"),
-        ]);
-        if (!alive) return;
-        if (cbsErr) throw cbsErr;
-        if ((cbsRes as any)?.error) throw new Error((cbsRes as any).error);
-        setData(cbsRes as CbsData);
-        setPropertyCount(count || 0);
-      } catch (e: any) {
-        if (alive) setError(e?.message || "Kon CBS-data niet ophalen");
-      } finally {
-        if (alive) setLoading(false);
-      }
-    })();
-    return () => { alive = false; };
-  }, [city, cityName]);
+  const statsQuery = useQuery({ ...cityStatsOptions(city ?? ""), enabled: !!city });
+  const data = statsQuery.data?.cbs ?? null;
+  const propertyCount = statsQuery.data?.propertyCount ?? 0;
+  const loading = statsQuery.isLoading;
+  const error = statsQuery.isError ? "Kon CBS-data niet ophalen" : null;
 
   const totalPop = data?.inhabitants || 0;
   const ageGroups = data ? [
@@ -87,14 +41,12 @@ export default function CityStats() {
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
-      <Helmet>
-        <title>{`Cijfers ${cityName} — bevolking, inkomen & woningen | Woonaanbod NL`}</title>
-        <meta
-          name="description"
-          content={`Officiële CBS-cijfers over ${cityName}: aantal inwoners, gemiddeld inkomen, leeftijdsopbouw, woningvoorraad en woningwaarde. Updates per jaar.`}
-        />
-        <link rel="canonical" href={`https://www.woonaanbod-nl.nl/cijfers/${city}`} />
-      </Helmet>
+      <SEOHead
+        title={`Cijfers ${cityName}: bevolking, inkomen en woningen | Woonaanbod NL`}
+        description={`Officiële CBS-cijfers over ${cityName}: aantal inwoners, gemiddeld inkomen, leeftijdsopbouw, woningvoorraad en woningwaarde. Updates per jaar.`}
+        canonical={`/cijfers/${city}`}
+        noindex={!loading && !data?.inhabitants}
+      />
       <Header />
       <main className="flex-1">
         <div className="container py-8 md:py-12">
@@ -133,12 +85,12 @@ export default function CityStats() {
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <KpiCard icon={Users} label="Inwoners" value={fmt(data.inhabitants)} />
                 <KpiCard icon={Home} label="Huishoudens" value={fmt(data.households)} />
-                <KpiCard icon={Euro} label="Gem. inkomen" value={data.avg_income ? `€ ${fmt(data.avg_income * 1000)}` : "—"} sub="per inkomensontvanger" />
+                <KpiCard icon={Euro} label="Gem. inkomen" value={data.avg_income ? `€ ${fmt(data.avg_income * 1000)}` : "onbekend"} sub="per inkomensontvanger" />
                 <KpiCard icon={Building2} label="Woningen" value={fmt(data.housing_stock)} />
-                <KpiCard icon={MapPin} label="Oppervlakte" value={data.area_km2 ? `${data.area_km2} km²` : "—"} />
-                <KpiCard icon={TrendingUp} label="Bevolkingsdichtheid" value={data.population_density ? `${fmt(data.population_density)}/km²` : "—"} />
-                <KpiCard icon={Baby} label="Huishoudgrootte" value={data.avg_household_size ? data.avg_household_size.toFixed(2) : "—"} sub="personen gemiddeld" />
-                <KpiCard icon={Home} label="Gem. WOZ-waarde" value={data.avg_house_value ? `€ ${fmt(data.avg_house_value * 1000)}` : "—"} />
+                <KpiCard icon={MapPin} label="Oppervlakte" value={data.area_km2 ? `${data.area_km2} km²` : "onbekend"} />
+                <KpiCard icon={TrendingUp} label="Bevolkingsdichtheid" value={data.population_density ? `${fmt(data.population_density)}/km²` : "onbekend"} />
+                <KpiCard icon={Baby} label="Huishoudgrootte" value={data.avg_household_size ? data.avg_household_size.toFixed(2) : "onbekend"} sub="personen gemiddeld" />
+                <KpiCard icon={Home} label="Gem. WOZ-waarde" value={data.avg_house_value ? `€ ${fmt(data.avg_house_value * 1000)}` : "onbekend"} />
               </div>
 
               {/* Leeftijdsopbouw */}

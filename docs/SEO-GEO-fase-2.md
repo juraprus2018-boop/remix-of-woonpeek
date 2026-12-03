@@ -47,3 +47,10 @@ De wijzigingen bereiken het eigen domein pas na publiceren. Geen Google-indexati
 - Noindex onder 6 huurwoningen; heatmap ook pas met een postcode met minstens 3 prijzen (conform sitemapregel).
 - Rekentools (budgetcheck, huurprijs-check, hypotheek) zijn statisch en hadden al title, H1 en canonical.
 - Open: toplijst, cijfers en markt per stad vooraf laden; schema- en interne-linkcontroles.
+
+## Fase 5 (3 december 2026)
+- Toplijsten (goedkoopste, grootste, buurten), markt en cijfers per stad laden vooraf via `src/lib/cityReportQueries.ts`.
+- Exacte plaatsnaam in plaats van een deelwoordmatch; buurtenranking leest alle woningen gepagineerd (eerder max 5000). Markt rekent alleen met huurwoningen; koop apart geteld. Leiden: 207 huurwoningen, gelijk aan de huurprijs-index.
+- Noindex onder 6 huurwoningen (toplijsten, markt), buurten onder 3 gerankte buurten, cijfers zonder CBS-inwonertal. Leiden-buurten is noindex: te weinig ingevulde buurten.
+- Cijfers: react-helmet vervangen door SEOHead, gedachtestreepjes verwijderd; CBS-storing toont foutmelding.
+- Open: schema- en interne-linkcontroles, sitemapsamenhang.

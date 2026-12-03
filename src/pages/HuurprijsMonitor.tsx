@@ -5,7 +5,7 @@ import Footer from "@/components/layout/Footer";
 import SEOHead from "@/components/seo/SEOHead";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { marketMonitorOptions, isMarketIndexable } from "@/lib/cityReportQueries";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TrendingUp, Home, Euro, Ruler, Bed, ArrowRight } from "lucide-react";
 import { cityPath, citySlugToName } from "@/lib/cities";
@@ -25,26 +25,14 @@ const HuurprijsMonitor = () => {
   const { city: citySlug } = useParams<{ city: string }>();
   const cityName = citySlug ? citySlugToName(citySlug) : "";
 
-  const { data: properties, isLoading } = useQuery({
-    queryKey: ["huurprijs-monitor", citySlug],
-    queryFn: async () => {
-      const { data } = await supabase
-        .from("properties")
-        .select("price, listing_type, property_type, surface_area, bedrooms, created_at")
-        .eq("status", "actief")
-        .ilike("city", `%${cityName}%`);
-      return data || [];
-    },
-    enabled: !!cityName,
-  });
+  const { data: market, isLoading } = useQuery({ ...marketMonitorOptions(citySlug ?? ""), enabled: !!citySlug });
+  const properties = market?.rentals;
 
   const stats = useMemo(() => {
     if (!properties?.length) return null;
-    const huur = properties.filter(p => p.listing_type === "huur");
-    const koop = properties.filter(p => p.listing_type === "koop");
+    const huur = properties;
 
     const avgHuur = huur.length ? Math.round(huur.reduce((s, p) => s + p.price, 0) / huur.length) : 0;
-    const avgKoop = koop.length ? Math.round(koop.reduce((s, p) => s + p.price, 0) / koop.length) : 0;
     const medianHuur = huur.length ? huur.map(p => p.price).sort((a, b) => a - b)[Math.floor(huur.length / 2)] : 0;
     const minHuur = huur.length ? Math.min(...huur.map(p => p.price)) : 0;
     const maxHuur = huur.length ? Math.max(...huur.map(p => p.price)) : 0;
@@ -70,16 +58,15 @@ const HuurprijsMonitor = () => {
     return {
       total: properties.length,
       huurCount: huur.length,
-      koopCount: koop.length,
+      koopCount: market?.koopCount ?? 0,
       avgHuur,
-      avgKoop,
       medianHuur,
       minHuur,
       maxHuur,
       avgSurface,
       typeStats,
     };
-  }, [properties]);
+  }, [properties, market]);
 
   const currentMonth = new Date().toLocaleString("nl-NL", { month: "long" });
   const currentYear = new Date().getFullYear();
@@ -114,7 +101,7 @@ const HuurprijsMonitor = () => {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <SEOHead title={pageTitle} description={pageDescription} canonical={`/markt/${citySlug}`} />
+      <SEOHead title={pageTitle} description={pageDescription} canonical={`/markt/${citySlug}`} noindex={!isLoading && !isMarketIndexable(stats?.huurCount ?? 0)} />
       <Header />
       <main className="flex-1">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
@@ -147,8 +134,8 @@ const HuurprijsMonitor = () => {
                 {[
                   { label: "Gem. huurprijs", value: formatEuro(stats.avgHuur), icon: Euro, sub: "per maand" },
                   { label: "Mediaan huurprijs", value: formatEuro(stats.medianHuur), icon: TrendingUp, sub: "per maand" },
-                  { label: "Gem. oppervlakte", value: `${stats.avgSurface} m²`, icon: Ruler, sub: `${stats.total} woningen` },
-                  { label: "Beschikbaar", value: `${stats.huurCount} huur / ${stats.koopCount} koop`, icon: Home, sub: `totaal ${stats.total}` },
+                  { label: "Gem. oppervlakte", value: `${stats.avgSurface} m²`, icon: Ruler, sub: `${stats.total} huurwoningen` },
+                  { label: "Beschikbaar", value: `${stats.huurCount} huur / ${stats.koopCount} koop`, icon: Home, sub: `totaal ${stats.huurCount + stats.koopCount}` },
                 ].map((stat) => (
                   <div key={stat.label} className="rounded-xl border bg-card p-5">
                     <div className="flex items-center gap-2 text-muted-foreground mb-2">

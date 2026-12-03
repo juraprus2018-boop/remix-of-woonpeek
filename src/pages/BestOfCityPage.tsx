@@ -11,7 +11,7 @@ import FAQSchema, { type FAQItem } from "@/components/seo/FAQSchema";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { supabase } from "@/integrations/supabase/client";
+import { bestOfPropertiesOptions, bestOfNeighborhoodsOptions, isBestOfIndexable } from "@/lib/cityReportQueries";
 import { getValidCityName } from "@/lib/dutchCities";
 import { cityPath } from "@/lib/cities";
 import { ArrowRight, Trophy, MapPin, TrendingDown, Maximize2 } from "lucide-react";
@@ -77,77 +77,13 @@ const BestOfCityPage = ({ variant }: BestOfCityPageProps) => {
   const validCityName = getValidCityName(citySlug);
   const config = VARIANT_CONFIG[variant];
 
-  // Properties query for huur variants
   const propertiesQuery = useQuery({
-    queryKey: ["best-of-properties", variant, validCityName],
-    queryFn: async () => {
-      if (!validCityName || variant === "beste-buurten") return [];
-      const orderColumn = variant === "goedkoopste-huur" ? "price" : "surface_area";
-      const ascending = variant === "goedkoopste-huur";
-      const { data, error } = await supabase
-        .from("properties")
-        .select("*")
-        .eq("status", "actief")
-        .eq("listing_type", "huur")
-        .ilike("city", `%${validCityName}%`)
-        .not(orderColumn, "is", null)
-        .gt(orderColumn, 0)
-        .order(orderColumn, { ascending })
-        .limit(10);
-      if (error) throw error;
-      return (data ?? []) as Property[];
-    },
+    ...bestOfPropertiesOptions(variant, validCityName ?? null),
     enabled: !!validCityName && variant !== "beste-buurten",
-    staleTime: 60_000,
   });
-
-  // Neighborhoods query for "beste-buurten" variant
   const neighborhoodsQuery = useQuery({
-    queryKey: ["best-of-neighborhoods", validCityName],
-    queryFn: async () => {
-      if (!validCityName) return [];
-      const { data, error } = await supabase
-        .from("properties")
-        .select("neighborhood, price, listing_type, property_type")
-        .eq("status", "actief")
-        .ilike("city", `%${validCityName}%`)
-        .not("neighborhood", "is", null)
-        .limit(5000);
-      if (error) throw error;
-      if (!data || data.length === 0) return [];
-
-      const groups: Record<string, {
-        prices: number[];
-        huur: number;
-        koop: number;
-        types: Set<string>;
-      }> = {};
-
-      for (const row of data) {
-        const nb = (row.neighborhood || "").trim();
-        if (!nb || nb.length < 2) continue;
-        if (!groups[nb]) groups[nb] = { prices: [], huur: 0, koop: 0, types: new Set() };
-        groups[nb].prices.push(Number(row.price));
-        if (row.property_type) groups[nb].types.add(row.property_type);
-        if (row.listing_type === "huur") groups[nb].huur++;
-        else groups[nb].koop++;
-      }
-
-      return Object.entries(groups)
-        .filter(([, g]) => g.prices.length >= 2)
-        .map(([name, g]) => ({
-          name,
-          total: g.prices.length,
-          huur: g.huur,
-          koop: g.koop,
-          avgPrice: Math.round(g.prices.reduce((s, v) => s + v, 0) / g.prices.length),
-          variety: g.types.size,
-        }))
-        .sort((a, b) => b.total - a.total)
-        .slice(0, 10);
-    },
+    ...bestOfNeighborhoodsOptions(validCityName ?? null),
     enabled: !!validCityName && variant === "beste-buurten",
-    staleTime: 60_000,
   });
 
   const properties = propertiesQuery.data ?? [];
@@ -249,6 +185,7 @@ const BestOfCityPage = ({ variant }: BestOfCityPageProps) => {
         title={config.metaTitle(cityName, count)}
         description={config.metaDesc(cityName, count)}
         canonical={canonicalPath}
+        noindex={!isLoading && !isBestOfIndexable(variant, count)}
       />
       <script
         type="application/ld+json"
