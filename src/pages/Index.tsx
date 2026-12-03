@@ -132,11 +132,7 @@ const Index = () => {
       <section className="bg-background">
         <div className="container grid items-start gap-8 pb-0 pt-4 md:pb-4 md:pt-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-10">
           <div className="min-w-0">
-            <p className="inline-flex items-center gap-2 text-sm font-bold text-accent">
-              <span className="h-2 w-2 rounded-full bg-accent" aria-hidden />
-              {t("trustBar.free")}
-            </p>
-            <h1 className="mt-2 max-w-xl font-display text-[2rem] font-extrabold leading-[1.05] tracking-tight text-foreground sm:text-5xl lg:text-6xl">
+            <h1 className="max-w-xl font-display text-[2rem] font-extrabold leading-[1.05] tracking-tight text-foreground sm:text-5xl lg:text-6xl">
               {t("home.h1")}
             </h1>
             <p className="mt-2 hidden max-w-lg text-sm text-muted-foreground sm:block md:mt-4 md:text-lg">{t("home.h1Sub")}</p>
