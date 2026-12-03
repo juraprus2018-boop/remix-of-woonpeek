@@ -48,7 +48,8 @@ describe("sitemap generation", () => {
     expect(xml).not.toContain("/stad/");
     expect(xml).not.toContain("/energie/");
     expect(xml).not.toContain("/en/");
-    expect(files.reduce((total, file) => total + file.urlCount, 0)).toBe(5);
+    expect(xml).toContain("https://www.woonaanbod-nl.nl/huurprijs-index/utrecht");
+    expect(files.reduce((total, file) => total + file.urlCount, 0)).toBe(6);
   });
 
   it("links the property city files directly from a sitemap index", () => {
@@ -57,5 +58,24 @@ describe("sitemap generation", () => {
     expect(xml).toContain("https://www.woonaanbod-nl.nl/sitemap-woningen-amsterdam.xml");
     expect(xml).toContain("https://www.woonaanbod-nl.nl/sitemap-woningen-den-haag.xml");
     expect(xml).not.toContain("<lastmod>");
+  });
+});
+
+import { reportPaths } from "./sitemapGeneration";
+describe("report sitemap paths", () => {
+  const row = (i: number, extra: Partial<CrawlableRental> = {}): CrawlableRental => ({
+    id: String(i), city: "Leiden", status: "actief", listing_type: "huur", property_type: "appartement", price: 1200,
+    surface_area: 50, neighborhood: "Binnenstad", created_at: "2026-12-01", title: "t", address_slug: null, slug: null,
+    postal_code: "2311 AB", latitude: 52.1, longitude: 4.4, ...extra,
+  });
+  it("lists reports and buurten only with 6 rentals, heatmap only with a 3-price postcode", () => {
+    expect(reportPaths(Array.from({ length: 5 }, (_, i) => row(i)))).toEqual([]);
+    expect(reportPaths(Array.from({ length: 6 }, (_, i) => row(i)))).toEqual(["/huurprijs-index/leiden", "/heatmap/leiden", "/buurt/leiden/binnenstad"]);
+    const spread = Array.from({ length: 6 }, (_, i) => row(i, { postal_code: `23${10 + i} AB`, neighborhood: null }));
+    expect(reportPaths(spread)).toEqual(["/huurprijs-index/leiden"]);
+  });
+  it("skips sales and alias city names that the report pages do not count", () => {
+    expect(reportPaths(Array.from({ length: 6 }, (_, i) => row(i, { listing_type: "koop" })))).toEqual([]);
+    expect(reportPaths(Array.from({ length: 6 }, (_, i) => row(i, { city: "'s-Gravenhage" })))).toEqual([]);
   });
 });

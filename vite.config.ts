@@ -46,7 +46,7 @@ function sitemapGeneratorPlugin(): Plugin {
       if (!url || !key) throw new Error("Sitemap generation requires public backend credentials");
       const rows: CrawlableRental[] = [];
       for (let offset = 0; ; offset += 1000) {
-        const query = new URLSearchParams({ select: "id,city,status,listing_type,property_type,price,surface_area,neighborhood,created_at,title,address_slug,slug", status: "eq.actief", order: "id.asc", offset: String(offset), limit: "1000" });
+        const query = new URLSearchParams({ select: "id,city,status,listing_type,property_type,price,surface_area,neighborhood,postal_code,latitude,longitude,created_at,title,address_slug,slug", status: "eq.actief", order: "id.asc", offset: String(offset), limit: "1000" });
         const res = await fetch(`${url}/rest/v1/properties?${query}`, { headers: { apikey: key, Authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(30000) });
         if (!res.ok) throw new Error(`Sitemap property snapshot failed (${res.status}) at offset ${offset}`);
         const batch = (await res.json()) as unknown;

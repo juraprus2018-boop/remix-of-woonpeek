@@ -43,3 +43,4 @@
 - Rent-index and heatmap routes prefetch rentalReportQueries, which page through all exact-city active rentals and throw on source errors; they are noindex below 6 rentals (heatmap also needs a postcode with 3 prices), so reports never show truncated or invented samples.
 - Top lists, market monitor and CBS figure pages prefetch cityReportQueries in their loaders with exact-city, paginated reads; rent stats exclude sales and thin samples are noindex, so first HTML never shows truncated or mixed figures.
 - City hub and filter pages skip their own CollectionPage/ItemList/Breadcrumb JSON-LD when the route head already emits it (useRouteHeadSchema), so each page carries one copy of every schema type.
+- City sitemaps add rent-index, heatmap and buurt paths via reportPaths, counted exactly as those pages count (exact city name, 6 rentals, heatmap postcode with 3 located prices), so the sitemap never lists URLs that render noindex.

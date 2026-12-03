@@ -60,3 +60,8 @@ De wijzigingen bereiken het eigen domein pas na publiceren. Geen Google-indexati
 - Dubbele CollectionPage, ItemList en BreadcrumbList op stadshubs en filterpagina's verwijderd (route-head houdt de enige kopie); dubbele BreadcrumbList op heatmap verwijderd.
 - Stadshub linkte niet naar de eigen rapporten; nu links naar huurprijs-index, heatmap, markt, goedkoopste-toplijst en cijfers.
 - Open: sitemapsamenhang in productie-HTML, Core Web Vitals.
+
+## Fase 7 (3 december 2026)
+- Sitemap-steden bevat nu ook /huurprijs-index, /heatmap en /buurt met dezelfde telregels als die pagina's (exacte plaatsnaam, minstens 6 huurwoningen, heatmap een postcode met 3 prijzen met locatie). Aliassen zoals 's-Gravenhage blijven eruit.
+- Postcodepagina's nog niet in de sitemap: de pagina telt huur en koop samen, wat niet aansluit op de huurregel.
+- Pas zichtbaar na publiceren; de sitemap wordt alleen in de productiebuild gemaakt.

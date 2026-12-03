@@ -5,7 +5,7 @@ import { pageSlug } from "./citySlug";
 export { pageSlug } from "./citySlug";
 
 export const escapeHtml = (value: unknown) => String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-export interface CrawlableRental extends RentalObservation { title: string; address_slug: string | null; slug: string | null }
+export interface CrawlableRental extends RentalObservation { title: string; address_slug: string | null; slug: string | null; postal_code?: string | null; latitude?: number | null; longitude?: number | null }
 
 export const CRAWLABLE_CITIES = [
   { name: "Utrecht", slug: "utrecht", aliases: ["Utrecht"] },
