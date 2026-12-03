@@ -68,3 +68,9 @@ De wijzigingen bereiken het eigen domein pas na publiceren. Geen Google-indexati
 
 ## Fase 8 (3 december 2026)
 - Postcodes met minstens 6 actieve huurwoningen (4-cijferig deel) staan nu in sitemap-steden; de pagina telt al op huurwoningen voor noindex. Live data: 718 van 2003 postcodes voldoen.
+
+## Fase 9 (3 december 2026): laadsnelheid
+- Live gemeten (oude deploy): verschuiving (CLS) homepage desktop 0,161 en Leiden mobiel 0,124, boven de grens 0,1. Oorzaken: lettertypewissel naar Sora, laat verschijnende advertentiebanner.
+- Opgelost: maatvaste reserveletter "Sora Fallback"; advertentievak houdt hoogte vrij tijdens laden. Preview na wijziging: CLS 0,017–0,037.
+- Cookiemelding verscheen 800 ms na laden en werd daardoor het grootste element (LCP 3,1 s mobiel live); nu direct na laden.
+- Niet gemeten op productie na wijziging; preview draait onverpakte code en is trager dan live.

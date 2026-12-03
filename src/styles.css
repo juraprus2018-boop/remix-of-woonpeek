@@ -9,12 +9,22 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Metric-matched Arial stand-in (measured against Sora in Chromium) so text does not jump when Sora arrives. */
+@font-face {
+  font-family: "Sora Fallback";
+  src: local("Arial"), local("Helvetica"), local("Liberation Sans");
+  size-adjust: 112.95%;
+  ascent-override: 85.9%;
+  descent-override: 25.7%;
+  line-gap-override: 0%;
+}
+
 /* Woonaanbod NL: Ink navy, orange, chalk, slate and night. Sora throughout.
    Color tokens stay HSL triplets (as before) and are wrapped in hsl() here. */
 @theme inline {
-  --font-sans: "Sora", system-ui, sans-serif;
-  --font-display: "Sora", system-ui, sans-serif;
-  --font-serif: "Sora", system-ui, sans-serif;
+  --font-sans: "Sora", "Sora Fallback", system-ui, sans-serif;
+  --font-display: "Sora", "Sora Fallback", system-ui, sans-serif;
+  --font-serif: "Sora", "Sora Fallback", system-ui, sans-serif;
 
   --text-xs: 0.9375rem;
   --text-xs--line-height: 1.5rem;
@@ -216,7 +226,7 @@
     color: var(--color-foreground);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    font-family: 'Sora', system-ui, sans-serif;
+    font-family: 'Sora', 'Sora Fallback', system-ui, sans-serif;
     font-weight: 400;
     overflow-wrap: break-word;
     word-break: break-word;
@@ -225,20 +235,20 @@
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Sora', system-ui, sans-serif;
+    font-family: 'Sora', 'Sora Fallback', system-ui, sans-serif;
     font-weight: 800;
     letter-spacing: 0;
     line-height: 1.1;
   }
 
   .font-serif-display {
-    font-family: 'Sora', system-ui, sans-serif;
+    font-family: 'Sora', 'Sora Fallback', system-ui, sans-serif;
     font-weight: 900;
     letter-spacing: 0;
   }
 
   .font-display {
-    font-family: 'Sora', system-ui, sans-serif;
+    font-family: 'Sora', 'Sora Fallback', system-ui, sans-serif;
     font-weight: 900;
     letter-spacing: 0;
   }

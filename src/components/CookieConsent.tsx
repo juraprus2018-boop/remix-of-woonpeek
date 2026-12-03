@@ -29,10 +29,8 @@ const CookieConsent = () => {
       activateAnalytics();
     }
     // Show banner only when no choice stored
-    if (consent === null) {
-      const timer = setTimeout(() => setVisible(true), 800);
-      return () => clearTimeout(timer);
-    }
+    // No delay: a banner appearing late becomes the page's largest paint and slows the measured load time.
+    if (consent === null) setVisible(true);
   }, [consent]);
 
   const accept = (choice: "all" | "necessary") => {

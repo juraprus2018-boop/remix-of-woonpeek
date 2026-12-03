@@ -73,7 +73,7 @@ const BannerLink = ({ b, className }: { b: Banner; className?: string }) => (
 
 /** Toont automatisch een Daisycon-banner van een aangesloten aanbieder. */
 const AdSlot = ({ slotKey, className = "", advertiser }: AdSlotProps) => {
-  const { data } = useBanners();
+  const { data, isPending } = useBanners();
 
   const chosen = useMemo(() => {
     const all = data ?? [];
@@ -87,6 +87,15 @@ const AdSlot = ({ slotKey, className = "", advertiser }: AdSlotProps) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, slotKey, advertiser]);
 
+  // Reserve the banner's height while banners load, so the content below does not jump when it appears.
+  if (isPending) {
+    const rect = RECT_SLOTS.includes(slotKey);
+    return (
+      <aside aria-hidden="true" className={`my-6 ${className}`}>
+        <div className={rect ? "min-h-[260px]" : "min-h-[109px] md:min-h-[99px]"} />
+      </aside>
+    );
+  }
   if (!chosen.main && !chosen.mobile) return null;
 
   return (
