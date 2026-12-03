@@ -48,6 +48,8 @@ const Header = () => {
     }
   }, [isOpen]);
 
+  useEffect(() => { setIsOpen(false); }, [location.pathname]);
+
   // Close on Escape
   useEffect(() => {
     if (!isOpen) return;
@@ -56,119 +58,113 @@ const Header = () => {
     return () => window.removeEventListener("keydown", onKey);
   }, [isOpen]);
 
-  const close = () => setIsOpen(false);
+  
+  const closeNav = () => setIsOpen(false);
 
-  const woningCategories = [
-    { label: t("nav.categories.rentals"), href: "/huurwoningen", icon: Home, cityPrefix: "/huurwoningen" },
-    { label: t("nav.categories.apartments"), href: "/appartement-huren", icon: Building2, cityPrefix: "/appartement-huren" },
-    { label: t("nav.categories.houses"), href: "/huis-huren", icon: Home, cityPrefix: "/huis-huren" },
-    { label: t("nav.categories.rooms"), href: "/kamer-huren", icon: DoorOpen, cityPrefix: "/kamer-huren" },
-    { label: t("nav.categories.studios"), href: "/studio-huren", icon: BedDouble, cityPrefix: "/studio-huren" },
+  const quickLinks = [
+    { to: "/woning-zoeken", label: "Huurwoning zoeken" },
+    { to: "/huurwoningen", label: "Huurwoningen" },
+    { to: "/appartement-huren", label: "Appartementen" },
+    { to: "/kamer-huren", label: "Kamers" },
+    { to: "/studio-huren", label: "Studio's" },
+    { to: "/woonaanbod-per-stad", label: "Alle steden" },
+    { to: "/vandaag", label: "Nieuw aanbod" },
+    { to: "/plaatsen-start", label: "Verhuur je woning" },
   ];
-
-  const discoverItems = [
-    { to: "/vandaag", icon: CalendarDays, label: t("nav.discoverItems.newListings") },
-    { to: "/op-kaart", icon: Map, label: t("nav.discoverItems.map") },
-    { to: "/woonaanbod-per-stad", icon: MapPin, label: t("common.cities") },
-    { to: "/woonmelding", icon: Bell, label: t("nav.discoverItems.dailyAlert") },
-    { to: "/woonkompas", icon: Sparkles, label: t("nav.discoverItems.quiz") },
+  const popularLinks = [
+    { to: "/huurwoningen/amsterdam/appartement", label: "Appartementen Amsterdam" },
+    { to: "/huurwoningen/rotterdam", label: "Huurwoningen Rotterdam" },
+    { to: "/huurwoningen/utrecht/appartement", label: "Appartementen Utrecht" },
+    { to: "/huurwoningen/eindhoven/kamer", label: "Kamers Eindhoven" },
+    { to: "/huurwoningen/den-haag/onder-1000", label: "Den Haag < €1.000" },
+    { to: "/huurwoningen/groningen", label: "Huurwoningen Groningen" },
+    { to: "/woonmelding", label: "Wekelijkse alert" },
   ];
-
-  const toolsItems = [
-    { to: "/budgetcheck", icon: Calculator, label: t("nav.toolsItems.budget") },
-    { to: "/markt/amsterdam", icon: TrendingUp, label: t("nav.toolsItems.monitor") },
+  const toolLinks = [
+    { to: "/woningmarkt", label: "Woningmarktcijfers" },
+    { to: "/pers", label: "Pers en onderzoek" },
+    { to: "/energie", label: "Energie vergelijken" },
+    { to: "/internet", label: "Internet & TV vergelijken" },
+    { to: "/verhuisservice", label: "Verhuisservice" },
+    { to: "/woz-waarde", label: "WOZ-waarde opzoeken" },
+    { to: "/hypotheek-berekenen", label: "Hypotheek berekenen" },
+    { to: "/budgetcheck", label: "Budgetcheck" },
+    { to: "/expat-housing", label: "Expat housing (English)" },
+    { to: "/huurprijs-check", label: "Huurprijs check" },
+    { to: "/borg-terugvorderen", label: "Borg terugvorderen" },
+    { to: "/woningmarkt", label: "Huurprijsmonitor" },
+    { to: "/verhuischecklist", label: "Verhuischecklist" },
   ];
-
-  const lettingItems = [
-    { to: "/plaatsen-start", icon: PlusCircle, label: t("nav.lettingItems.post") },
-    { to: "/voor-makelaars", icon: Building2, label: "Voor makelaars" },
-    { to: "/samenwerken", icon: Mail, label: t("nav.lettingItems.partner") },
-    { to: "/over", icon: HelpCircle, label: t("footer.linkAbout") },
+  const supportA = [
+    { to: "/vragen", label: "Veelgestelde vragen" },
+    { to: "/voorwaarden", label: "Algemene voorwaarden" },
+    { to: "/privacy", label: "Privacybeleid" },
+    { to: "/disclaimer", label: "Disclaimer" },
+    { to: "/over", label: "Over ons" },
+    { to: "/voor-makelaars", label: "Gratis plaatsen voor makelaars" },
+    { to: "/samenwerken", label: "Samenwerking" },
+    { to: "/budgetcheck", label: "Budget tool" },
+    { to: "/transparantie", label: "Transparantie" },
   ];
-
-  const sections = [
-    { key: "rent", title: t("nav.rent"), items: woningCategories.map(c => ({ to: c.href, icon: c.icon, label: c.label })) },
-    { key: "discover", title: t("nav.discover"), items: discoverItems },
-    { key: "tools", title: t("nav.tools"), items: toolsItems },
-    { key: "letting", title: t("nav.letting"), items: lettingItems },
+  const supportB = [
+    { to: "/woordenboek", label: "Woordenboek" },
+    { to: "/particulier-huren", label: "Particulier huren" },
+    { to: "/tijdelijke-woonruimte", label: "Tijdelijke woonruimte" },
+    { to: "/urgentie-aanvragen", label: "Urgentie aanvragen" },
+    { to: "/scheiden-geen-woning", label: "Scheiden en woning zoeken" },
+    { to: "/blog", label: "Blog" },
+    { to: "/reacties", label: "Reacties" },
+  ];
+  const menuCities = [
+    "Amsterdam", "Rotterdam", "Utrecht", "Den Haag", "Eindhoven", "Groningen",
+    "Tilburg", "Almere", "Breda", "Nijmegen", "Arnhem", "Haarlem", "Leiden",
+    "Maastricht", "Delft", "Zwolle", "Apeldoorn", "Amersfoort",
   ];
 
   const handleSignOut = async () => {
     await signOut();
     navigate("/");
   };
-
   const getInitials = (email: string) => email.substring(0, 2).toUpperCase();
 
-  const menuPreferences = (
+  const groupTitle = "mb-2 text-[0.7rem] font-bold uppercase tracking-[0.14em] text-accent md:mb-4 md:text-[0.78rem]";
+  const linkCls = "block text-[0.8rem] leading-snug text-primary transition-colors hover:text-accent md:text-[0.95rem] md:leading-[1.75]";
+
+  const LinkList = ({ items }: { items: { to: string; label: string }[] }) => (
+    <ul>
+      {items.map((it) => (
+        <li key={it.label}>
+          <Link to={it.to} onClick={closeNav} className={linkCls}>{it.label}</Link>
+        </li>
+      ))}
+    </ul>
+  );
+  const extraSupport = (
     <>
-                {/* Account row */}
-                {user ? (
-                  <div className="mt-3 md:mt-6 flex items-center justify-between border-t-2 border-foreground/10 pt-3 md:pt-5">
-                    <Link to="/account" onClick={close} className="flex items-center gap-2 text-sm font-semibold text-foreground hover:text-accent">
-                      <Avatar className="h-8 w-8">
-                        <AvatarFallback className="bg-primary text-[10px] text-primary-foreground">
-                          {getInitials(user.email || "U")}
-                        </AvatarFallback>
-                      </Avatar>
-                      {t("common.myAccount")}
-                    </Link>
-                    <Button
-                      onClick={() => { handleSignOut(); close(); }}
-                      className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-destructive hover:underline"
-                    >
-                      <LogOut className="h-3.5 w-3.5" /> {t("common.logout")}
-                    </Button>
-                  </div>
-                ) : (
-                  <div className="mt-3 md:mt-6 grid grid-cols-2 gap-2 border-t-2 border-foreground/10 pt-3 md:pt-5">
-                    <Link to="/login" onClick={close}>
-                      <Button variant="outline" className="h-11 w-full rounded-full border-2 border-foreground text-sm font-bold">
-                        {t("common.login")}
-                      </Button>
-                    </Link>
-                    <Link to="/aanmelden" onClick={close}>
-                      <Button className="h-11 w-full rounded-full bg-foreground text-sm font-bold text-background hover:bg-accent">
-                        {t("common.register")}
-                      </Button>
-                    </Link>
-                  </div>
-                )}
-                {/* Taalkeuze — altijd zichtbaar in het menu (ook mobiel) */}
-                <div className="mt-3 md:mt-6 border-t-2 border-foreground/10 pt-3 md:pt-5">
-                  <p className="mb-2 text-xs font-bold uppercase tracking-wider text-foreground/50">
-                    {t("common.language")}
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    {SUPPORTED_LOCALES.map((lng) => {
-                      const target =
-                        withLocale(stripLocale(location.pathname), lng) + location.search + location.hash;
-                      return (
-                        <Button
-                          key={lng}
-                          type="button"
-                          onClick={() => {
-                            close();
-                            navigate(target);
-                          }}
-                          variant="ghost"
-                          className={`h-auto whitespace-normal rounded-full border-2 px-4 py-2 text-sm font-bold transition-colors ${
-                            currentLocale === lng
-                              ? "border-foreground bg-foreground text-background"
-                              : "border-foreground/20 text-foreground hover:border-foreground"
-                          }`}
-                        >
-                          <span className="mr-1.5 text-xs uppercase opacity-60">{lng}</span>
-                          {LOCALE_LABELS[lng]}
-                        </Button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-
-
+      <li><a href="https://kppotnzwhxkflceiscto.supabase.co/functions/v1/rss-feed" className={linkCls}>RSS feed</a></li>
+      <li><a href="mailto:info@woonaanbod-nl.nl" className={linkCls}>Contact</a></li>
     </>
+  );
+  const cityChips = (
+    <div className="flex flex-wrap gap-2">
+      {menuCities.map((city) => (
+        <Link
+          key={city}
+          to={`/huurwoningen/${cityToSlug(city)}`}
+          onClick={closeNav}
+          className="rounded-full border border-border bg-secondary px-3 py-1.5 text-[0.82rem] font-semibold text-primary transition-colors hover:border-accent hover:text-accent md:px-3.5 md:text-[0.88rem]"
+        >
+          {city}
+        </Link>
+      ))}
+      <Link
+        to="/woonaanbod-per-stad"
+        onClick={closeNav}
+        className="rounded-full border border-border bg-card px-3 py-1.5 text-[0.82rem] font-semibold text-primary transition-colors hover:border-accent hover:text-accent md:px-3.5 md:text-[0.88rem]"
+      >
+        Alle steden →
+      </Link>
+    </div>
   );
 
   return (
@@ -264,155 +260,119 @@ const Header = () => {
 
             <button
               type="button"
-              onClick={() => setIsOpen(true)}
-              aria-label={t("common.menu")}
+              onClick={() => setIsOpen((o) => !o)}
+              aria-label={isOpen ? "Menu sluiten" : t("common.menu")}
+              aria-expanded={isOpen}
+              aria-controls="site-menu"
               className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground transition-colors hover:bg-primary/90 md:h-[46px] md:w-[46px]"
             >
-              <Menu className="h-5 w-5" />
+              {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
           </div>
         </div>
-      </header>
 
-      {/* FULLSCREEN OVERLAY MENU */}
-      <div
-        className={`fixed inset-0 z-[60] transition-opacity duration-300 ${
-          isOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
-        }`}
-        aria-hidden={!isOpen}
-        role="dialog"
-        aria-modal="true"
-      >
-        {/* Backdrop */}
-        <div
-          onClick={close}
-          className={`absolute inset-0 bg-foreground/40 backdrop-blur-sm transition-opacity duration-300 ${
-            isOpen ? "opacity-100" : "opacity-0"
-          }`}
-        />
-
-        {/* Panel */}
-        <div
-          className={`relative flex h-full w-full flex-col overflow-hidden bg-sun-tint transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-            isOpen ? "translate-y-0" : "-translate-y-4"
-          }`}
-        >
-          {/* Decorative blobs */}
-          <div className="pointer-events-none absolute -right-32 -top-32 h-[520px] w-[520px] rounded-full bg-sun/50 blur-3xl" aria-hidden />
-          <div className="pointer-events-none absolute -bottom-40 -left-32 h-[460px] w-[460px] rounded-full bg-sage/60 blur-3xl" aria-hidden />
-
-          {/* Overlay header */}
-          <div className="relative z-10 flex items-center justify-between border-b-2 border-foreground px-5 py-5 md:px-10 md:py-6">
-            <Link to="/" onClick={close} aria-label="home" className="flex items-center">
-              <Logo size="h-16 md:h-20" />
-            </Link>
-            <div className="flex items-center gap-2">
-              <Link to="/woning-zoeken" onClick={close} className="hidden h-11 items-center gap-2 rounded-full border-2 border-foreground bg-background px-4 text-sm font-bold text-foreground transition-colors hover:bg-sun md:inline-flex">
-                <Search className="h-4 w-4" />
-                {t("common.search")}
-              </Link>
-              <button
-                type="button"
-                onClick={close}
-                aria-label="Sluiten"
-                className="flex h-12 items-center gap-2 rounded-full border-2 border-foreground bg-foreground px-4 text-background transition-colors hover:bg-accent hover:border-accent md:px-5"
-              >
-                <X className="h-5 w-5" />
-                <span className="text-sm font-bold uppercase tracking-wider">Sluiten</span>
-              </button>
-            </div>
-          </div>
-
-          <div className="relative z-10 shrink-0 border-b border-border px-5 pb-4 md:hidden">
-            {menuPreferences}
-          </div>
-
-          {/* Scrollable body: big typographic links + city column */}
-          <div className="relative z-10 min-h-0 flex-1 overflow-y-auto">
-            <div className="container grid gap-12 py-10 md:py-14 lg:grid-cols-[1.6fr_1fr] lg:gap-16 lg:py-16">
-              {/* Sections */}
-              <div className="grid gap-8 sm:grid-cols-2">
-                {sections.map((section) => (
-                  <div key={section.key}>
-                    <p className="mb-4 font-serif-display text-sm italic text-foreground/60">
-                      {section.title}
-                    </p>
-                    <ul className="space-y-2">
-                      {section.items.map((item) => (
-                        <li key={item.to}>
-                          <Link
-                            to={item.to}
-                            onClick={close}
-                            className="group flex items-baseline gap-3 text-foreground transition-colors hover:text-accent"
-                          >
-                            <span className="font-display text-2xl lowercase leading-none tracking-tight md:text-3xl">
-                              {item.label}
-                            </span>
-                            <ChevronRight className="h-4 w-4 -translate-x-1 opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100" />
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-
-              {/* Cities column */}
-              <aside className="rounded-3xl border-2 border-foreground bg-background p-6 md:p-8">
-                <p className="mb-4 font-serif-display text-sm italic text-foreground/60">
-                  Populaire steden
-                </p>
-                <ul className="grid grid-cols-2 gap-x-4 gap-y-2">
-                  {topCities.map((city) => (
-                    <li key={city}>
-                      <Link
-                        to={`/huurwoningen/${cityToSlug(city)}`}
-                        onClick={close}
-                        className="group flex items-center gap-2 py-1 text-base font-semibold text-foreground transition-colors hover:text-accent"
-                      >
-                        <MapPin className="h-3.5 w-3.5 text-foreground/40 group-hover:text-accent" />
-                        {city}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-                <Link
-                  to="/woonaanbod-per-stad"
-                  onClick={close}
-                  className="mt-5 inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-accent hover:underline"
-                >
-                  {t("footer.allCitiesArrow")} <ChevronRight className="h-3 w-3" />
-                </Link>
-
-                {/* Mobile-only CTA */}
-                <div className="mt-6 md:hidden">
-                  <Link to="/plaatsen-start" onClick={close}>
-                    <Button variant="outline" className="h-12 w-full gap-2 rounded-full border-2 border-foreground font-bold">
-                      <PlusCircle className="h-4 w-4" />
-                      {t("common.freePost")}
-                    </Button>
+        {isOpen && (
+          <>
+            <div
+              onClick={closeNav}
+              aria-hidden
+              className="fixed inset-x-0 bottom-0 top-16 z-0 bg-primary/40 md:top-[74px]"
+            />
+            <div
+              id="site-menu"
+              role="dialog"
+              aria-label="Menu"
+              className="absolute inset-x-0 top-full z-10 max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-border bg-card shadow-xl md:max-h-[calc(100dvh-74px)]"
+            >
+              {/* Mobiel: grote hoofdregels */}
+              <nav aria-label="Hoofdpagina's" className="md:hidden">
+                {[
+                  { to: "/huurwoningen", label: t("nav.categories.rentals") },
+                  { to: "/woonaanbod-per-stad", label: t("common.cities") },
+                  { to: "/op-kaart", label: "Op de kaart" },
+                ].map((it) => (
+                  <Link
+                    key={it.to}
+                    to={it.to}
+                    onClick={closeNav}
+                    className="flex items-center justify-between border-b border-border px-4 py-3 text-lg font-bold text-primary"
+                  >
+                    {it.label}
+                    <span className="text-accent" aria-hidden>→</span>
                   </Link>
+                ))}
+              </nav>
+
+              <div className="container py-4 md:py-9">
+                <div className="grid grid-cols-2 gap-x-4 gap-y-5 md:grid-cols-[1fr_1.15fr_1.1fr_2.2fr] md:gap-x-8">
+                  <div className="md:col-start-1 md:row-start-1">
+                    <p className={groupTitle}>Snelle links</p>
+                    <LinkList items={quickLinks} />
+                  </div>
+                  <div className="md:col-start-2 md:row-start-1">
+                    <p className={groupTitle}><span className="md:hidden">Populair</span><span className="hidden md:inline">Populaire zoekopdrachten</span></p>
+                    <LinkList items={popularLinks} />
+                  </div>
+                  <div className="md:col-start-3 md:row-span-2 md:row-start-1">
+                    <p className={groupTitle}>Tools &amp; diensten</p>
+                    <LinkList items={toolLinks} />
+                  </div>
+                  <div className="md:col-start-4 md:row-span-2 md:row-start-1">
+                    <p className={groupTitle}>Ondersteuning</p>
+                    <div className="md:grid md:grid-cols-2 md:gap-x-8">
+                      <LinkList items={supportA} />
+                      <ul>
+                        {supportB.map((it) => (
+                          <li key={it.label}><Link to={it.to} onClick={closeNav} className={linkCls}>{it.label}</Link></li>
+                        ))}
+                        {extraSupport}
+                      </ul>
+                    </div>
+                  </div>
+                  <div className="col-span-2 md:col-start-1 md:row-start-2 md:mt-2 md:border-t md:border-border md:pt-6">
+                    <p className={groupTitle}>Woningen per stad</p>
+                    {cityChips}
+                  </div>
                 </div>
 
-                <div className="hidden md:block">{menuPreferences}</div>
-              </aside>
+                {/* Mobiel: account en taal onderaan */}
+                <div className="mt-5 space-y-3 md:hidden">
+                  {user ? (
+                    <div className="flex items-center justify-between rounded-xl border border-border px-4 py-3">
+                      <Link to="/account" onClick={closeNav} className="flex items-center gap-2 font-bold text-primary">
+                        <Avatar className="h-7 w-7">
+                          <AvatarFallback className="bg-primary text-[10px] text-primary-foreground">{getInitials(user.email || "U")}</AvatarFallback>
+                        </Avatar>
+                        {t("common.myAccount")}
+                      </Link>
+                      <button type="button" onClick={() => { handleSignOut(); closeNav(); }} className="flex items-center gap-1 text-sm font-semibold text-destructive">
+                        <LogOut className="h-4 w-4" /> {t("common.logout")}
+                      </button>
+                    </div>
+                  ) : (
+                    <Link to="/login" onClick={closeNav} className="flex items-center justify-between rounded-xl border border-border px-4 py-3 text-base font-bold text-primary">
+                      {t("common.login")}
+                      <span className="text-accent" aria-hidden>→</span>
+                    </Link>
+                  )}
+                  <div className="flex flex-wrap gap-2">
+                    {SUPPORTED_LOCALES.map((lng) => (
+                      <button
+                        key={lng}
+                        type="button"
+                        onClick={() => { closeNav(); navigate(withLocale(stripLocale(location.pathname), lng) + location.search + location.hash); }}
+                        className={`rounded-full border px-3 py-1 text-xs font-bold ${currentLocale === lng ? "border-primary bg-primary text-primary-foreground" : "border-border text-primary"}`}
+                      >
+                        {LOCALE_LABELS[lng]}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
             </div>
-          </div>
-
-          {/* Overlay footer */}
-          <div className="relative z-10 border-t-2 border-foreground bg-background/60 backdrop-blur-sm">
-            <div className="container flex flex-wrap items-center justify-between gap-3 py-4">
-              <Link to="/over" onClick={close} className="text-xs font-bold uppercase tracking-[0.2em] text-foreground/70 hover:text-foreground">
-                {t("footer.linkAbout")}
-              </Link>
-              <span className="hidden text-xs italic text-foreground/50 md:inline font-serif-display">
-                woonaanbod-nl.nl
-              </span>
-              <LanguageSwitcher />
-            </div>
-          </div>
-        </div>
-      </div>
+          </>
+        )}
+      </header>
     </>
   );
 };
