@@ -19,7 +19,8 @@ import { cityToSlug } from "@/lib/cities";
 import { writeSearchBudget } from "@/lib/searchBudget";
 import { matchCity, suggestCities } from "@/lib/fuzzyCity";
 import { parseNaturalSearch } from "@/lib/naturalSearch";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { chooseHomeHighlight } from "@/lib/homeHighlight";
 import { propertyPath } from "@/lib/propertyUrl";
 import { propertyFacts } from "@/lib/propertyFacts";
 import { optimizeImage } from "@/lib/imageOptimization";
@@ -109,7 +110,17 @@ const Index = () => {
 
 
   const featured = properties?.slice(0, 13) ?? [];
-  const highlight = featured.find((p: any) => p.images?.[0] && p.status === "actief");
+  const [highlightId, setHighlightId] = useState<string | null>(null);
+  useEffect(() => {
+    let previousId: string | null = null;
+    try { previousId = sessionStorage.getItem("home-highlight"); } catch { /* Storage can be disabled. */ }
+    const chosen = chooseHomeHighlight(properties?.slice(0, 13) ?? [], previousId);
+    if (!chosen) return;
+    setHighlightId(chosen.id);
+    try { sessionStorage.setItem("home-highlight", chosen.id); } catch { /* Random selection still works without storage. */ }
+  }, [properties]);
+  const highlight = featured.find((p) => p.id === highlightId)
+    ?? featured.find((p) => p.images?.[0] && p.status === "actief");
   const gridItems = featured.filter((p: any) => p.id !== highlight?.id).slice(0, 12);
   const [alertEmail, setAlertEmail] = useState("");
   const fallbackCities = ["Amsterdam", "Rotterdam", "Utrecht", "Den Haag", "Eindhoven", "Groningen"];

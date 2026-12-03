@@ -47,3 +47,4 @@
 - Property lists render PropertyCard inside the shared property-grid utility (auto-fill columns, non-card children span the full row), so every listing page uses the same 3-column card layout without per-page breakpoints.
 - Text uses a metric-matched "Sora Fallback" and ad slots reserve their height while banners load, so font swaps and late banners cannot shift the layout (CLS).
 - Listing banners use property-ad-grid container queries to follow six cards in three columns or eight in four columns, so advertisements never interrupt a full desktop row.
+- Homepage highlight selection runs after hydration and remembers the previous choice in session storage, so random visits do not mismatch server HTML or repeat when alternatives exist.
