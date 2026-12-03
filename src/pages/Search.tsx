@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback, useRef } from "react";
+import { useState, useEffect, useMemo, useCallback, useRef, useDeferredValue } from "react";
 import { useSearchParams } from "@/lib/router-compat";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
@@ -119,9 +119,14 @@ const SearchPage = () => {
     includeInactive: filters.includeInactive,
   });
 
+  // Filterwijzigingen renderen eerst met de vorige resultaten; zo schorst de pagina niet naar een volledige spinner.
+  const queryKey = JSON.stringify(searchPropertyFilters(filters, searchCity));
+  const deferredQueryKey = useDeferredValue(queryKey);
+  const deferredQueryFilters = useMemo(() => JSON.parse(deferredQueryKey), [deferredQueryKey]);
   const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } = useSuspenseInfiniteQuery(
-    infinitePropertiesOptions(searchPropertyFilters(filters, searchCity)),
+    infinitePropertiesOptions(deferredQueryFilters),
   );
+  const isRefreshing = deferredQueryKey !== queryKey;
   const properties = data?.pages.flatMap(p => p.properties) || [];
   const totalCount = data?.pages[0]?.totalCount || 0;
 
@@ -403,6 +408,7 @@ const SearchPage = () => {
                 </div>
               )}
               <div className="mb-5"><WoonmatchSetup /></div>
+              <div aria-busy={isRefreshing} className={isRefreshing ? "opacity-60 transition-opacity" : "transition-opacity"}>
               {isLoading ? (
                 <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                   {Array.from({ length: 6 }).map((_, i) => (
@@ -473,6 +479,7 @@ const SearchPage = () => {
                   )}
                 </div>
               )}
+              </div>
 
               {/* Pagination removed - using infinite scroll */}
             </div>

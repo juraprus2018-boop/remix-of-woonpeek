@@ -30,20 +30,6 @@ const setMeta = (property: string, content: string) => {
   el.setAttribute("content", content);
 };
 
-/** Replace all hreflang alternates so they always reflect the current page. */
-const setHreflangAlternates = (pathname: string, canonical: string, noindex: boolean) => {
-  document
-    .querySelectorAll('link[rel="alternate"][hreflang]')
-    .forEach((el) => el.parentElement?.removeChild(el));
-  seoLanguagePolicy(pathname, canonical, noindex).alternates.forEach(({ hrefLang, href }) => {
-    const link = document.createElement("link");
-    link.setAttribute("rel", "alternate");
-    link.setAttribute("hreflang", hrefLang);
-    link.setAttribute("href", href);
-    document.head.appendChild(link);
-  });
-};
-
 /** Inject (or replace) a JSON-LD script tag identified by a stable id. */
 const setJsonLd = (id: string, data: unknown) => {
   let el = document.getElementById(id) as HTMLScriptElement | null;
@@ -94,7 +80,6 @@ const SEOHead = ({ title, description, canonical, ogImage, ogType = "website", n
     }
     canonicalEl.setAttribute("href", resolvedCanonical);
 
-    setHreflangAlternates(location.pathname, resolvedCanonical, policy.noindex);
 
     setMeta("og:title", title);
     setMeta("og:description", description);
