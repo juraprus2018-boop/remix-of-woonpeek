@@ -25,10 +25,10 @@ async function getToken(supabase: any): Promise<string> {
   };
   const send = (secret: string) => fetch(TOKEN_URL, {
     method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ ...payload, client_secret: secret }),
+    body: JSON.stringify(Object.fromEntries(Object.entries({ ...payload, client_secret: secret || undefined }).filter(([, v]) => v !== undefined && v !== ""))),
   });
   let res = await send(payload.client_secret);
-  if (!res.ok && (await res.clone().text()).includes("invalid_client")) res = await send("");
+  if (!res.ok && (await res.clone().text()).includes("client")) res = await send("");
   if (!res.ok) throw new Error(`Token refresh failed [${res.status}]`);
   const t = await res.json();
   await supabase.from("daisycon_tokens").update({

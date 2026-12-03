@@ -23,13 +23,13 @@ async function postDaisyconToken(payload: Record<string, string | undefined>) {
   const send = (clientSecret: string) => fetch(DAISYCON_TOKEN_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ ...requestPayload, client_secret: clientSecret }),
+    body: JSON.stringify(Object.fromEntries(Object.entries({ ...requestPayload, client_secret: clientSecret || undefined }).filter(([, v]) => v !== undefined && v !== ""))),
   });
 
   let response = await send(requestPayload.client_secret);
   if (!response.ok && requestPayload.client_secret) {
     const text = await response.clone().text();
-    if (text.includes("invalid_client")) {
+    if (text.includes("invalid_client") || text.includes("client_secret")) {
       response = await send("");
     }
   }
