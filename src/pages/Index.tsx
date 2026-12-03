@@ -139,7 +139,7 @@ const Index = () => {
             <h1 className="mt-2 max-w-xl font-display text-[2rem] font-extrabold leading-[1.05] tracking-tight text-foreground sm:text-5xl lg:text-6xl">
               {t("home.h1")}
             </h1>
-            <p className="mt-2 max-w-lg text-sm text-muted-foreground md:mt-4 md:text-lg">{t("home.h1Sub")}</p>
+            <p className="mt-2 hidden max-w-lg text-sm text-muted-foreground sm:block md:mt-4 md:text-lg">{t("home.h1Sub")}</p>
 
             <form onSubmit={onSearch} className="mt-4 rounded-2xl md:mt-6 bg-card p-3 shadow-card md:p-0">
               <div className="grid gap-3 md:grid-cols-[1.5fr_1fr_1fr_auto] md:gap-0">

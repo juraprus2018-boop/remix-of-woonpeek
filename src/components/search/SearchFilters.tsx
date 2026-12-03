@@ -38,6 +38,8 @@ interface SearchFiltersProps {
   hideLocation?: boolean;
   facets?: FilterFacets | null;
   horizontal?: boolean;
+  /** Verberg de keuze huur/koop, bv. op pagina's waar die al vastligt. */
+  hideListingType?: boolean;
 }
 
 const propertyTypeKeys: Record<string, string> = {
@@ -62,6 +64,7 @@ const SearchFilters = ({
   hideLocation = false,
   facets,
   horizontal = false,
+  hideListingType = false,
 }: SearchFiltersProps) => {
   const { t } = useTranslation();
   const propertyTypeLabels: Record<string, string> = Object.fromEntries(
@@ -137,7 +140,7 @@ const SearchFilters = ({
           </div>
         )}
 
-        {availableListingTypes.length > 1 && (
+        {!hideListingType && availableListingTypes.length > 1 && (
           <div className={fieldClass}>
             <Label className="text-xs">{t("filters.offer")}</Label>
             <Select
@@ -156,7 +159,7 @@ const SearchFilters = ({
 
         <div className={fieldClass}>
           <Label htmlFor="horizontal-min-price" className="text-xs">{t("home.minPrice")}</Label>
-          <Input id="horizontal-min-price" type="number" min={0} inputMode="numeric" value={filters.minPrice ?? ""} placeholder={t("filters.noMinimum")} onChange={(e) => update({ minPrice: e.target.value ? Number(e.target.value) : undefined })} />
+          <Input id="horizontal-min-price" type="number" min={0} inputMode="numeric" value={filters.minPrice ?? ""} placeholder={t("filters.minShort")} onChange={(e) => update({ minPrice: e.target.value ? Number(e.target.value) : undefined })} />
         </div>
         <div className={fieldClass}>
           <Label className="text-xs">{t("filters.maxPrice")}</Label>
@@ -226,8 +229,8 @@ const SearchFilters = ({
           </div>
         )}
 
-        <Button variant="outline" onClick={onClear} className="h-10 shrink-0 gap-2">
-          <X className="h-4 w-4" /> {t("filters.clear")}
+        <Button variant="outline" size="icon" onClick={onClear} className="h-10 w-10 shrink-0" aria-label={t("filters.clear")} title={t("filters.clear")}>
+          <X className="h-4 w-4" />
         </Button>
       </div>
     );

@@ -284,6 +284,7 @@ const ListingTypePage = ({ listingType }: ListingTypePageProps) => {
                 onChange={(f) => setFilters({ ...f, listingType: listingType as ListingType })}
                 onClear={() => setFilters(EMPTY_FILTERS)}
                 hideLocation
+                hideListingType
                 facets={facets}
                 horizontal
               />
