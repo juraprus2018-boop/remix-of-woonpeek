@@ -27,7 +27,7 @@ async function postDaisyconToken(payload: Record<string, string | undefined>) {
   let response = await send(requestPayload.client_secret);
   if (!response.ok && requestPayload.client_secret) {
     const text = await response.clone().text();
-    if (text.includes("invalid_client")) {
+    if (text.includes("invalid_client") || text.includes("client_secret")) {
       response = await send("");
     }
   }
