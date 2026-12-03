@@ -187,7 +187,7 @@ const Index = () => {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 md:contents">
+                <div className="hidden md:contents">
                   <div className="min-w-0 md:border-l md:border-border md:px-5 md:py-3">
                     <label htmlFor="home-min" className="block text-xs font-bold text-foreground">{t("home.minPrice")}</label>
                     <select
