@@ -391,7 +391,7 @@ export const featuredPropertiesOptions = (listingType: "huur" | "koop" | "all" =
         let query = supabase.from("properties").select(head ? "id" : PROPERTY_LIST_COLUMNS, { count: "exact", head }).eq("status", "actief");
         if (listingType !== "all") query = query.eq("listing_type", listingType);
         return query;
-      }, 0, 12);
+      }, 0, 13); // 1 uitgelicht + 12 in het raster (vult 2, 3 en 4 kolommen)
       return result.properties.map(restoreListingImages);
     },
   });

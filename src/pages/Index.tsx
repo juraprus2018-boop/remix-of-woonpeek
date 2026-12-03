@@ -312,12 +312,11 @@ const Index = () => {
             {isLoading
               ? Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="pc-skel h-[420px] rounded-2xl" />)
               : gridItems.map((p: any, index: number) => (
-                  <div key={p.id} className="contents">
-                    <PropertyCard property={p} priority={index === 0} />
-                    {index === 5 && <AdSlot slotKey="homepage" advertiser="Huurwoningen.nl" className="my-2" />}
-                  </div>
+                  <PropertyCard key={p.id} property={p} priority={index === 0} />
                 ))}
           </div>
+          {/* Advertentie onder het raster, zodat elke rij woningen vol blijft. */}
+          <AdSlot slotKey="homepage" advertiser="Huurwoningen.nl" className="mt-6" />
         </div>
       </section>
 
