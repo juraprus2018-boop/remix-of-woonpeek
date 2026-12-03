@@ -560,10 +560,11 @@ const ExplorePage = () => {
           <span>Pagina {listPage} / {totalListPages}</span>
         </div>
 
-        <div className="flex flex-col gap-5">
+        <div className="property-grid">
           {paginatedProperties.map((property) => (
             <div
               key={property.id}
+              className="pc-cell"
               onMouseEnter={() => setHoveredPropertyId(property.id)}
               onMouseLeave={() => setHoveredPropertyId(null)}
             >

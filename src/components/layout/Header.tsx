@@ -24,8 +24,6 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { cityToSlug } from "@/lib/cities";
 import { LOCALE_LABELS, SUPPORTED_LOCALES } from "@/lib/brand";
 import { getLocaleFromPath, stripLocale, withLocale } from "@/lib/locale";
-import { toast } from "sonner";
-import { Loader2 } from "lucide-react";
 
 const topCities = [
   "Amsterdam", "Rotterdam", "Utrecht", "Den Haag", "Eindhoven",
@@ -41,32 +39,6 @@ const Header = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const currentLocale = getLocaleFromPath(location.pathname);
-  const [locating, setLocating] = useState(false);
-
-  const handleNearby = () => {
-    if (!("geolocation" in navigator)) {
-      toast.error("Locatie wordt niet ondersteund door je browser");
-      return;
-    }
-    setLocating(true);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setLocating(false);
-        const { latitude, longitude } = pos.coords;
-        navigate(`/op-kaart?lat=${latitude.toFixed(6)}&lng=${longitude.toFixed(6)}&radius=10`);
-      },
-      (err) => {
-        setLocating(false);
-        toast.error(
-          err.code === err.PERMISSION_DENIED
-            ? "Geef toestemming voor locatie om woningen in de buurt te zien"
-            : "Kon je locatie niet bepalen"
-        );
-      },
-      { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 }
-    );
-  };
-
   // Lock body scroll while overlay is open
   useEffect(() => {
     if (isOpen) {
@@ -201,46 +173,31 @@ const Header = () => {
 
   return (
     <>
-      <header className="sticky top-0 z-40 w-full border-b-2 border-foreground bg-background">
-        <div className="container flex h-20 items-center justify-between md:h-24">
-          {/* Logo */}
-          <Link to="/" className="flex items-center transition-opacity hover:opacity-80" aria-label="home">
-            <Logo size="h-20 md:h-24" />
-          </Link>
-
-          {/* Right cluster */}
-          <div className="flex items-center gap-2 md:gap-3">
-            {/* Free post CTA — desktop only */}
-            <Button
-              onClick={handleNearby}
-              disabled={locating}
-              size="sm"
-              className="hidden lg:inline-flex h-11 gap-1.5 rounded-full bg-sun px-5 font-bold text-foreground shadow-sm hover:bg-sun/90 whitespace-nowrap"
-            >
-              {locating ? <Loader2 className="h-4 w-4 animate-spin" /> : <MapPin className="h-4 w-4" />}
-              {t("common.nearbyRentals")}
-            </Button>
-
-            {/* Kaart met alle woningen — desktop only */}
-            <Button
-              asChild
-              size="sm"
-              variant="outline"
-              className="hidden lg:inline-flex h-11 gap-1.5 rounded-full border-2 border-foreground px-5 font-bold whitespace-nowrap"
-            >
-              <Link to="/op-kaart">
-                <Map className="h-4 w-4" />
+      <header className="sticky top-0 z-40 w-full border-b border-border bg-card">
+        <div className="container flex h-16 items-center justify-between gap-4 md:h-[74px]">
+          <div className="flex min-w-0 items-center gap-8 xl:gap-12">
+            <Link to="/" className="flex min-w-0 items-center transition-opacity hover:opacity-80" aria-label="home">
+              <Logo size="h-9 md:h-10" className="[&>img]:w-[190px] md:[&>img]:w-[230px]" />
+            </Link>
+            <nav aria-label="Hoofdmenu" className="hidden items-center gap-7 lg:flex">
+              <Link to="/huurwoningen" className="text-[0.95rem] font-semibold text-foreground transition-colors hover:text-accent">
+                {t("nav.categories.rentals")}
+              </Link>
+              <Link to="/woonaanbod-per-stad" className="text-[0.95rem] font-semibold text-foreground transition-colors hover:text-accent">
+                {t("common.cities")}
+              </Link>
+              <Link to="/op-kaart" className="text-[0.95rem] font-semibold text-foreground transition-colors hover:text-accent">
                 Op de kaart
               </Link>
-            </Button>
+            </nav>
+          </div>
 
-            {/* Taalkeuze pill */}
+          <div className="flex shrink-0 items-center gap-1 md:gap-3">
             <LanguageSwitcher
               variant="ghost"
-              className="hidden md:inline-flex h-[42px] rounded-full bg-sun px-3.5 font-bold text-foreground hover:bg-sun/90 md:h-11 md:px-4"
+              className="hidden h-10 px-2 font-semibold text-foreground md:inline-flex [&_svg]:hidden [&_span]:text-[0.95rem] [&_span]:font-semibold"
             />
 
-            {/* Auth — desktop only */}
             <div className="hidden md:block">
               {user ? (
                 <DropdownMenu>
@@ -291,30 +248,27 @@ const Header = () => {
                   </DropdownMenuContent>
                 </DropdownMenu>
               ) : (
-                <Link to="/login">
-                  <Button variant="ghost" size="sm" className="h-11 gap-1.5 rounded-full font-semibold">
-                    <User className="h-4 w-4" />
-                    {t("common.login")}
-                  </Button>
+                <Link to="/login" className="px-2 text-[0.95rem] font-semibold text-foreground transition-colors hover:text-accent">
+                  {t("common.login")}
                 </Link>
               )}
             </div>
 
+            <Link
+              to="/woning-zoeken"
+              aria-label={t("common.search")}
+              className="flex h-11 w-11 items-center justify-center rounded-xl text-foreground transition-colors hover:bg-secondary md:hidden"
+            >
+              <Search className="h-5 w-5" />
+            </Link>
 
-            {/* MENU BUTTON — always visible */}
             <button
               type="button"
               onClick={() => setIsOpen(true)}
               aria-label={t("common.menu")}
-              className="group flex h-[46px] shrink-0 items-center gap-2 rounded-full border-2 border-foreground bg-foreground px-3.5 text-background transition-all hover:bg-accent hover:border-accent md:h-13 md:gap-2.5 md:px-5"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground transition-colors hover:bg-primary/90 md:h-[46px] md:w-[46px]"
             >
-              <span className="relative flex h-4 w-5 shrink-0 flex-col justify-between">
-                <span className="block h-[2px] w-full rounded-full bg-background transition-transform" />
-                <span className="block h-[2px] w-full rounded-full bg-background" />
-                <span className="block h-[2px] w-3/4 rounded-full bg-background transition-all group-hover:w-full" />
-              </span>
-              <span className="whitespace-nowrap text-sm font-bold uppercase tracking-wider">{t("common.menu")}</span>
-
+              <Menu className="h-5 w-5" />
             </button>
           </div>
         </div>
@@ -433,7 +387,7 @@ const Header = () => {
                 {/* Mobile-only CTA */}
                 <div className="mt-6 md:hidden">
                   <Link to="/plaatsen-start" onClick={close}>
-                    <Button className="h-12 w-full gap-2 rounded-full bg-sun font-bold text-foreground hover:bg-sun/90">
+                    <Button variant="outline" className="h-12 w-full gap-2 rounded-full border-2 border-foreground font-bold">
                       <PlusCircle className="h-4 w-4" />
                       {t("common.freePost")}
                     </Button>

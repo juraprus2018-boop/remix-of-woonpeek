@@ -102,9 +102,9 @@ const SearchFilters = ({
 
   // ============ HORIZONTAL (1-regel) LAYOUT ============
   if (horizontal) {
-    const fieldClass = "flex min-w-[140px] flex-1 flex-col gap-1 [&_label]:font-bold [&_label]:text-foreground";
+    const fieldClass = "flex min-w-[104px] flex-1 flex-col gap-1 [&_label]:truncate [&_label]:text-xs [&_label]:font-semibold [&_label]:text-muted-foreground";
     return (
-      <div className="flex flex-wrap items-end gap-3">
+      <div className="flex flex-wrap items-end gap-2 xl:flex-nowrap">
         {!hideLocation && (
           <div className={fieldClass}>
             <Label className="text-xs">{t("filters.location")}</Label>

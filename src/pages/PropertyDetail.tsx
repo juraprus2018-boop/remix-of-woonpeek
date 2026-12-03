@@ -1185,7 +1185,7 @@ const PropertyDetail = () => {
                   </Link>
                 </Button>
               </div>
-              <div className="flex flex-col gap-5">
+              <div className="property-grid">
                 {similarProperties.map((p) => (
                   <PropertyCard key={p.id} property={p} />
                 ))}

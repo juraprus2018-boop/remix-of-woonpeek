@@ -49,7 +49,7 @@ const EMPTY_FILTERS: SearchFilterValues = {
 };
 
 const PropertyCardSkeleton = () => (
-  <div className="overflow-hidden rounded-lg border bg-card">
+  <div className="pc-skel overflow-hidden rounded-lg border bg-card">
     <Skeleton className="aspect-[4/3] w-full" />
     <div className="space-y-3 p-4">
       <Skeleton className="h-5 w-3/4" />
@@ -308,7 +308,7 @@ const PropertyTypeCityPage = ({ propertyType }: PropertyTypeCityPageProps) => {
 
             {/* Property grid - full width section, 3 cols */}
             {isLoading ? (
-              <div className="flex flex-col gap-5">
+              <div className="property-grid">
                 {Array.from({ length: 9 }).map((_, i) => (
                   <PropertyCardSkeleton key={i} />
                 ))}
@@ -320,7 +320,7 @@ const PropertyTypeCityPage = ({ propertyType }: PropertyTypeCityPageProps) => {
                     {mapLoading ? <Skeleton className="h-full w-full" /> : <ExploreMap properties={(mapProperties ?? []) as any} />}
                   </div>
                 ) : (
-                  <div className="flex flex-col gap-5">
+                  <div className="property-grid">
                     {visibleProperties.map((property, index) => (
                       <div key={property.id} className="contents">
                         <PropertyCard property={property} userIncome={filters.grossIncome} />

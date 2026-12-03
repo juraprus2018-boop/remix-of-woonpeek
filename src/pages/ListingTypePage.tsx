@@ -15,7 +15,8 @@ import CityRentalInsights from "@/components/city/CityRentalInsights";
 import { useInfiniteProperties, useNearbyProperties, useFilterFacets } from "@/hooks/useProperties";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ArrowRight, MapPin, Search, List, Map as MapIcon } from "lucide-react";
+import { ArrowRight, MapPin, Search, List, Map as MapIcon, SlidersHorizontal } from "lucide-react";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { cityPath, citySlugToName } from "@/lib/cities";
 import { isValidDutchCity, getValidCityName } from "@/lib/dutchCities";
 import type { Database } from "@/integrations/supabase/types";
@@ -39,7 +40,7 @@ const LABELS: Record<string, { plural: string; singular: string; slug: string }>
 };
 
 const PropertyCardSkeleton = () => (
-  <div className="rounded-lg border bg-card overflow-hidden">
+  <div className="pc-skel rounded-lg border bg-card overflow-hidden">
     <Skeleton className="aspect-[4/3] w-full" />
     <div className="p-4 space-y-3">
       <Skeleton className="h-5 w-3/4" />
@@ -67,6 +68,7 @@ const ListingTypePage = ({ listingType }: ListingTypePageProps) => {
   const ITEMS_PER_PAGE = 12;
   const [visibleCount, setVisibleCount] = useState(ITEMS_PER_PAGE);
   const [view, setView] = useState<"list" | "map">("list");
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const EMPTY_FILTERS: SearchFilterValues = {
     city: "",
@@ -241,87 +243,89 @@ const ListingTypePage = ({ listingType }: ListingTypePageProps) => {
           <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
         ))}
 
-        {/* Hero */}
-        <section className="border-b bg-gradient-to-b from-primary/5 to-background py-12">
-          <div className="container">
-            <div className="mb-4">
-              <Breadcrumbs items={breadcrumbs} schema={!headSchema} />
-            </div>
-            <div>
-              <h1 className="font-display text-3xl font-bold text-foreground md:text-4xl">
+        {/* Kop: titel links, aantal en alert rechts */}
+        <section className="container pt-5 md:pt-6">
+          <div className="mb-3">
+            <Breadcrumbs items={breadcrumbs} schema={!headSchema} />
+          </div>
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+            <div className="min-w-0">
+              <h1 className="font-display text-3xl font-extrabold tracking-tight text-foreground md:text-5xl">
                 {label.plural} in {locationLabel}
               </h1>
-              <p className="mt-3 text-base leading-relaxed text-muted-foreground">
-                Zoek je een <strong>{label.singular} in {locationLabel}</strong>?{" "}
+              <p className="mt-2 text-base text-muted-foreground">
                 {isLoading ? "Het actuele aanbod wordt geladen." : hasListings
                   ? `Bekijk ${totalCount} beschikbare ${label.plural.toLowerCase()} met ${listingType === "huur" ? "huurprijzen" : "koopprijzen"}, foto's en details.`
-                  : `Er zijn momenteel geen ${label.plural.toLowerCase()} beschikbaar, maar het aanbod wordt dagelijks bijgewerkt.`}{" "}
-                Woonaanbod NL verzamelt dagelijks het nieuwste aanbod uit tientallen bronnen, zodat je sneller vindt wat je zoekt.
+                  : `Er zijn momenteel geen ${label.plural.toLowerCase()} beschikbaar, maar het aanbod wordt dagelijks bijgewerkt.`}
               </p>
-              <div className="mt-4 flex flex-wrap gap-3">
-                {hasListings && (
-                <div className="rounded-full bg-card px-4 py-2 text-sm text-foreground shadow-sm">
-                  {totalCount} {label.plural.toLowerCase()} beschikbaar
-                </div>
-                )}
-                {cityName && (
-                  <Link
-                    to="/woonmelding"
-                    className="rounded-full bg-primary/10 px-4 py-2 text-sm font-medium text-primary transition-colors hover:bg-primary/20"
-                  >
-                    Dagelijkse alert instellen
-                  </Link>
-                )}
-              </div>
+            </div>
+            <div className="hidden shrink-0 items-center gap-3 md:flex">
+              {hasListings && (
+                <span className="rounded-full border border-border bg-card px-4 py-2 text-sm font-bold text-foreground">
+                  {totalCount} beschikbaar
+                </span>
+              )}
+              {cityName && (
+                <Link to="/woonmelding" className="rounded-full bg-accent px-5 py-2 text-sm font-bold text-accent-foreground transition-colors hover:bg-accent/90">
+                  Dagelijkse alert instellen
+                </Link>
+              )}
             </div>
           </div>
         </section>
 
-        <div className="container">
-          <AdSlot slotKey="city_page" advertiser="Huurwoningen.nl" />
-        </div>
-
         {/* Properties */}
-        <section className="container py-8">
-          {/* Filters bovenaan, 1 regel */}
-          <div className="mb-4 rounded-2xl border bg-card p-4">
-            <SearchFilters
-              filters={filters}
-              onChange={(f) => setFilters({ ...f, listingType: listingType as ListingType })}
-              onClear={() => setFilters(EMPTY_FILTERS)}
-              hideLocation
-              facets={facets}
-              horizontal
-            />
+        <section className="container py-5">
+          {/* Desktop: één smalle filterbalk met Lijst/Kaart */}
+          <div className="mb-3 hidden items-end gap-4 rounded-2xl bg-card p-3 shadow-card md:flex">
+            <div className="min-w-0 flex-1">
+              <SearchFilters
+                filters={filters}
+                onChange={(f) => setFilters({ ...f, listingType: listingType as ListingType })}
+                onClear={() => setFilters(EMPTY_FILTERS)}
+                hideLocation
+                facets={facets}
+                horizontal
+              />
+            </div>
+            <ViewToggle view={view} onChange={setView} />
           </div>
 
-          {/* View toggle */}
-          <div className="mb-6 flex items-center justify-between gap-3 rounded-2xl border bg-card p-3">
-            <div className="text-sm text-muted-foreground">
-              {isLoading ? "Aanbod laden..." : `${totalCount} ${label.plural.toLowerCase()} gevonden${cityName ? ` in ${cityName}` : ""}`}
-            </div>
-            <div className="inline-flex rounded-lg border bg-background p-1">
-              <Button
-                size="sm"
-                variant={view === "list" ? "default" : "ghost"}
-                className="gap-2"
-                onClick={() => setView("list")}
-              >
-                <List className="h-4 w-4" /> Lijst
-              </Button>
-              <Button
-                size="sm"
-                variant={view === "map" ? "default" : "ghost"}
-                className="gap-2"
-                onClick={() => setView("map")}
-              >
-                <MapIcon className="h-4 w-4" /> Kaart
-              </Button>
-            </div>
+          {/* Mobiel: Filters-knop en Lijst/Kaart */}
+          <div className="mb-3 flex items-center justify-between gap-3 md:hidden">
+            <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
+              <SheetTrigger asChild>
+                <Button variant="outline" className="h-11 gap-2 rounded-xl border-border bg-card font-bold">
+                  <SlidersHorizontal className="h-4 w-4" /> Filters
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="bottom" className="max-h-[85vh] overflow-y-auto rounded-t-3xl">
+                <SheetHeader>
+                  <SheetTitle>Filters</SheetTitle>
+                </SheetHeader>
+                <div className="py-4">
+                  <SearchFilters
+                    filters={filters}
+                    onChange={(f) => setFilters({ ...f, listingType: listingType as ListingType })}
+                    onClear={() => setFilters(EMPTY_FILTERS)}
+                    hideLocation
+                    facets={facets}
+                  />
+                </div>
+                <Button className="h-12 w-full rounded-xl bg-accent text-base font-bold text-accent-foreground hover:bg-accent/90" onClick={() => setFiltersOpen(false)}>
+                  Toon {totalCount} {totalCount === 1 ? "woning" : "woningen"}
+                </Button>
+              </SheetContent>
+            </Sheet>
+            <ViewToggle view={view} onChange={setView} />
+          </div>
+
+          <div className="mb-4 text-sm text-muted-foreground">
+            {isLoading ? "Aanbod laden..." : `${totalCount} ${label.plural.toLowerCase()} gevonden${cityName ? ` in ${cityName}` : ""}`}
           </div>
 
           {isLoading ? (
-            <div className="flex flex-col gap-5">
+            <div className="property-grid">
               {Array.from({ length: 9 }).map((_, i) => (
                 <PropertyCardSkeleton key={i} />
               ))}
@@ -333,7 +337,7 @@ const ListingTypePage = ({ listingType }: ListingTypePageProps) => {
                   <ExploreMap properties={properties as any} />
                 </div>
               ) : (
-                <div className="flex flex-col gap-5">
+                <div className="property-grid">
                   {visibleProperties.map((property, i) => (
                     <div key={property.id} className="contents">
                       <PropertyRowCard property={property} priority={i < 2} />
@@ -390,7 +394,7 @@ const ListingTypePage = ({ listingType }: ListingTypePageProps) => {
                   <h3 className="font-display text-lg font-semibold text-foreground mb-4">
                     Recente {label.plural.toLowerCase()} in de buurt
                   </h3>
-                  <div className="flex flex-col gap-5">
+                  <div className="property-grid">
                     {Array.from({ length: 6 }).map((_, i) => (
                       <PropertyCardSkeleton key={i} />
                     ))}
@@ -404,7 +408,7 @@ const ListingTypePage = ({ listingType }: ListingTypePageProps) => {
                   <p className="text-sm text-muted-foreground mb-4">
                     Bekijk het nieuwste aanbod {label.plural.toLowerCase()} uit andere plaatsen
                   </p>
-                  <div className="flex flex-col gap-5">
+                  <div className="property-grid">
                     {nearbyProperties.map((property) => (
                       <PropertyCard key={property.id} property={property} />
                     ))}
@@ -618,5 +622,24 @@ const ListingTypePage = ({ listingType }: ListingTypePageProps) => {
     </div>
   );
 };
+
+
+function ViewToggle({ view, onChange }: { view: "list" | "map"; onChange: (v: "list" | "map") => void }) {
+  return (
+    <div className="inline-flex shrink-0 rounded-xl bg-secondary p-1" role="group" aria-label="Weergave">
+      {([["list", "Lijst", List], ["map", "Kaart", MapIcon]] as const).map(([key, text, Icon]) => (
+        <button
+          key={key}
+          type="button"
+          aria-pressed={view === key}
+          onClick={() => onChange(key)}
+          className={`inline-flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-sm font-bold transition-colors ${view === key ? "bg-accent text-accent-foreground" : "text-foreground hover:bg-card"}`}
+        >
+          <Icon className="h-4 w-4" /> {text}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 export default ListingTypePage;

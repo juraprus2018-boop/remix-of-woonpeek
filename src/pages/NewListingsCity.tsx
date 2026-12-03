@@ -21,7 +21,7 @@ import type { Database } from "@/integrations/supabase/types";
 type Property = Database["public"]["Tables"]["properties"]["Row"];
 
 const PropertyCardSkeleton = () => (
-  <div className="overflow-hidden rounded-lg border bg-card">
+  <div className="pc-skel overflow-hidden rounded-lg border bg-card">
     <Skeleton className="aspect-[4/3] w-full" />
     <div className="space-y-3 p-4">
       <Skeleton className="h-5 w-3/4" />
@@ -135,12 +135,12 @@ const NewListingsCity = () => {
         {/* Properties */}
         <section className="container py-8">
           {isLoading ? (
-            <div className="flex flex-col gap-5">
+            <div className="property-grid">
               {Array.from({ length: 6 }).map((_, i) => <PropertyCardSkeleton key={i} />)}
             </div>
           ) : properties.length > 0 ? (
             <>
-              <div className="flex flex-col gap-5">
+              <div className="property-grid">
                 {properties.map((p) => <PropertyCard key={p.id} property={p} />)}
               </div>
               {totalPages > 1 && (

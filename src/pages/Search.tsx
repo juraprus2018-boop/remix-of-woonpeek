@@ -429,7 +429,7 @@ const SearchPage = () => {
               ) : visibleListProperties && visibleListProperties.length > 0 ? (
               viewMode === "list" ? (
                   <>
-                    <div className="flex flex-col gap-5">
+                    <div className="property-grid">
                       {visibleListProperties.map((property, index) => (
                         <div key={property.id} className="contents">
                           <PropertyCard

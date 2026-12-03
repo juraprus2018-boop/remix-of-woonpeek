@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { L as Link } from "@/components/LocalizedLink";
-import { Mail, Facebook, Linkedin, Instagram } from "lucide-react";
+import { Facebook, Linkedin, Instagram } from "lucide-react";
 
 const TikTokIcon = ({ className }: { className?: string }) => (
   <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
@@ -15,33 +15,43 @@ const XIcon = ({ className }: { className?: string }) => (
 );
 import Logo from "@/components/brand/Logo";
 
+const socials = [
+  { href: "https://www.facebook.com/profile.php?id=61593864421175", label: "Facebook", Icon: Facebook },
+  { href: "https://www.instagram.com/woonaanbodnl", label: "Instagram", Icon: Instagram },
+  { href: "https://www.tiktok.com/@woonaanbod", label: "TikTok", Icon: TikTokIcon },
+  { href: "https://x.com/woonaanbodnl", label: "X", Icon: XIcon },
+  { href: "https://www.linkedin.com/company/woonaanbod-nl/", label: "LinkedIn", Icon: Linkedin },
+];
+
 const Footer = () => {
   const { t } = useTranslation();
   return (
-    <footer className="border-t border-border bg-foreground text-background">
+    <footer className="bg-primary text-background">
       <div className="container py-16">
-        <div className="mb-12 grid gap-8 border-b border-background/15 pb-10 lg:grid-cols-12">
-          <div className="lg:col-span-7">
-            <Link to="/" className="inline-flex items-center gap-2">
-              <Logo size="h-9" variant="light" />
+        <div className="mb-10 flex flex-col gap-6 border-b border-background/15 pb-8 lg:flex-row lg:items-center lg:justify-between">
+          <div className="min-w-0">
+            <Link to="/" className="inline-flex items-center">
+              <Logo size="h-9 md:h-10" variant="light" />
             </Link>
-            <p className="mt-6 max-w-xl text-3xl font-extrabold leading-tight md:text-4xl">
-              {t("footer.tagline")} <span className="text-sun">{t("footer.taglineEnd")}</span>
-            </p>
-            <p className="mt-3 max-w-md text-sm text-background/70">
-              {t("footer.intro")}
+            <p className="mt-3 font-display text-2xl font-extrabold leading-tight">
+              {t("footer.tagline")} <span className="text-accent">{t("footer.taglineEnd")}</span>
             </p>
           </div>
-          <div className="flex items-end lg:col-span-5 lg:justify-end">
-            <span className="rounded-full bg-sun px-4 py-2 text-xs font-bold text-foreground">
-              info@woonaanbod-nl.nl · woonaanbod-nl.nl
-            </span>
+          <div className="flex flex-wrap items-center gap-3">
+            <a href="mailto:info@woonaanbod-nl.nl" className="inline-flex h-11 items-center rounded-full bg-accent px-5 text-sm font-bold text-accent-foreground transition-colors hover:bg-accent/90">
+              info@woonaanbod-nl.nl
+            </a>
+            {socials.map(({ href, label, Icon }) => (
+              <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className="flex h-11 w-11 items-center justify-center rounded-full border border-background/25 text-background transition-colors hover:border-background hover:bg-background/10">
+                <Icon className="h-4 w-4" />
+              </a>
+            ))}
           </div>
         </div>
 
-        <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-4">
           <div className="space-y-4">
-            <h4 className="text-xs font-bold uppercase tracking-[0.22em] text-background">{t("footer.quickLinks")}</h4>
+            <h4 className="text-xs font-bold uppercase tracking-[0.18em] text-accent">{t("footer.quickLinks")}</h4>
             <ul className="space-y-2 text-sm">
               <li><Link to="/woning-zoeken" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">{t("footer.linkSearch")}</Link></li>
               <li><Link to="/huurwoningen" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">{t("footer.linkRentals")}</Link></li>
@@ -55,7 +65,7 @@ const Footer = () => {
           </div>
 
           <div className="space-y-4">
-            <h4 className="text-xs font-bold uppercase tracking-[0.22em] text-background">{t("footer.popularSearches")}</h4>
+            <h4 className="text-xs font-bold uppercase tracking-[0.18em] text-accent">{t("footer.popularSearches")}</h4>
             <ul className="space-y-2 text-sm">
               <li><Link to="/huurwoningen/amsterdam/appartement" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">{t("nav.categories.apartments")} Amsterdam</Link></li>
               <li><Link to="/huurwoningen/rotterdam" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">{t("nav.categories.rentals")} Rotterdam</Link></li>
@@ -68,7 +78,7 @@ const Footer = () => {
           </div>
 
           <div className="space-y-4">
-            <h4 className="text-xs font-bold uppercase tracking-[0.22em] text-background">Tools &amp; Diensten</h4>
+            <h4 className="text-xs font-bold uppercase tracking-[0.18em] text-accent">Tools &amp; Diensten</h4>
             <ul className="space-y-2 text-sm">
               <li><Link to="/woningmarkt" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">Woningmarktcijfers</Link></li>
               <li><Link to="/pers" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">Pers en onderzoek</Link></li>
@@ -87,7 +97,7 @@ const Footer = () => {
           </div>
 
           <div className="space-y-4">
-            <h4 className="text-xs font-bold uppercase tracking-[0.22em] text-background">{t("footer.support")}</h4>
+            <h4 className="text-xs font-bold uppercase tracking-[0.18em] text-accent">{t("footer.support")}</h4>
             <ul className="space-y-2 text-sm">
               <li><Link to="/vragen" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">{t("footer.linkFAQ")}</Link></li>
               <li><Link to="/voorwaarden" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">{t("footer.linkTerms")}</Link></li>
@@ -110,62 +120,28 @@ const Footer = () => {
             </ul>
           </div>
 
-          <div className="space-y-4">
-            <h4 className="text-xs font-bold uppercase tracking-[0.22em] text-background">{t("footer.contact")}</h4>
-            <ul className="space-y-3 text-sm">
-              <li className="flex items-center gap-2 text-background/80">
-                <Mail className="h-4 w-4" />
-                info@woonaanbod-nl.nl
-              </li>
-              <li>
-                <a href="https://www.facebook.com/profile.php?id=61593864421175" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">
-                  <Facebook className="h-4 w-4" /> Facebook
-                </a>
-              </li>
-              <li>
-                <a href="https://www.instagram.com/woonaanbodnl" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">
-                  <Instagram className="h-4 w-4" /> Instagram
-                </a>
-              </li>
-              <li>
-                <a href="https://www.tiktok.com/@woonaanbod" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">
-                  <TikTokIcon className="h-4 w-4" /> TikTok
-                </a>
-              </li>
-              <li>
-                <a href="https://x.com/woonaanbodnl" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">
-                  <XIcon className="h-4 w-4" /> X
-                </a>
-              </li>
-              <li>
-                <a href="https://www.linkedin.com/company/woonaanbod-nl/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">
-                  <Linkedin className="h-4 w-4" /> LinkedIn
-                </a>
-              </li>
-            </ul>
-          </div>
         </div>
 
-        <div className="mt-8 border-t-2 border-background/30 pt-6">
-          <h4 className="mb-3 text-xs font-bold uppercase tracking-[0.22em] text-background">{t("footer.perCity")}</h4>
-          <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-background/70">
+        <div className="mt-10 border-t border-background/15 pt-6">
+          <h4 className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-accent">{t("footer.perCity")}</h4>
+          <div className="flex flex-wrap gap-2 text-sm text-background/80">
             {[
               "Amsterdam", "Rotterdam", "Utrecht", "Den Haag", "Eindhoven",
               "Groningen", "Tilburg", "Almere", "Breda", "Nijmegen",
               "Arnhem", "Haarlem", "Leiden", "Maastricht", "Delft",
               "Zwolle", "Apeldoorn", "Amersfoort"
             ].map((city) => (
-              <Link key={city} to={`/stad/${city.toLowerCase().replace(/\s+/g, "-")}`} className="transition-colors hover:text-background hover:underline underline-offset-4">
+              <Link key={city} to={`/stad/${city.toLowerCase().replace(/\s+/g, "-")}`} className="rounded-full border border-background/25 px-3 py-1 transition-colors hover:border-background hover:text-background">
                 {city}
               </Link>
             ))}
-            <Link to="/woonaanbod-per-stad" className="font-semibold text-background transition-colors hover:underline">
+            <Link to="/woonaanbod-per-stad" className="rounded-full border border-background/25 px-3 py-1 font-semibold text-background transition-colors hover:border-background">
               {t("footer.allCitiesArrow")}
             </Link>
           </div>
         </div>
 
-        <div className="mt-6 border-t-2 border-background/30 pt-6">
+        <div className="mt-6 pt-2">
           <p className="text-center text-xs uppercase tracking-[0.22em] text-background/70">
             © {new Date().getFullYear()} Woonaanbod NL. {t("footer.rights")}
           </p>

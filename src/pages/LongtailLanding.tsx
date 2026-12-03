@@ -140,7 +140,7 @@ const LongtailLanding = () => {
               </Button>
             </div>
 
-            <div className="mt-8 flex flex-col gap-5">
+            <div className="mt-8 property-grid">
               {isLoading
                 ? Array.from({ length: 6 }).map((_, i) => (
                     <div key={i} className="overflow-hidden rounded-lg border bg-card">

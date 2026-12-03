@@ -105,7 +105,7 @@ const GuideLandingPage = ({ guide }: { guide: GuidePage }) => {
         <section id="aanbod" className="border-t bg-card py-12">
           <div className="container">
             <h2 className="font-display text-2xl font-bold">{guide.listings.title}</h2>
-            <div className="mt-6 flex flex-col gap-5">
+            <div className="mt-6 property-grid">
               {isLoading
                 ? Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-40 w-full" />)
                 : properties.map((p) => <PropertyCard key={p.id} property={p} />)}

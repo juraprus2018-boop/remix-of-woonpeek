@@ -131,13 +131,13 @@ const StudentenCity = () => {
         {/* Listings */}
         <section className="container py-10">
           {isLoading ? (
-            <div className="flex flex-col gap-5">
+            <div className="property-grid">
               {Array.from({ length: 6 }).map((_, i) => (
                 <Skeleton key={i} className="h-80 rounded-xl" />
               ))}
             </div>
           ) : properties.length > 0 ? (
-            <div className="flex flex-col gap-5">
+            <div className="property-grid">
               {properties.map((p) => (<PropertyCard key={p.id} property={p} />))}
             </div>
           ) : (

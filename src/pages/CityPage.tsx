@@ -44,7 +44,7 @@ const EMPTY_FILTERS: SearchFilterValues = {
 const ITEMS_PER_PAGE = 12;
 
 const PropertyCardSkeleton = () => (
-  <div className="overflow-hidden rounded-lg border bg-card">
+  <div className="pc-skel overflow-hidden rounded-lg border bg-card">
     <Skeleton className="aspect-[4/3] w-full" />
     <div className="space-y-3 p-4">
       <Skeleton className="h-5 w-3/4" />
@@ -434,14 +434,14 @@ const CityPage = () => {
               />
 
               {isLoading ? (
-                <div className="flex flex-col gap-5">
+                <div className="property-grid">
                   {Array.from({ length: 9 }).map((_, index) => (
                     <PropertyCardSkeleton key={index} />
                   ))}
                 </div>
               ) : filteredProperties.length > 0 ? (
                 <>
-                    <div className="flex flex-col gap-5">
+                    <div className="property-grid">
 
                     {filteredProperties.slice(0, visibleCount).map((property, index) => (
                       <div key={property.id} className="contents">

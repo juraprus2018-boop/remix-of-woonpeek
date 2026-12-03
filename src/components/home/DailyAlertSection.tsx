@@ -26,6 +26,12 @@ const DailyAlertSection = () => {
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const turnstileSiteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined;
 
+  // E-mailadres uit de homepage-balk (?email=) alvast invullen.
+  useEffect(() => {
+    const fromUrl = new URLSearchParams(window.location.search).get("email");
+    if (fromUrl && emailRegex.test(fromUrl)) setEmail(fromUrl);
+  }, []);
+
   const subscribe = useMutation({
     mutationFn: async (payload: {
       email?: string;

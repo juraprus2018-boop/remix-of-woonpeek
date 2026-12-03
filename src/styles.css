@@ -43,6 +43,8 @@
   --shadow-md: var(--brand-shadow-md);
   --shadow-lg: var(--brand-shadow-lg);
   --shadow-xl: var(--brand-shadow-xl);
+  --shadow-card: 0 1px 2px hsl(221 51% 16% / 0.06), 0 8px 24px -12px hsl(221 51% 16% / 0.16);
+  --shadow-card-hover: 0 2px 4px hsl(221 51% 16% / 0.08), 0 16px 32px -12px hsl(221 51% 16% / 0.24);
 
   --color-border: hsl(var(--border));
   --color-input: hsl(var(--input));
@@ -265,6 +267,14 @@
 }
 
 @utility text-balance { text-wrap: balance; }
+/* Woningkaarten in een raster: 3 kolommen op breed scherm, past zich aan smalle kolommen aan.
+   Alles wat geen kaart is (advertenties, knoppen) loopt over de volle breedte. */
+@utility property-grid {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  & > :not(.pc-cell, .contents, .pc-skel), & > .contents > :not(.pc-cell) { grid-column: 1 / -1; }
+}
 @utility bg-cream { background-color: hsl(var(--sun-tint)); }
 @utility bg-cream-deep { background-color: hsl(var(--sun-soft)); }
 @utility bg-forest { background-color: hsl(var(--ink)); }
