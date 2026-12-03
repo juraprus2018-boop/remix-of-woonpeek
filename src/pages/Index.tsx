@@ -58,8 +58,6 @@ const Index = () => {
   const { data: properties, isLoading } = useFeaturedProperties();
   const { data: homeCityCounts = [] } = useHomeCityCounts();
   const [query, setQuery] = useState("");
-  const [minPrice, setMinPrice] = useState("");
-  const [maxPrice, setMaxPrice] = useState("");
   const navigate = useNavigate();
   const [showSuggest, setShowSuggest] = useState(false);
   const { data: allCities = [] } = useQuery({
@@ -83,21 +81,16 @@ const Index = () => {
       if (parsed.propertyType) params.set("type", parsed.propertyType);
       if (parsed.listingType) params.set("aanbod", parsed.listingType);
       if (parsed.minBedrooms) params.set("min_kamers", String(parsed.minBedrooms));
-      writeSearchBudget(params, {
-        minPrice: parsed.minPrice ?? (minPrice ? Number(minPrice) : undefined),
-        maxPrice: parsed.maxPrice ?? (maxPrice ? Number(maxPrice) : undefined),
-      });
+      writeSearchBudget(params, { minPrice: parsed.minPrice, maxPrice: parsed.maxPrice });
       navigate(`/woning-zoeken?${params.toString()}`);
       return;
     }
     const city = text ? matchCity(text, allCities) : null;
-    const hasBudget = !!(minPrice || maxPrice);
-    if (city && !hasBudget) {
+    if (city) {
       navigate(`/huurwoningen/${cityToSlug(city)}`);
       return;
     }
     if (text) params.set("locatie", city ?? text);
-    writeSearchBudget(params, { minPrice: minPrice ? Number(minPrice) : undefined, maxPrice: maxPrice ? Number(maxPrice) : undefined });
     navigate(`/zoeken${params.toString() ? `?${params.toString()}` : ""}`);
   };
 
@@ -146,7 +139,7 @@ const Index = () => {
             <p className="mt-2 hidden max-w-lg text-sm text-muted-foreground sm:block md:mt-4 md:text-lg">{t("home.h1Sub")}</p>
 
             <form onSubmit={onSearch} className="mt-4 rounded-2xl md:mt-6 bg-card p-3 shadow-card md:p-0">
-              <div className="grid gap-3 md:grid-cols-[1.5fr_1fr_1fr_auto] md:gap-0">
+              <div className="grid gap-3 md:grid-cols-[1fr_auto] md:gap-0">
                 <div className="relative min-w-0 md:px-5 md:py-3">
                   <label htmlFor="home-locatie" className="block text-xs font-bold text-foreground">{t("home.location")}</label>
                   <div className="relative">
@@ -188,41 +181,6 @@ const Index = () => {
                         ))}
                       </ul>
                     )}
-                  </div>
-                </div>
-
-                <div className="hidden md:contents">
-                  <div className="min-w-0 md:border-l md:border-border md:px-5 md:py-3">
-                    <label htmlFor="home-min" className="block text-xs font-bold text-foreground">{t("home.minPrice")}</label>
-                    <select
-                      id="home-min"
-                      value={minPrice}
-                      onChange={(e) => setMinPrice(e.target.value)}
-                      className="mt-1 h-10 w-full rounded-xl border border-border bg-background px-2 text-sm text-muted-foreground md:mt-0 md:h-7 md:border-0 md:bg-transparent md:px-0"
-                    >
-                      <option value="">{t("home.noMinimum")}</option>
-                      <option value="500">€ 500</option>
-                      <option value="750">€ 750</option>
-                      <option value="1000">€ 1.000</option>
-                      <option value="1250">€ 1.250</option>
-                      <option value="1500">€ 1.500</option>
-                    </select>
-                  </div>
-                  <div className="min-w-0 md:border-l md:border-border md:px-5 md:py-3">
-                    <label htmlFor="home-max" className="block text-xs font-bold text-foreground">{t("home.maxPrice")}</label>
-                    <select
-                      id="home-max"
-                      value={maxPrice}
-                      onChange={(e) => setMaxPrice(e.target.value)}
-                      className="mt-1 h-10 w-full rounded-xl border border-border bg-background px-2 text-sm text-muted-foreground md:mt-0 md:h-7 md:border-0 md:bg-transparent md:px-0"
-                    >
-                      <option value="">{t("home.noMaximum")}</option>
-                      <option value="750">€ 750</option>
-                      <option value="1000">€ 1.000</option>
-                      <option value="1500">€ 1.500</option>
-                      <option value="2000">€ 2.000</option>
-                      <option value="3000">€ 3.000</option>
-                    </select>
                   </div>
                 </div>
 
