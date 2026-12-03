@@ -219,6 +219,14 @@ const PropertyDetail = () => {
     ? feedLogos[sourceInfo.source_site.toLowerCase()]
     : undefined;
 
+  const providerLabel = sourceMeta?.label || sourceInfo.source_site || "de aanbieder";
+  const openSource = () => {
+    if (!sourceInfo.source_url) return;
+    trackDaisyconClick(property.id, sourceInfo.source_url, sourceInfo.source_site || null);
+    if (property.agency_id) logAgencyEvent(property.agency_id, "click", property.id);
+    window.open(sourceInfo.source_url, "_blank", "noopener,noreferrer");
+  };
+
   const formatPrice = (price: number | null, listingType: string) => {
     if (price === null) return "Prijs niet opgegeven";
     const formatted = new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR", minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(price);
@@ -704,9 +712,15 @@ const PropertyDetail = () => {
                 )}
               </div>
 
-              {/* Alleen de werkelijk geregistreerde totale weergaven. */}
-              <CompetitionMeter viewsCount={property.views_count || 0} />
-              <PriceHistory propertyId={property.id} perMonth={property.listing_type === "huur"} />
+              {/* Mobiel: reageerknop direct onder titel en prijs. */}
+              {sourceInfo.source_url && property.status === "actief" && (
+                <div className="rounded-2xl border-2 border-accent/40 bg-accent/5 p-4 lg:hidden">
+                  <Button variant="accent" className="h-14 w-full rounded-full text-base font-bold" size="lg" onClick={openSource}>
+                    Reageer nu bij {providerLabel} <ArrowRight className="ml-2 h-5 w-5" />
+                  </Button>
+                  <p className="mt-2 text-center text-xs text-muted-foreground">Gratis reageren en een bezichtiging aanvragen bij de aanbieder.</p>
+                </div>
+              )}
 
               {/* ── Description ── */}
               <section className="space-y-3 border-b pb-6" aria-label="Woning in het kort">
@@ -723,8 +737,19 @@ const PropertyDetail = () => {
                   Beschrijving
                 </h2>
                 {property.description ? (
-                  <div className="whitespace-pre-wrap leading-relaxed text-muted-foreground">
-                    {property.description.replace(/<[^>]*>/g, "").replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&").replace(/&lt;/gi, "<").replace(/&gt;/gi, ">").replace(/&quot;/gi, '"').replace(/&#39;/gi, "'")}
+                  <div>
+                    {/* Volledige tekst blijft in de HTML voor zoekmachines; bezoekers zien een ingekorte versie. */}
+                    <div className={cn("relative whitespace-pre-wrap leading-relaxed text-muted-foreground", sourceInfo.source_url && property.description.length > 400 && "max-h-48 overflow-hidden")}>
+                      {property.description.replace(/<[^>]*>/g, "").replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&").replace(/&lt;/gi, "<").replace(/&gt;/gi, ">").replace(/&quot;/gi, '"').replace(/&#39;/gi, "'")}
+                      {sourceInfo.source_url && property.description.length > 400 && (
+                        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-background to-transparent" />
+                      )}
+                    </div>
+                    {sourceInfo.source_url && property.description.length > 400 && (
+                      <Button variant="accent" className="mt-3 h-auto min-h-11 w-full whitespace-normal rounded-full font-bold sm:w-auto" onClick={openSource}>
+                        Lees de volledige beschrijving bij {providerLabel} <ExternalLink className="ml-2 h-4 w-4 shrink-0" />
+                      </Button>
+                    )}
                   </div>
                 ) : (
                   <div className="rounded-lg border border-dashed p-6 text-center">
@@ -790,6 +815,10 @@ const PropertyDetail = () => {
                   </div>
                 )}
               </section>
+
+              {/* Alleen de werkelijk geregistreerde totale weergaven. */}
+              <CompetitionMeter viewsCount={property.views_count || 0} />
+              <PriceHistory propertyId={property.id} perMonth={property.listing_type === "huur"} />
 
               {/* ── Map + Address ── */}
               {property.latitude && property.longitude && (
@@ -910,14 +939,6 @@ const PropertyDetail = () => {
             {/* ── Sidebar ── */}
             <div className="lg:col-span-1">
               <div className="sticky top-24 space-y-4">
-                <AdSlot slotKey="property_detail" className="my-0" advertiser={property.source_site} />
-                {property.listing_type === "huur" && (
-                  <HuurzoneTip
-                    title={`Meer huurwoningen in ${property.city}?`}
-                    text={`Bij partner Huurzone vind je nog meer particuliere huurwoningen in ${property.city}. Met een gratis account reageer je direct.`}
-                    buttonText={`Bekijk huurwoningen in ${property.city}`}
-                  />
-                )}
                 {/* Price + CTA Card */}
                 <Card className="overflow-hidden shadow-lg">
                   <CardContent className="p-6 space-y-4">
@@ -1054,6 +1075,14 @@ const PropertyDetail = () => {
                   </CardContent>
                 </Card>
 
+                <AdSlot slotKey="property_detail" className="my-0" advertiser={property.source_site} />
+                {property.listing_type === "huur" && (
+                  <HuurzoneTip
+                    title={`Meer huurwoningen in ${property.city}?`}
+                    text={`Bij partner Huurzone vind je nog meer particuliere huurwoningen in ${property.city}. Met een gratis account reageer je direct.`}
+                    buttonText={`Bekijk huurwoningen in ${property.city}`}
+                  />
+                )}
                 {/* Source card */}
                 {(sourceMeta || sourceLogo) && (
                   <Card>
