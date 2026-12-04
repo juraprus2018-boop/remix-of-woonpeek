@@ -17,6 +17,8 @@ import { optimizeImage, buildSrcSet } from "@/lib/imageOptimization";
 import { getStockPropertyImage } from "@/lib/stockImages";
 import { useWoonmatch, woonmatchScore } from "@/lib/woonmatch";
 import { propertyFacts } from "@/lib/propertyFacts";
+import { normalizeAffiliateUrl } from "@/lib/affiliateUrl";
+import { trackDaisyconClick } from "@/hooks/usePageTracking";
 
 type Property = Database["public"]["Tables"]["properties"]["Row"];
 
@@ -202,7 +204,10 @@ const PropertyCard = ({ property, cityAvgPrice, userIncome, priority = false }: 
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
-                  window.open(property.source_url as string, "_blank", "noopener,noreferrer");
+                  const url = normalizeAffiliateUrl(property.source_url);
+                  if (!url) return;
+                  void trackDaisyconClick(property.id, url, property.source_site || null).catch(() => {});
+                  window.open(url, "_blank", "noopener,noreferrer");
                 }}
               >
                 Direct reageren

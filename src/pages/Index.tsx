@@ -1,3 +1,5 @@
+import { normalizeAffiliateUrl } from "@/lib/affiliateUrl";
+import { trackDaisyconClick } from "@/hooks/usePageTracking";
 import { useNavigate } from "@/lib/router-compat";
 import { useTranslation } from "react-i18next";
 import { L as Link } from "@/components/LocalizedLink";
@@ -264,7 +266,10 @@ const Index = () => {
                     onClick={(e) => {
                       e.preventDefault();
                       e.stopPropagation();
-                      window.open(highlight.source_url as string, "_blank", "noopener,noreferrer");
+                      const url = normalizeAffiliateUrl(highlight.source_url);
+                      if (!url) return;
+                      void trackDaisyconClick(highlight.id, url, highlight.source_site || null).catch(() => {});
+                      window.open(url, "_blank", "noopener,noreferrer");
                     }}
                     className="mt-5 h-12 w-full rounded-xl bg-success text-base font-bold text-success-foreground transition-colors hover:bg-success/90"
                   >

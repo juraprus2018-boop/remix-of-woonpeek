@@ -113,7 +113,7 @@ const TotalMonthlyCosts = ({
   const energySaving = 380;
   const internetSaving = 240;
   const insuranceSaving = 120;
-  const totalYearlySaving = energySaving + internetSaving + insuranceSaving;
+  const totalYearlySaving = energySaving;
 
   type Line = {
     key: string;
@@ -158,12 +158,6 @@ const TotalMonthlyCosts = ({
       icon: Wifi,
       value: internet,
       setter: setInternet,
-      cta: {
-        href: "https://www.daisycon.com/nl/affiliate-marketing/internet-tv/",
-        label: `Bespaar tot € ${internetSaving}/jr`,
-        source: "monthly-costs-internet",
-        saving: internetSaving,
-      },
     },
     {
       key: "insurance",
@@ -171,12 +165,6 @@ const TotalMonthlyCosts = ({
       icon: Shield,
       value: insurance,
       setter: setInsurance,
-      cta: {
-        href: "https://www.daisycon.com/nl/affiliate-marketing/verzekeringen/",
-        label: `Bespaar tot € ${insuranceSaving}/jr`,
-        source: "monthly-costs-insurance",
-        saving: insuranceSaving,
-      },
     },
   ];
 
