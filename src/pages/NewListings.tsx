@@ -93,6 +93,10 @@ const NewListings = () => {
   });
 
   const properties = data?.properties ?? [];
+  const latest = properties.reduce<string | null>((m, p) => (p.created_at && (!m || p.created_at > m) ? p.created_at : m), null);
+  const lastUpdated = latest
+    ? new Intl.DateTimeFormat(localeTag, { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(latest))
+    : null;
   const totalCount = data?.totalCount ?? 0;
   const totalPages = Math.max(Math.ceil(totalCount / pageSize), 1);
 
@@ -127,11 +131,15 @@ const NewListings = () => {
           <div className="container py-5">
             <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Nieuw aanbod" }]} />
             <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-              <h1 className="font-display text-2xl font-bold md:text-3xl">Nieuw aanbod van vandaag</h1>
+              <h1 className="font-display text-2xl font-bold md:text-3xl">Nieuwe huurwoningen van vandaag</h1>
               <p className="text-sm text-muted-foreground">
-                {isLoading ? "Laden..." : `${totalCount} woningen toegevoegd op ${dateLabel}`}
+                Laatst bijgewerkt: {lastUpdated ?? dateLabel}
               </p>
             </div>
+            <p className="mt-2 max-w-none text-sm leading-relaxed text-muted-foreground md:text-base">
+              {isLoading ? "Nieuw aanbod laden..." : `Vandaag zijn er ${totalCount} nieuwe woningen bijgekomen.`}{" "}
+              Hier zie je alleen woningen die vandaag online zijn gezet, zodat je als een van de eersten kunt reageren. Zoek op plaats of filter op type en prijs.
+            </p>
             <div className="mt-4 grid gap-2 rounded-xl border bg-card p-2 shadow-sm sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_auto_auto_auto_auto]">
               <div className="relative">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
