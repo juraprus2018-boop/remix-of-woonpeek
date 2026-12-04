@@ -13,7 +13,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { useProperty, useSimilarProperties } from "@/hooks/useProperties";
 import { useToggleFavorite } from "@/hooks/useFavorites";
-import { useFeedLogos } from "@/hooks/useFeedLogos";
 import { useAuth } from "@/contexts/AuthContext";
 import { clientOnlyLazy } from "@/lib/clientOnly";
 const PropertyMap = clientOnlyLazy(() => import("@/components/properties/PropertyMap"));
@@ -91,16 +90,6 @@ import AdSlot from "@/components/ads/AdSlot";
 import PropertyStickyBar from "@/components/properties/PropertyStickyBar";
 import { WhatsAppIcon, whatsappShareHref } from "@/components/properties/WhatsAppShare";
 
-const SOURCE_SITE_META: Record<string, { label: string; color: string }> = {
-  wooniezie: { label: "Wooniezie", color: "#FF6B00" },
-  pararius: { label: "Pararius", color: "#00A651" },
-  kamernet: { label: "Kamernet", color: "#1E88E5" },
-  "huurwoningen.nl": { label: "Huurwoningen.nl", color: "#E53935" },
-  directwonen: { label: "DirectWonen", color: "#7B1FA2" },
-  vesteda: { label: "Vesteda", color: "#004D40" },
-  huurzone: { label: "Huurzone", color: "#FF9800" },
-};
-
 const PropertyDetail = () => {
   const { slug, city: cityParam } = useParams<{ slug: string; city?: string }>();
   const { pathname: lookupPath } = useLocation();
@@ -113,7 +102,6 @@ const PropertyDetail = () => {
   );
   const { user } = useAuth();
   const { toggle, isFavorite, isLoading: favoriteLoading } = useToggleFavorite();
-  const { data: feedLogos } = useFeedLogos();
   const { addProperty } = useRecentlyViewed();
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
@@ -213,14 +201,6 @@ const PropertyDetail = () => {
   const images = property.images?.length ? property.images : [getStockPropertyImage(property.id)];
   const isPropertyFavorite = isFavorite(property.id);
   const sourceInfo = { source_url: normalizeAffiliateUrl(property.source_url), source_site: property.source_site };
-  const sourceMeta = sourceInfo.source_site
-    ? SOURCE_SITE_META[sourceInfo.source_site] || { label: sourceInfo.source_site, color: "hsl(var(--primary))" }
-    : null;
-  const sourceLogo = feedLogos && sourceInfo.source_site
-    ? feedLogos[sourceInfo.source_site.toLowerCase()]
-    : undefined;
-
-  const providerLabel = sourceMeta?.label || sourceInfo.source_site || "de aanbieder";
   const openSource = () => {
     if (!sourceInfo.source_url) return;
     trackDaisyconClick(property.id, sourceInfo.source_url, sourceInfo.source_site || null);
@@ -291,7 +271,6 @@ const PropertyDetail = () => {
     { label: "Status", value: statusLabel },
     { label: "Publicatiedatum", value: publishedAt },
     { label: "Laatste controle", value: lastCheckedAt },
-    { label: "Bron", value: sourceMeta?.label || "Woonaanbod NL" },
     { label: "Aantal foto's", value: String(images.length) },
   ];
 
@@ -371,7 +350,7 @@ const PropertyDetail = () => {
       "businessFunction": property.listing_type === "huur"
         ? "http://purl.org/goodrelations/v1#LeaseOut"
         : "http://purl.org/goodrelations/v1#Sell",
-      "seller": { "@type": "Organization", "name": sourceMeta?.label || "Woonaanbod NL" },
+      "seller": { "@type": "Organization", "name": "Woonaanbod NL" },
       ...((property as any).available_from ? { "availabilityStarts": (property as any).available_from } : {}),
     } } : {}),
   };
@@ -534,7 +513,7 @@ const PropertyDetail = () => {
                           <span className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-background/60 p-2 text-center backdrop-blur-md">
                             <Lock className="h-5 w-5 text-foreground" />
                             <span className="text-xs font-bold text-foreground sm:text-sm">Nog {remaining} foto's</span>
-                            <span className="rounded-full bg-accent px-3 py-1 text-xs font-bold text-accent-foreground sm:text-sm">Bekijk bij {providerLabel}</span>
+                            <span className="rounded-full bg-accent px-3 py-1 text-xs font-bold text-accent-foreground sm:text-sm">Bekijk alle foto's</span>
                           </span>
                         )}
                         {isLast && remaining > 0 && !lockPhotos && (
@@ -593,7 +572,7 @@ const PropertyDetail = () => {
                   <div className="relative mx-4 max-w-sm rounded-2xl bg-background p-6 text-center shadow-xl">
                     <Lock className="mx-auto mb-3 h-6 w-6 text-foreground" />
                     <p className="font-display text-lg font-bold text-foreground">Nog {images.length - FREE_PHOTOS} foto's van deze woning</p>
-                    <p className="mt-1 text-sm text-muted-foreground">Bekijk alle foto's en reageer direct bij {providerLabel}.</p>
+                    <p className="mt-1 text-sm text-muted-foreground">Bekijk alle foto's en reageer direct.</p>
                     <Button variant="accent" className="mt-4 h-auto min-h-11 w-full whitespace-normal rounded-full font-bold" onClick={openSource}>
                       Bekijk alle foto's <ExternalLink className="ml-2 h-4 w-4 shrink-0" />
                     </Button>
@@ -745,7 +724,7 @@ const PropertyDetail = () => {
               {sourceInfo.source_url && property.status === "actief" && (
                 <div className="rounded-2xl border-2 border-accent/40 bg-accent/5 p-4 lg:hidden">
                   <Button variant="accent" className="h-14 w-full rounded-full text-base font-bold" size="lg" onClick={openSource}>
-                    Reageer nu bij {providerLabel} <ArrowRight className="ml-2 h-5 w-5" />
+                    Reageer nu <ArrowRight className="ml-2 h-5 w-5" />
                   </Button>
                   <p className="mt-2 text-center text-xs text-muted-foreground">Gratis reageren en een bezichtiging aanvragen bij de aanbieder.</p>
                 </div>
@@ -777,14 +756,14 @@ const PropertyDetail = () => {
                     {lockDescription && (
                       <div className="relative z-10 mx-auto -mt-4 max-w-md rounded-2xl border border-border bg-card p-6 text-center shadow-lg">
                         <p className="font-display text-lg font-bold text-foreground">Er wachten meer details op je!</p>
-                        <p className="mt-1 text-sm text-muted-foreground">Bekijk de volledige advertentie bij {providerLabel} en reageer direct.</p>
+                        <p className="mt-1 text-sm text-muted-foreground">Bekijk de volledige advertentie en reageer direct.</p>
                         <ul className="mx-auto mt-4 w-fit space-y-2 text-left text-sm text-foreground">
                           <li className="flex items-center gap-2"><Check className="h-4 w-4 shrink-0 text-accent" /> Lees de volledige beschrijving</li>
                           <li className="flex items-center gap-2"><Check className="h-4 w-4 shrink-0 text-accent" /> Bekijk alle {images.length > 1 ? `${images.length} ` : ""}foto's</li>
                           <li className="flex items-center gap-2"><Check className="h-4 w-4 shrink-0 text-accent" /> Reageer als een van de eersten</li>
                         </ul>
                         <Button variant="accent" className="mt-5 h-auto min-h-11 w-full whitespace-normal rounded-full font-bold" onClick={openSource}>
-                          Bekijk alle details bij {providerLabel} <ExternalLink className="ml-2 h-4 w-4 shrink-0" />
+                          Bekijk alle details <ExternalLink className="ml-2 h-4 w-4 shrink-0" />
                         </Button>
                       </div>
                     )}
@@ -1035,7 +1014,7 @@ const PropertyDetail = () => {
                         trackDaisyconClick(property.id, sourceInfo.source_url, sourceInfo.source_site || null);
                         if (property.agency_id) logAgencyEvent(property.agency_id, "click", property.id);
                         toast({
-                          title: `Je gaat naar ${sourceMeta?.label || sourceInfo.source_site || "de aanbieder"}`,
+                          title: "Je wordt doorgestuurd",
                           description: "Maak daar gratis een account aan om direct te reageren en een bezichtiging aan te vragen.",
                         });
                         window.open(sourceInfo.source_url, "_blank", "noopener,noreferrer");
@@ -1120,42 +1099,6 @@ const PropertyDetail = () => {
                     text={`Bij partner Huurzone vind je nog meer particuliere huurwoningen in ${property.city}. Met een gratis account reageer je direct.`}
                     buttonText={`Bekijk huurwoningen in ${property.city}`}
                   />
-                )}
-                {/* Source card */}
-                {(sourceMeta || sourceLogo) && (
-                  <Card>
-                    <CardContent className="p-5">
-                      <div className="flex items-center gap-3">
-                        {sourceLogo ? (
-                          <div className="flex h-10 w-10 items-center justify-center rounded-lg border bg-white p-1">
-                            <img
-                              src={sourceLogo}
-                              alt={sourceMeta?.label || sourceInfo.source_site || "Aanbieder"}
-                              className="h-full w-full object-contain"
-                            />
-                          </div>
-                        ) : sourceMeta ? (
-                          <div className="flex h-10 w-10 items-center justify-center rounded-lg text-sm font-bold text-white" style={{ backgroundColor: sourceMeta.color }}>
-                            {sourceMeta.label.charAt(0).toUpperCase()}
-                          </div>
-                        ) : null}
-                        <div>
-                          <p className="font-semibold">{sourceMeta?.label || sourceInfo.source_site}</p>
-                          <p className="text-xs text-muted-foreground">Externe aanbieder</p>
-                        </div>
-                      </div>
-                      {sourceInfo.source_url && (
-                        <Button variant="outline" className="mt-3 w-full" size="sm" onClick={() => {
-                          if (!sourceInfo.source_url) return;
-                        trackDaisyconClick(property.id, sourceInfo.source_url, sourceInfo.source_site || null);
-                          window.open(sourceInfo.source_url, "_blank", "noopener,noreferrer");
-                        }}>
-                          <ExternalLink className="mr-2 h-3.5 w-3.5" />
-                          Bekijk bij {sourceMeta?.label || sourceInfo.source_site}
-                        </Button>
-                      )}
-                    </CardContent>
-                  </Card>
                 )}
               </div>
             </div>
