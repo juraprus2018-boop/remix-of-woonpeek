@@ -100,8 +100,8 @@ const NearbyAmenities = ({ latitude, longitude, city }: Props) => {
 
       try {
         const params = new URLSearchParams({
-          lat: latitude.toFixed(6),
-          lng: longitude.toFixed(6),
+          lat: latitude.toFixed(3),
+          lng: longitude.toFixed(3),
         });
         const res = await fetch(`/api/public/nearby-amenities?${params}`);
         if (!res.ok) throw new Error("Voorzieningen konden niet worden opgehaald");

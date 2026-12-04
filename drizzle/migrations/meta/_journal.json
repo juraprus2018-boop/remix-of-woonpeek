@@ -120,6 +120,13 @@
       "when": 1795766056470,
       "tag": "0016_restrict_nearby_amenities_cache_read",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796422833946,
+      "tag": "0017_migration",
+      "breakpoints": true
     }
   ]
 }

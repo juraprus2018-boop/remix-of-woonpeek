@@ -71,6 +71,8 @@ function groupAmenities(elements: OverpassElement[], latitude: number, longitude
   return grouped;
 }
 
+const memoryCache = new Map<string, { results: ReturnType<typeof groupAmenities>; expires: number }>();
+
 export const Route = createFileRoute("/api/public/nearby-amenities")({
   server: {
     handlers: {
@@ -89,36 +91,69 @@ export const Route = createFileRoute("/api/public/nearby-amenities")({
         const union = categories
           .map((category) => `${category.query}(around:${category.radius},${lat},${lng});`)
           .join("\n");
-        const query = `[out:json][timeout:15];(\n${union}\n);out body 400;`;
+        const query = `[out:json][timeout:8];(\n${union}\n);out body 400;`;
 
-        for (const endpoint of ENDPOINTS) {
-          try {
-            const response = await fetch(endpoint, {
-              method: "POST",
-              body: `data=${encodeURIComponent(query)}`,
-              headers: {
-                "Content-Type": "application/x-www-form-urlencoded",
-                Accept: "application/json",
-                "User-Agent": "WoonaanbodNL/1.0 (+https://www.woonaanbod-nl.nl)",
-              },
-              signal: AbortSignal.timeout(15_000),
-            });
-            if (!response.ok) continue;
-            const data = await response.json() as { elements?: OverpassElement[] };
-            return Response.json(
-              {
-                available: true,
-                results: groupAmenities(data.elements ?? [], lat, lng),
-              },
-              {
-                headers: {
-                  "Cache-Control": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800",
-                },
-              },
-            );
-          } catch {
-            // Probeer de reservebron; een storing mag de woningpagina niet blokkeren.
+        const cacheKey = `${lat.toFixed(3)},${lng.toFixed(3)}`;
+        const cached = memoryCache.get(cacheKey);
+        const headers = {
+          "Cache-Control": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800",
+        };
+        if (cached && cached.expires > Date.now()) {
+          return Response.json({ available: true, results: cached.results }, { headers });
+        }
+
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        try {
+          const { data: stored } = await supabaseAdmin
+            .from("amenity_cache")
+            .select("results, updated_at")
+            .eq("cache_key", cacheKey)
+            .maybeSingle();
+          if (stored && Date.now() - new Date(stored.updated_at).getTime() < 30 * 86_400_000) {
+            const results = stored.results as unknown as ReturnType<typeof groupAmenities>;
+            memoryCache.set(cacheKey, { results, expires: Date.now() + 86_400_000 });
+          await supabaseAdmin
+            .from("amenity_cache")
+            .upsert({ cache_key: cacheKey, results: results as unknown as never, updated_at: new Date().toISOString() })
+            .then(() => undefined, () => undefined);
+            return Response.json({ available: true, results }, { headers });
           }
+        } catch {
+          // Opslag niet bereikbaar: haal de gegevens rechtstreeks op.
+        }
+
+        // Alle bronnen tegelijk bevragen en het eerste goede antwoord gebruiken.
+        const controllers = ENDPOINTS.map(() => new AbortController());
+        try {
+          const elements = await Promise.any(
+            ENDPOINTS.map(async (endpoint, index) => {
+              const timer = setTimeout(() => controllers[index].abort(), 8_000);
+              try {
+                const response = await fetch(endpoint, {
+                  method: "POST",
+                  body: `data=${encodeURIComponent(query)}`,
+                  headers: {
+                    "Content-Type": "application/x-www-form-urlencoded",
+                    Accept: "application/json",
+                    "User-Agent": "WoonaanbodNL/1.0 (+https://www.woonaanbod-nl.nl)",
+                  },
+                  signal: controllers[index].signal,
+                });
+                if (!response.ok) throw new Error(String(response.status));
+                const data = await response.json() as { elements?: OverpassElement[] };
+                return data.elements ?? [];
+              } finally {
+                clearTimeout(timer);
+              }
+            }),
+          );
+          controllers.forEach((controller) => controller.abort());
+          const results = groupAmenities(elements, lat, lng);
+          if (memoryCache.size > 500) memoryCache.clear();
+          memoryCache.set(cacheKey, { results, expires: Date.now() + 86_400_000 });
+          return Response.json({ available: true, results }, { headers });
+        } catch {
+          // Geen bron beschikbaar; een storing mag de woningpagina niet blokkeren.
         }
 
         return Response.json(

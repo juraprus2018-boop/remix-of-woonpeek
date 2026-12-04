@@ -235,6 +235,25 @@ export type Database = {
           },
         ]
       }
+      amenity_cache: {
+        Row: {
+          cache_key: string
+          results: NonNullable<Json>
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          cache_key: string
+          results: NonNullable<Json>
+          updated_at?: string
+        }
+        Update: {
+          cache_key?: string
+          results?: NonNullable<Json>
+          updated_at?: string
+        }
+        Relationships: []
+      }
       blog_generation_log: {
         Row: {
           created_at: string
