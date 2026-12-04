@@ -30,6 +30,8 @@ interface PropertyCardProps {
   userIncome?: number;
   /** When true, the card hints the browser to fetch the image with high priority. */
   priority?: boolean;
+  /** Optional overlay on the photo, e.g. a ranking position. */
+  rankBadge?: React.ReactNode;
 }
 
 const euro = (value: number) =>
@@ -40,7 +42,7 @@ const euro = (value: number) =>
     maximumFractionDigits: 0,
   }).format(value);
 
-const PropertyCard = ({ property, cityAvgPrice, userIncome, priority = false }: PropertyCardProps) => {
+const PropertyCard = ({ property, cityAvgPrice, userIncome, priority = false, rankBadge }: PropertyCardProps) => {
   const { user } = useAuth();
   const { toggle, isFavorite, isLoading } = useToggleFavorite();
   const woonmatch = useWoonmatch();
@@ -154,6 +156,10 @@ const PropertyCard = ({ property, cityAvgPrice, userIncome, priority = false }: 
               <Badge className="rounded-full border-0 bg-primary text-xs font-semibold text-primary-foreground">{match}% Woonmatch</Badge>
             )}
           </div>
+
+          {rankBadge && (
+            <div className="absolute bottom-3 left-3 z-10">{rankBadge}</div>
+          )}
 
           <div className="absolute right-3 top-3 flex gap-1.5">
             <Button

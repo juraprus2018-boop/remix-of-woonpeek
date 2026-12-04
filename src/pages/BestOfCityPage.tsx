@@ -265,12 +265,15 @@ const BestOfCityPage = ({ variant }: BestOfCityPageProps) => {
           ) : properties.length > 0 ? (
             <div className="property-grid">
               {properties.map((property, i) => (
-                <div key={property.id} className="relative">
-                  <span className="absolute left-3 top-3 z-10 flex h-8 min-w-[2rem] items-center justify-center rounded-full bg-primary px-2 text-sm font-bold text-primary-foreground shadow-md">
-                    #{i + 1}
-                  </span>
-                  <PropertyCard property={property} />
-                </div>
+                <PropertyCard
+                  key={property.id}
+                  property={property}
+                  rankBadge={
+                    <span className="flex h-8 min-w-[2rem] items-center justify-center rounded-full bg-primary px-2 text-sm font-bold text-primary-foreground shadow-md">
+                      #{i + 1}
+                    </span>
+                  }
+                />
               ))}
             </div>
           ) : (
