@@ -12,7 +12,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { CalendarDays } from "lucide-react";
-import StockBanner from "@/components/layout/StockBanner";
+import { Input } from "@/components/ui/input";
+import { Search, X } from "lucide-react";
+import { useEffect } from "react";
 import type { Database } from "@/integrations/supabase/types";
 import { useTranslation } from "react-i18next";
 
@@ -37,6 +39,18 @@ const NewListings = () => {
   const { t, i18n } = useTranslation();
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 24;
+  const [cityInput, setCityInput] = useState("");
+  const [city, setCity] = useState("");
+  const [type, setType] = useState("");
+  const [maxPrice, setMaxPrice] = useState("");
+  const [listing, setListing] = useState("huur");
+  useEffect(() => {
+    const id = setTimeout(() => { setCity(cityInput.trim()); setCurrentPage(1); }, 400);
+    return () => clearTimeout(id);
+  }, [cityInput]);
+  const hasFilters = Boolean(city || type || maxPrice || listing !== "huur");
+  const reset = () => { setCityInput(""); setCity(""); setType(""); setMaxPrice(""); setListing("huur"); setCurrentPage(1); };
+  const selectCls = "h-11 rounded-lg border border-input bg-background px-3 text-sm";
 
   const localeTag = i18n.language === "en" ? "en-GB" : i18n.language === "de" ? "de-DE" : i18n.language === "fr" ? "fr-FR" : "nl-NL";
 
@@ -59,11 +73,19 @@ const NewListings = () => {
   }, [localeTag]);
 
   const { data, isLoading } = useQuery({
-    queryKey: ["new-listings", startIso, endIso, currentPage],
+    queryKey: ["new-listings", startIso, endIso, currentPage, city, type, maxPrice, listing],
+    placeholderData: (prev) => prev,
     queryFn: async () => {
-      const result = await fetchProviderPage((head) => supabase.from("properties")
-        .select(head ? "id" : PROPERTY_LIST_COLUMNS, { count: "exact", head })
-        .eq("status", "actief").gte("created_at", startIso).lt("created_at", endIso),
+      const result = await fetchProviderPage((head) => {
+        let q = supabase.from("properties")
+          .select(head ? "id" : PROPERTY_LIST_COLUMNS, { count: "exact", head })
+          .eq("status", "actief").gte("created_at", startIso).lt("created_at", endIso);
+        if (listing) q = q.eq("listing_type", listing as "huur" | "koop");
+        if (city) q = q.ilike("city", `%${city.replace(/[%_,()]/g, "")}%`);
+        if (type) q = q.eq("property_type", type as "appartement");
+        if (maxPrice) q = q.lte("price", Number(maxPrice));
+        return q;
+      },
         (currentPage - 1) * pageSize, pageSize);
       return { properties: result.properties.map(restoreListingImages), totalCount: result.totalCount };
     },
@@ -101,13 +123,42 @@ const NewListings = () => {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
 
-        <StockBanner
-          seed={`new-${dateLabel}`}
-          title="Nieuw aanbod van vandaag"
-          subtitle={isLoading ? "Laden..." : `${totalCount} actieve woningen toegevoegd op ${dateLabel}`}
-        >
-          <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Nieuw aanbod" }]} />
-        </StockBanner>
+        <section className="border-b bg-[#F7F4EF]">
+          <div className="container py-5">
+            <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Nieuw aanbod" }]} />
+            <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <h1 className="font-display text-2xl font-bold md:text-3xl">Nieuw aanbod van vandaag</h1>
+              <p className="text-sm text-muted-foreground">
+                {isLoading ? "Laden..." : `${totalCount} woningen toegevoegd op ${dateLabel}`}
+              </p>
+            </div>
+            <div className="mt-4 grid gap-2 rounded-xl border bg-card p-2 shadow-sm sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_auto_auto_auto_auto]">
+              <div className="relative">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input value={cityInput} onChange={(e) => setCityInput(e.target.value)} placeholder="Zoek op plaats, bijv. Utrecht" className="h-11 pl-9" aria-label="Plaats" />
+              </div>
+              <select aria-label="Huur of koop" className={selectCls} value={listing} onChange={(e) => { setListing(e.target.value); setCurrentPage(1); }}>
+                <option value="huur">Huur</option>
+                <option value="koop">Koop</option>
+                <option value="">Huur en koop</option>
+              </select>
+              <select aria-label="Woningtype" className={selectCls} value={type} onChange={(e) => { setType(e.target.value); setCurrentPage(1); }}>
+                <option value="">Alle types</option>
+                <option value="appartement">Appartement</option>
+                <option value="huis">Huis</option>
+                <option value="studio">Studio</option>
+                <option value="kamer">Kamer</option>
+              </select>
+              <select aria-label="Maximale prijs" className={selectCls} value={maxPrice} onChange={(e) => { setMaxPrice(e.target.value); setCurrentPage(1); }}>
+                <option value="">Geen maximum</option>
+                {[750, 1000, 1250, 1500, 2000, 2500, 3000].map((v) => <option key={v} value={v}>Tot € {v.toLocaleString("nl-NL")}</option>)}
+              </select>
+              <Button variant="ghost" className="h-11" onClick={reset} disabled={!hasFilters}>
+                <X className="mr-1 h-4 w-4" /> Wissen
+              </Button>
+            </div>
+          </div>
+        </section>
 
         <section className="container py-8">
           {isLoading ? (
@@ -147,10 +198,11 @@ const NewListings = () => {
             </>
           ) : (
             <div className="py-12 text-center">
-              <h2 className="font-display text-xl font-semibold">Nog geen nieuw aanbod vandaag</h2>
+              <h2 className="font-display text-xl font-semibold">{hasFilters ? "Geen nieuwe woningen met deze filters" : "Nog geen nieuw aanbod vandaag"}</h2>
               <p className="mt-2 text-muted-foreground">
                 Er zijn vandaag nog geen nieuwe actieve woningen geplaatst. Kom later nog eens terug.
               </p>
+              {hasFilters && <Button className="mt-4" variant="outline" onClick={reset}>Filters wissen</Button>}
             </div>
           )}
         </section>
