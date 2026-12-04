@@ -8,7 +8,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useToggleFavorite } from "@/hooks/useFavorites";
-import { useFeedLogos } from "@/hooks/useFeedLogos";
 import { useAuth } from "@/contexts/AuthContext";
 import { propertyPath } from "@/lib/propertyUrl";
 import { cn } from "@/lib/utils";
@@ -42,13 +41,9 @@ const euro = (value: number) =>
 const PropertyCard = ({ property, cityAvgPrice, userIncome, priority = false }: PropertyCardProps) => {
   const { user } = useAuth();
   const { toggle, isFavorite, isLoading } = useToggleFavorite();
-  const { data: feedLogos } = useFeedLogos();
   const woonmatch = useWoonmatch();
   const isPropertyFavorite = isFavorite(property.id);
   const displayTitle = propertyFacts(property).listingTitle;
-
-  const sourceLogo =
-    feedLogos && property.source_site ? feedLogos[property.source_site.toLowerCase()] : undefined;
 
   const handleFavoriteClick = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -171,11 +166,6 @@ const PropertyCard = ({ property, cityAvgPrice, userIncome, priority = false }: 
             </Button>
           </div>
 
-          {sourceLogo && (
-            <div className="absolute bottom-3 right-3 h-7 w-7 rounded-md bg-card/95 p-0.5 shadow-sm">
-              <img src={sourceLogo} alt={property.source_site || "Aanbieder"} className="h-full w-full object-contain" />
-            </div>
-          )}
         </div>
 
         {/* Body */}
