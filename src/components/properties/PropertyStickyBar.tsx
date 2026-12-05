@@ -47,7 +47,7 @@ const PropertyStickyBar = ({
     const target = triggerRef.current;
     if (!target) return;
     const observer = new IntersectionObserver(
-      ([entry]) => setVisible(!entry.isIntersecting),
+      ([entry]) => setVisible(entry ? !entry.isIntersecting : false),
       { rootMargin: "-80px 0px 0px 0px", threshold: 0 }
     );
     observer.observe(target);
@@ -65,8 +65,7 @@ const PropertyStickyBar = ({
 
   const handleReact = () => {
     if (normalizedSourceUrl) {
-      trackDaisyconClick(propertyId, normalizedSourceUrl, sourceSite || null);
-      window.open(normalizedSourceUrl, "_blank", "noopener,noreferrer");
+      void trackDaisyconClick(propertyId, normalizedSourceUrl, sourceSite || null).catch(() => {});
     } else if (onContact) {
       onContact();
     }
@@ -81,8 +80,12 @@ const PropertyStickyBar = ({
           <p className="font-display text-xl font-bold leading-none text-primary">{formattedPrice}</p>
           <p className="mt-1 text-xs text-muted-foreground">{listingType === "huur" ? "per maand" : "koopprijs"}</p>
         </div>
-        <Button onClick={handleReact} variant="accent" size="lg" className="h-12 flex-1 gap-2 rounded-full text-base font-bold">
-          Reageren <ArrowRight className="h-5 w-5" />
+        <Button asChild={Boolean(normalizedSourceUrl)} onClick={normalizedSourceUrl ? undefined : handleReact} variant="accent" size="lg" className="min-h-12 h-auto min-w-0 flex-1 gap-2 whitespace-normal rounded-lg px-3 text-sm font-bold">
+          {normalizedSourceUrl ? (
+            <a href={normalizedSourceUrl} target="_blank" rel="sponsored noopener noreferrer" onClick={handleReact}>
+              Reageer direct <ArrowRight className="h-5 w-5 shrink-0" />
+            </a>
+          ) : <>Reageer direct <ArrowRight className="h-5 w-5" /></>}
         </Button>
       </div>
     </div>
@@ -129,7 +132,7 @@ const PropertyStickyBar = ({
               size="sm"
               variant="outline"
               className="hidden gap-1.5 border-amber-500/50 text-amber-700 hover:bg-amber-500/10 md:flex"
-              title={`Energielabel ${energyLabel} — bespaar via vergelijker`}
+              title={`Energielabel ${energyLabel}, bespaar via vergelijker`}
             >
               <Link to="/energie">
                 <Zap className="h-3.5 w-3.5" />
@@ -150,16 +153,17 @@ const PropertyStickyBar = ({
             </a>
           </Button>
           <Button
-            onClick={handleReact}
+            asChild={Boolean(normalizedSourceUrl)}
+            onClick={normalizedSourceUrl ? undefined : handleReact}
             variant="accent"
             size="sm"
             className="gap-1.5 whitespace-nowrap"
           >
             {normalizedSourceUrl ? (
-              <>
+              <a href={normalizedSourceUrl} target="_blank" rel="sponsored noopener noreferrer" onClick={handleReact}>
                 <ExternalLink className="h-4 w-4" />
-                Reageer
-              </>
+                Reageer direct
+              </a>
             ) : (
               <>
                 <Mail className="h-4 w-4" />

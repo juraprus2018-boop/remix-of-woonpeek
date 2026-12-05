@@ -48,3 +48,5 @@
 - Text uses a metric-matched "Sora Fallback" and ad slots reserve their height while banners load, so font swaps and late banners cannot shift the layout (CLS).
 - Listing banners use property-ad-grid container queries to follow six cards in three columns or eight in four columns, so advertisements never interrupt a full desktop row.
 - Homepage highlight selection runs after hydration and remembers the previous choice in session storage, so random visits do not mismatch server HTML or repeat when alternatives exist.
+
+- Property detail response widgets share PropertyResponseCta; primary and sticky affiliate CTAs use native sponsored anchors with non-blocking click logging so navigation does not depend on popup scripts.

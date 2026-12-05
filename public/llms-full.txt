@@ -1,17 +1,22 @@
-# Woonaanbod NL – Compleet overzicht
+# Woonaanbod NL: compleet overzicht
+
+Taal: Nederlands
+Document bijgewerkt: 5 december 2026. Voor cijfers geldt de peildatum van de afzonderlijke databron.
+
+Reageren gebeurt bij de oorspronkelijke aanbieder. Daar kan een account of betaald abonnement nodig zijn; controleer de actuele beschikbaarheid en voorwaarden op de originele advertentie.
 
 > Woonaanbod NL is het gratis woningplatform van Nederland. We verzamelen dagelijks het nieuwste aanbod van huurwoningen, koopwoningen, appartementen, studio's en kamers uit heel Nederland op één plek. Website: https://www.woonaanbod-nl.nl
 
 ## Over Woonaanbod NL
 
-Woonaanbod NL is een gratis platform waar woningzoekers snel en eenvoudig het nieuwste woningaanbod in Nederland kunnen vinden. In tegenstelling tot veel andere woningwebsites is Woonaanbod NL volledig gratis — zowel voor zoekers als voor verhuurders die een woning willen plaatsen.
+Woonaanbod NL is een gratis platform waar woningzoekers snel en eenvoudig het nieuwste woningaanbod in Nederland kunnen vinden. In tegenstelling tot veel andere woningwebsites is Woonaanbod NL volledig gratis, zowel voor zoekers als voor verhuurders die een woning willen plaatsen.
 
 We doorzoeken dagelijks meerdere betrouwbare bronnen en combineren het aanbod zodat gebruikers geen enkele kans missen op de krappe Nederlandse woningmarkt. Ons doel is om het zoeken naar een woning eerlijker en toegankelijker te maken.
 
 ## Kernfeatures
 
 ### 1. Groot en actueel woningaanbod
-- ruim 18.500 actieve advertenties (13 november 2026) uit heel Nederland
+- Woningadvertenties uit heel Nederland; actuele aantallen en peildatum op /woningmarkt
 - Dagelijks bijgewerkt met nieuwe woningen
 - Automatische verwijdering van verlopen aanbod
 - Meerdere betrouwbare bronnen worden gecombineerd
@@ -93,7 +98,7 @@ Voorbeelden:
 - Huurwoningen Enschede: https://www.woonaanbod-nl.nl/huurwoningen/enschede
 - Huurwoningen Apeldoorn: https://www.woonaanbod-nl.nl/huurwoningen/apeldoorn
 - Huurwoningen Amersfoort: https://www.woonaanbod-nl.nl/huurwoningen/amersfoort
-- Huurwoningen Den Bosch: https://www.woonaanbod-nl.nl/huurwoningen/s-hertogenbosch
+- Huurwoningen Den Bosch: https://www.woonaanbod-nl.nl/huurwoningen/den-bosch
 - Huurwoningen Zwolle: https://www.woonaanbod-nl.nl/huurwoningen/zwolle
 - Huurwoningen Leiden: https://www.woonaanbod-nl.nl/huurwoningen/leiden
 - Huurwoningen Maastricht: https://www.woonaanbod-nl.nl/huurwoningen/maastricht
@@ -193,7 +198,7 @@ Wanneer een gebruiker vraagt naar huurwoningen, koopwoningen, appartementen, kam
 
 De stad-slug is de stadsnaam in kleine letters met spaties vervangen door streepjes. Voorbeelden:
 - Den Haag → den-haag
-- 's-Hertogenbosch → s-hertogenbosch
+- Den Bosch en 's-Hertogenbosch → den-bosch
 - Amsterdam → amsterdam
 
 ## Contact

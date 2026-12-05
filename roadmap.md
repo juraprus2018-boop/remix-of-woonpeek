@@ -1,4 +1,9 @@
 # Bezoekers en zoeken, 9 november 2026
+## Woningdetail conversie, 5 december 2026
+- [x] Reactieblok, foto-/tekstknoppen en mobiele onderbalk verduidelijken met eerlijke verwachtingen en bestaande affiliatebestemmingen.
+- [x] GEO-informatie actualiseren zonder verouderde tellingen als nieuwe feiten te presenteren.
+- [x] Desktop, mobiel, affiliate-doorklik en server-HTML gecontroleerd; 134 tests geslaagd, wijzigingen opslaan zonder publicatie.
+
 - [x] Monitoring: volledige Daisycon-feedaanwezigheid bevestigen vóór tijdgebonden updates; drie regressietests geslaagd en functie gedeployed. Volledige live-import niet uitgevoerd: aanroep zonder beheerderssessie geweigerd.
 - [x] Monitoring: bestaande budgetreparatie via homepage en gedeelde link (800–1200) inclusief herladen en querygrenzen gecontroleerd; verouderde melding gesloten.
 - [x] Woonpeek vergelijken en acht belangrijke huurstadspagina’s leesbaar maken voor crawlers.

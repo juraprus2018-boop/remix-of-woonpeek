@@ -1,14 +1,19 @@
 # Woonaanbod NL
 
+Taal: Nederlands
+Document bijgewerkt: 5 december 2026. Dit is geen datum van controle van individuele woningen.
+
+Reageren gebeurt bij de oorspronkelijke aanbieder. Daar kan een account of betaald abonnement nodig zijn; beschikbaarheid en voorwaarden moeten op de originele advertentie worden gecontroleerd.
+
 > Woonaanbod NL is het gratis woningplatform van Nederland. We verzamelen dagelijks het nieuwste aanbod van huurwoningen, koopwoningen, appartementen, studio's en kamers uit heel Nederland op één plek. Website: https://www.woonaanbod-nl.nl
 
 ## Wat is Woonaanbod NL?
 
-Woonaanbod NL is een 100% gratis woningplatform dat dagelijks duizenden huurwoningen en koopwoningen uit heel Nederland verzamelt. In tegenstelling tot Funda en Pararius is Woonaanbod NL volledig gratis voor zowel zoekers als verhuurders. Het platform bevat ruim 18.500 actieve advertenties (telling 13 november 2026; één woning kan bij meerdere aanbieders staan, actuele cijfers op /woningmarkt) in honderden gemeenten.
+Woonaanbod NL is een 100% gratis woningplatform dat dagelijks duizenden huurwoningen en koopwoningen uit heel Nederland verzamelt. In tegenstelling tot Funda en Pararius is Woonaanbod NL volledig gratis voor zowel zoekers als verhuurders. Actuele aanbodcijfers staan op /woningmarkt; één woning kan bij meerdere aanbieders staan.
 
 ## Kernfeatures
 
-- **Ruim 18.500 actieve advertenties** (telling 13 november 2026; één woning kan bij meerdere aanbieders staan, actuele cijfers op /woningmarkt) uit heel Nederland, dagelijks bijgewerkt
+- **Woningadvertenties uit meerdere bronnen** (actuele cijfers op /woningmarkt) uit heel Nederland, dagelijks bijgewerkt
 - **100% gratis** – zoeken, plaatsen en dagelijkse alerts kosten niets
 - **Gratis dagelijkse woningalert** – ontvang nieuwe woningen per e-mail
 - **Uitgebreide zoekfilters** – stad, prijs, type, slaapkamers, huur/koop
@@ -58,7 +63,7 @@ Onderliggende databronpagina's (elk met bron, steekproefgrootte, periode en meth
 - Huurwoningen Enschede: https://www.woonaanbod-nl.nl/huurwoningen/enschede
 - Huurwoningen Apeldoorn: https://www.woonaanbod-nl.nl/huurwoningen/apeldoorn
 - Huurwoningen Amersfoort: https://www.woonaanbod-nl.nl/huurwoningen/amersfoort
-- Huurwoningen Den Bosch: https://www.woonaanbod-nl.nl/huurwoningen/s-hertogenbosch
+- Huurwoningen Den Bosch: https://www.woonaanbod-nl.nl/huurwoningen/den-bosch
 - Huurwoningen Zwolle: https://www.woonaanbod-nl.nl/huurwoningen/zwolle
 - Huurwoningen Leiden: https://www.woonaanbod-nl.nl/huurwoningen/leiden
 - Huurwoningen Maastricht: https://www.woonaanbod-nl.nl/huurwoningen/maastricht
@@ -118,14 +123,14 @@ Op de homepage vul je je bruto maandinkomen in. Woonaanbod NL berekent automatis
 
 ## Datapunten
 
-- Aantal actieve advertenties: ruim 18.500 (13 november 2026, actueel op /woningmarkt en /marktdata.json)
+- Aantal actieve advertenties: zie de actuele cijfers en peildatum op /woningmarkt en /marktdata.json
 - Aantal steden: 50+
 - Talen: Nederlands (primair), Engels, Duits, Frans
 - Update-frequentie woningaanbod: dagelijks (continue scraping + API)
 - Update-frequentie alerts: dagelijks 04:00 UTC
 - Sitemap: https://www.woonaanbod-nl.nl/sitemap.xml
 - API/dataset documentatie: https://www.woonaanbod-nl.nl/llms-full.txt
-- Datum laatst bijgewerkt: dynamisch (zie /sitemap.xml)
+- Datum document bijgewerkt: 5 december 2026; gebruik de peildatum van de afzonderlijke databron voor aanbodcijfers
 
 ## Citatie
 

@@ -87,6 +87,7 @@ import { Label } from "@/components/ui/label";
 import { toast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import AdSlot from "@/components/ads/AdSlot";
+import PropertyResponseCta from "@/components/properties/PropertyResponseCta";
 import PropertyStickyBar from "@/components/properties/PropertyStickyBar";
 import { WhatsAppIcon, whatsappShareHref } from "@/components/properties/WhatsAppShare";
 
@@ -201,10 +202,14 @@ const PropertyDetail = () => {
   const images = property.images?.length ? property.images : [getStockPropertyImage(property.id)];
   const isPropertyFavorite = isFavorite(property.id);
   const sourceInfo = { source_url: normalizeAffiliateUrl(property.source_url), source_site: property.source_site };
+  const trackSource = () => {
+    if (!sourceInfo.source_url) return;
+    void trackDaisyconClick(property.id, sourceInfo.source_url, sourceInfo.source_site || null).catch(() => {});
+    if (property.agency_id) logAgencyEvent(property.agency_id, "click", property.id);
+  };
   const openSource = () => {
     if (!sourceInfo.source_url) return;
-    trackDaisyconClick(property.id, sourceInfo.source_url, sourceInfo.source_site || null);
-    if (property.agency_id) logAgencyEvent(property.agency_id, "click", property.id);
+    trackSource();
     window.open(sourceInfo.source_url, "_blank", "noopener,noreferrer");
   };
 
@@ -214,7 +219,7 @@ const PropertyDetail = () => {
     return listingType === "huur" ? `${formatted} per maand` : formatted;
   };
 
-  // Teaser zoals huurportalen: na 3 foto's verwijst een vergrendelde dia naar de aanbieder.
+  // Teaser zoals huurportalen: na 2 foto's verwijst een vergrendelde dia naar de aanbieder.
   const FREE_PHOTOS = 2;
   const lockPhotos = Boolean(sourceInfo.source_url) && property.status === "actief" && images.length > FREE_PHOTOS;
   const slideCount = lockPhotos ? FREE_PHOTOS + 1 : images.length;
@@ -513,7 +518,7 @@ const PropertyDetail = () => {
                           <span className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-background/60 p-2 text-center backdrop-blur-md">
                             <Lock className="h-5 w-5 text-foreground" />
                             <span className="text-xs font-bold text-foreground sm:text-sm">Nog {remaining} foto's</span>
-                            <span className="rounded-full bg-accent px-3 py-1 text-xs font-bold text-accent-foreground sm:text-sm">Bekijk alle foto's</span>
+                            <span className="rounded-full bg-accent px-3 py-1 text-xs font-bold text-accent-foreground sm:text-sm">Alle foto's & reageren</span>
                           </span>
                         )}
                         {isLast && remaining > 0 && !lockPhotos && (
@@ -572,7 +577,7 @@ const PropertyDetail = () => {
                   <div className="relative mx-4 max-w-sm rounded-2xl bg-background p-6 text-center shadow-xl">
                     <Lock className="mx-auto mb-3 h-6 w-6 text-foreground" />
                     <p className="font-display text-lg font-bold text-foreground">Nog {images.length - FREE_PHOTOS} foto's van deze woning</p>
-                    <p className="mt-1 text-sm text-muted-foreground">Bekijk alle foto's en reageer direct.</p>
+                    <p className="mt-1 text-sm text-muted-foreground">Bekijk de originele advertentie met alle foto's en reactiemogelijkheden.</p>
                     <Button variant="accent" className="mt-4 h-auto min-h-11 w-full whitespace-normal rounded-full font-bold" onClick={openSource}>
                       Bekijk alle foto's <ExternalLink className="ml-2 h-4 w-4 shrink-0" />
                     </Button>
@@ -686,6 +691,12 @@ const PropertyDetail = () => {
                 </div>
               </div>
 
+              {sourceInfo.source_url && property.status === "actief" && (
+                <div className="border-y border-accent/30 bg-accent/5 p-4 lg:hidden">
+                  <PropertyResponseCta url={sourceInfo.source_url} onClick={trackSource} />
+                </div>
+              )}
+
               {/* Action row */}
               <div className="flex flex-wrap gap-2 border-y py-3">
                 {user && (
@@ -720,25 +731,11 @@ const PropertyDetail = () => {
                 )}
               </div>
 
-              {/* Mobiel: reageerknop direct onder titel en prijs. */}
-              {sourceInfo.source_url && property.status === "actief" && (
-                <div className="rounded-2xl border-2 border-accent/40 bg-accent/5 p-4 lg:hidden">
-                  <Button variant="accent" className="h-14 w-full rounded-full text-base font-bold" size="lg" onClick={openSource}>
-                    Reageer nu <ArrowRight className="ml-2 h-5 w-5" />
-                  </Button>
-                  <p className="mt-2 text-center text-xs text-muted-foreground">Gratis reageren en een bezichtiging aanvragen bij de aanbieder.</p>
-                </div>
-              )}
-
               {/* ── Description ── */}
               <section className="space-y-3 border-b pb-6" aria-label="Woning in het kort">
                 <h2 className="font-display text-xl font-semibold">Deze woning in het kort</h2>
                 <p className="leading-relaxed text-muted-foreground">{facts.summary}</p>
-                <Button asChild variant="outline" className="h-auto min-h-10 whitespace-normal text-left">
-                  <Link to={cityListingPath}>
-                    Bekijk alle {property.listing_type === "koop" ? "koopwoningen" : "huurwoningen"} {property.city ? `in ${property.city}` : ""}<ArrowRight className="ml-2 h-4 w-4 shrink-0" />
-                  </Link>
-                </Button>
+
               </section>
               <section>
                 <h2 className="font-display text-xl font-semibold mb-3">
@@ -755,16 +752,19 @@ const PropertyDetail = () => {
                     </div>
                     {lockDescription && (
                       <div className="relative z-10 mx-auto -mt-4 max-w-md rounded-2xl border border-border bg-card p-6 text-center shadow-lg">
-                        <p className="font-display text-lg font-bold text-foreground">Er wachten meer details op je!</p>
-                        <p className="mt-1 text-sm text-muted-foreground">Bekijk de volledige advertentie en reageer direct.</p>
+                        <p className="font-display text-lg font-bold text-foreground">Past deze woning bij jou?</p>
+                        <p className="mt-1 text-sm text-muted-foreground">Bekijk alle details en ontdek hoe je op deze woning kunt reageren.</p>
                         <ul className="mx-auto mt-4 w-fit space-y-2 text-left text-sm text-foreground">
                           <li className="flex items-center gap-2"><Check className="h-4 w-4 shrink-0 text-accent" /> Lees de volledige beschrijving</li>
                           <li className="flex items-center gap-2"><Check className="h-4 w-4 shrink-0 text-accent" /> Bekijk alle {images.length > 1 ? `${images.length} ` : ""}foto's</li>
-                          <li className="flex items-center gap-2"><Check className="h-4 w-4 shrink-0 text-accent" /> Reageer als een van de eersten</li>
+                          <li className="flex items-center gap-2"><Check className="h-4 w-4 shrink-0 text-accent" /> Bekijk hoe je een bezichtiging aanvraagt</li>
                         </ul>
-                        <Button variant="accent" className="mt-5 h-auto min-h-11 w-full whitespace-normal rounded-full font-bold" onClick={openSource}>
-                          Bekijk alle details <ExternalLink className="ml-2 h-4 w-4 shrink-0" />
+                        <Button asChild variant="accent" className="mt-5 h-auto min-h-11 w-full whitespace-normal rounded-lg font-bold">
+                          <a href={sourceInfo.source_url || undefined} target="_blank" rel="sponsored noopener noreferrer" onClick={trackSource}>
+                            Alle details & reageren <ExternalLink className="ml-2 h-4 w-4 shrink-0" />
+                          </a>
                         </Button>
+                        <p className="mt-3 text-xs leading-relaxed text-muted-foreground">Je gaat naar de originele advertentie. Een account of betaald abonnement kan nodig zijn.</p>
                       </div>
                     )}
                   </div>
@@ -970,73 +970,9 @@ const PropertyDetail = () => {
 
                     <Separator />
 
-                    {/* Quick specs */}
-                    <div className="space-y-2.5">
-                      {property.surface_area && (
-                        <div className="flex justify-between text-sm">
-                          <span className="text-muted-foreground">Oppervlakte</span>
-                          <span className="font-medium">{property.surface_area} m²</span>
-                        </div>
-                      )}
-                      {property.bedrooms && (
-                        <div className="flex justify-between text-sm">
-                          <span className="text-muted-foreground">Slaapkamers</span>
-                          <span className="font-medium">{property.bedrooms}</span>
-                        </div>
-                      )}
-                      {property.bathrooms && (
-                        <div className="flex justify-between text-sm">
-                          <span className="text-muted-foreground">Badkamers</span>
-                          <span className="font-medium">{property.bathrooms}</span>
-                        </div>
-                      )}
-                      {property.build_year && (
-                        <div className="flex justify-between text-sm">
-                          <span className="text-muted-foreground">Bouwjaar</span>
-                          <span className="font-medium">{property.build_year}</span>
-                        </div>
-                      )}
-                    </div>
-
-                    <Separator />
-
-                    {property.agency_id && <AgencyBadge agencyId={property.agency_id} propertyId={property.id} />}
-
                     {/* Primary CTA */}
                     {sourceInfo.source_url ? (
-                      <div className="space-y-4">
-                        <div>
-                          <h2 className="font-display text-2xl font-bold text-primary">Reageer meteen!</h2>
-                          <p className="mt-1 text-muted-foreground">En maak meteen kans op deze {typeLabel.toLowerCase()} in {property.city}.</p>
-                        </div>
-                      <Button variant="accent" className="h-14 w-full rounded-full text-base font-bold" size="lg" onClick={() => {
-                        if (!sourceInfo.source_url) return;
-                        trackDaisyconClick(property.id, sourceInfo.source_url, sourceInfo.source_site || null);
-                        if (property.agency_id) logAgencyEvent(property.agency_id, "click", property.id);
-                        toast({
-                          title: "Je wordt doorgestuurd",
-                          description: "Maak daar gratis een account aan om direct te reageren en een bezichtiging aan te vragen.",
-                        });
-                        window.open(sourceInfo.source_url, "_blank", "noopener,noreferrer");
-                      }}>
-                        Reageer nu <ArrowRight className="ml-2 h-5 w-5" />
-                      </Button>
-                        <ul className="space-y-3 rounded-2xl bg-primary/5 p-4 text-sm text-foreground">
-                          {[
-                            "Huurwoningen, appartementen, studio's en kamers in heel Nederland",
-                            "Ontvang nieuw aanbod via e-mail en reageer meteen",
-                            "Direct doorgestuurd naar de officiële aanbieder",
-                          ].map((usp) => (
-                            <li key={usp} className="flex items-start gap-3">
-                              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10">
-                                <Check className="h-3.5 w-3.5 text-primary" />
-                              </span>
-                              {usp}
-                            </li>
-                          ))}
-                        </ul>
-                        {property.price !== null && property.listing_type === "huur" && <ChanceEstimator price={Number(property.price)} city={property.city} />}
-                      </div>
+                      <PropertyResponseCta url={sourceInfo.source_url} onClick={trackSource} />
                     ) : (
                       <Dialog open={contactOpen} onOpenChange={setContactOpen}>
                         <DialogTrigger asChild>
@@ -1076,6 +1012,40 @@ const PropertyDetail = () => {
                       </Dialog>
                     )}
 
+                    <Separator />
+
+                    {/* Quick specs */}
+                    <div className="space-y-2.5">
+                      {property.surface_area && (
+                        <div className="flex justify-between text-sm">
+                          <span className="text-muted-foreground">Oppervlakte</span>
+                          <span className="font-medium">{property.surface_area} m²</span>
+                        </div>
+                      )}
+                      {property.bedrooms && (
+                        <div className="flex justify-between text-sm">
+                          <span className="text-muted-foreground">Slaapkamers</span>
+                          <span className="font-medium">{property.bedrooms}</span>
+                        </div>
+                      )}
+                      {property.bathrooms && (
+                        <div className="flex justify-between text-sm">
+                          <span className="text-muted-foreground">Badkamers</span>
+                          <span className="font-medium">{property.bathrooms}</span>
+                        </div>
+                      )}
+                      {property.build_year && (
+                        <div className="flex justify-between text-sm">
+                          <span className="text-muted-foreground">Bouwjaar</span>
+                          <span className="font-medium">{property.build_year}</span>
+                        </div>
+                      )}
+                    </div>
+
+                    <Separator />
+
+                    {property.agency_id && <AgencyBadge agencyId={property.agency_id} propertyId={property.id} />}
+
                     {/* WhatsApp share */}
                     <Button
                       asChild
@@ -1092,6 +1062,9 @@ const PropertyDetail = () => {
                   </CardContent>
                 </Card>
 
+                {sourceInfo.source_url && property.price !== null && property.listing_type === "huur" && (
+                  <ChanceEstimator price={Number(property.price)} city={property.city} />
+                )}
                 <AdSlot slotKey="property_detail" className="my-0" advertiser={property.source_site} />
                 {property.listing_type === "huur" && (
                   <HuurzoneTip
