@@ -73,6 +73,7 @@ import { Route as VoorMakelaarsIndexRouteImport } from './routes/voor-makelaars/
 import { Route as VoorwaardenIndexRouteImport } from './routes/voorwaarden/index'
 import { Route as VragenIndexRouteImport } from './routes/vragen/index'
 import { Route as VrijeSectorHuurIndexRouteImport } from './routes/vrije-sector-huur/index'
+import { Route as WohnenNiederlandeIndexRouteImport } from './routes/wohnen-niederlande/index'
 import { Route as WoningZoekenIndexRouteImport } from './routes/woning-zoeken/index'
 import { Route as WoningmarktIndexRouteImport } from './routes/woningmarkt/index'
 import { Route as WoningnetIndexRouteImport } from './routes/woningnet/index'
@@ -245,6 +246,8 @@ import { Route as EnWoonmeldingIndexRouteImport } from './routes/en/woonmelding/
 import { Route as EnWoordenboekIndexRouteImport } from './routes/en/woordenboek/index'
 import { Route as EnWozWaardeIndexRouteImport } from './routes/en/woz-waarde/index'
 import { Route as EnergieCityIndexRouteImport } from './routes/energie/$city/index'
+import { Route as ExpatGuideGuideIndexRouteImport } from './routes/expat-guide/$guide/index'
+import { Route as ExpatHousingCityIndexRouteImport } from './routes/expat-housing/$city/index'
 import { Route as FrCityIndexRouteImport } from './routes/fr/$city/index'
 import { Route as FrAanbodToevoegenIndexRouteImport } from './routes/fr/aanbod-toevoegen/index'
 import { Route as FrAanmeldenIndexRouteImport } from './routes/fr/aanmelden/index'
@@ -775,6 +778,11 @@ const VragenIndexRoute = VragenIndexRouteImport.update({
 const VrijeSectorHuurIndexRoute = VrijeSectorHuurIndexRouteImport.update({
   id: '/vrije-sector-huur/',
   path: '/vrije-sector-huur/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WohnenNiederlandeIndexRoute = WohnenNiederlandeIndexRouteImport.update({
+  id: '/wohnen-niederlande/',
+  path: '/wohnen-niederlande/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WoningZoekenIndexRoute = WoningZoekenIndexRouteImport.update({
@@ -1660,6 +1668,16 @@ const EnWozWaardeIndexRoute = EnWozWaardeIndexRouteImport.update({
 const EnergieCityIndexRoute = EnergieCityIndexRouteImport.update({
   id: '/energie/$city/',
   path: '/energie/$city/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExpatGuideGuideIndexRoute = ExpatGuideGuideIndexRouteImport.update({
+  id: '/expat-guide/$guide/',
+  path: '/expat-guide/$guide/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExpatHousingCityIndexRoute = ExpatHousingCityIndexRouteImport.update({
+  id: '/expat-housing/$city/',
+  path: '/expat-housing/$city/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FrCityIndexRoute = FrCityIndexRouteImport.update({
@@ -2821,6 +2839,7 @@ export interface FileRoutesByFullPath {
   '/voorwaarden/': typeof VoorwaardenIndexRoute
   '/vragen/': typeof VragenIndexRoute
   '/vrije-sector-huur/': typeof VrijeSectorHuurIndexRoute
+  '/wohnen-niederlande/': typeof WohnenNiederlandeIndexRoute
   '/woning-zoeken/': typeof WoningZoekenIndexRoute
   '/woningmarkt/': typeof WoningmarktIndexRoute
   '/woningnet/': typeof WoningnetIndexRoute
@@ -2993,6 +3012,8 @@ export interface FileRoutesByFullPath {
   '/en/woordenboek/': typeof EnWoordenboekIndexRoute
   '/en/woz-waarde/': typeof EnWozWaardeIndexRoute
   '/energie/$city/': typeof EnergieCityIndexRoute
+  '/expat-guide/$guide/': typeof ExpatGuideGuideIndexRoute
+  '/expat-housing/$city/': typeof ExpatHousingCityIndexRoute
   '/fr/$city/': typeof FrCityIndexRoute
   '/fr/aanbod-toevoegen/': typeof FrAanbodToevoegenIndexRoute
   '/fr/aanmelden/': typeof FrAanmeldenIndexRoute
@@ -3266,6 +3287,7 @@ export interface FileRoutesByTo {
   '/voorwaarden': typeof VoorwaardenIndexRoute
   '/vragen': typeof VragenIndexRoute
   '/vrije-sector-huur': typeof VrijeSectorHuurIndexRoute
+  '/wohnen-niederlande': typeof WohnenNiederlandeIndexRoute
   '/woning-zoeken': typeof WoningZoekenIndexRoute
   '/woningmarkt': typeof WoningmarktIndexRoute
   '/woningnet': typeof WoningnetIndexRoute
@@ -3438,6 +3460,8 @@ export interface FileRoutesByTo {
   '/en/woordenboek': typeof EnWoordenboekIndexRoute
   '/en/woz-waarde': typeof EnWozWaardeIndexRoute
   '/energie/$city': typeof EnergieCityIndexRoute
+  '/expat-guide/$guide': typeof ExpatGuideGuideIndexRoute
+  '/expat-housing/$city': typeof ExpatHousingCityIndexRoute
   '/fr/$city': typeof FrCityIndexRoute
   '/fr/aanbod-toevoegen': typeof FrAanbodToevoegenIndexRoute
   '/fr/aanmelden': typeof FrAanmeldenIndexRoute
@@ -3712,6 +3736,7 @@ export interface FileRoutesById {
   '/voorwaarden/': typeof VoorwaardenIndexRoute
   '/vragen/': typeof VragenIndexRoute
   '/vrije-sector-huur/': typeof VrijeSectorHuurIndexRoute
+  '/wohnen-niederlande/': typeof WohnenNiederlandeIndexRoute
   '/woning-zoeken/': typeof WoningZoekenIndexRoute
   '/woningmarkt/': typeof WoningmarktIndexRoute
   '/woningnet/': typeof WoningnetIndexRoute
@@ -3884,6 +3909,8 @@ export interface FileRoutesById {
   '/en/woordenboek/': typeof EnWoordenboekIndexRoute
   '/en/woz-waarde/': typeof EnWozWaardeIndexRoute
   '/energie/$city/': typeof EnergieCityIndexRoute
+  '/expat-guide/$guide/': typeof ExpatGuideGuideIndexRoute
+  '/expat-housing/$city/': typeof ExpatHousingCityIndexRoute
   '/fr/$city/': typeof FrCityIndexRoute
   '/fr/aanbod-toevoegen/': typeof FrAanbodToevoegenIndexRoute
   '/fr/aanmelden/': typeof FrAanmeldenIndexRoute
@@ -4159,6 +4186,7 @@ export interface FileRouteTypes {
     | '/voorwaarden/'
     | '/vragen/'
     | '/vrije-sector-huur/'
+    | '/wohnen-niederlande/'
     | '/woning-zoeken/'
     | '/woningmarkt/'
     | '/woningnet/'
@@ -4331,6 +4359,8 @@ export interface FileRouteTypes {
     | '/en/woordenboek/'
     | '/en/woz-waarde/'
     | '/energie/$city/'
+    | '/expat-guide/$guide/'
+    | '/expat-housing/$city/'
     | '/fr/$city/'
     | '/fr/aanbod-toevoegen/'
     | '/fr/aanmelden/'
@@ -4604,6 +4634,7 @@ export interface FileRouteTypes {
     | '/voorwaarden'
     | '/vragen'
     | '/vrije-sector-huur'
+    | '/wohnen-niederlande'
     | '/woning-zoeken'
     | '/woningmarkt'
     | '/woningnet'
@@ -4776,6 +4807,8 @@ export interface FileRouteTypes {
     | '/en/woordenboek'
     | '/en/woz-waarde'
     | '/energie/$city'
+    | '/expat-guide/$guide'
+    | '/expat-housing/$city'
     | '/fr/$city'
     | '/fr/aanbod-toevoegen'
     | '/fr/aanmelden'
@@ -5049,6 +5082,7 @@ export interface FileRouteTypes {
     | '/voorwaarden/'
     | '/vragen/'
     | '/vrije-sector-huur/'
+    | '/wohnen-niederlande/'
     | '/woning-zoeken/'
     | '/woningmarkt/'
     | '/woningnet/'
@@ -5221,6 +5255,8 @@ export interface FileRouteTypes {
     | '/en/woordenboek/'
     | '/en/woz-waarde/'
     | '/energie/$city/'
+    | '/expat-guide/$guide/'
+    | '/expat-housing/$city/'
     | '/fr/$city/'
     | '/fr/aanbod-toevoegen/'
     | '/fr/aanmelden/'
@@ -5495,6 +5531,7 @@ export interface RootRouteChildren {
   VoorwaardenIndexRoute: typeof VoorwaardenIndexRoute
   VragenIndexRoute: typeof VragenIndexRoute
   VrijeSectorHuurIndexRoute: typeof VrijeSectorHuurIndexRoute
+  WohnenNiederlandeIndexRoute: typeof WohnenNiederlandeIndexRoute
   WoningZoekenIndexRoute: typeof WoningZoekenIndexRoute
   WoningmarktIndexRoute: typeof WoningmarktIndexRoute
   WoningnetIndexRoute: typeof WoningnetIndexRoute
@@ -5667,6 +5704,8 @@ export interface RootRouteChildren {
   EnWoordenboekIndexRoute: typeof EnWoordenboekIndexRoute
   EnWozWaardeIndexRoute: typeof EnWozWaardeIndexRoute
   EnergieCityIndexRoute: typeof EnergieCityIndexRoute
+  ExpatGuideGuideIndexRoute: typeof ExpatGuideGuideIndexRoute
+  ExpatHousingCityIndexRoute: typeof ExpatHousingCityIndexRoute
   FrCityIndexRoute: typeof FrCityIndexRoute
   FrAanbodToevoegenIndexRoute: typeof FrAanbodToevoegenIndexRoute
   FrAanmeldenIndexRoute: typeof FrAanmeldenIndexRoute
@@ -6324,6 +6363,13 @@ declare module '@tanstack/react-router' {
       path: '/vrije-sector-huur'
       fullPath: '/vrije-sector-huur/'
       preLoaderRoute: typeof VrijeSectorHuurIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/wohnen-niederlande/': {
+      id: '/wohnen-niederlande/'
+      path: '/wohnen-niederlande'
+      fullPath: '/wohnen-niederlande/'
+      preLoaderRoute: typeof WohnenNiederlandeIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/woning-zoeken/': {
@@ -7528,6 +7574,20 @@ declare module '@tanstack/react-router' {
       path: '/energie/$city'
       fullPath: '/energie/$city/'
       preLoaderRoute: typeof EnergieCityIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/expat-guide/$guide/': {
+      id: '/expat-guide/$guide/'
+      path: '/expat-guide/$guide'
+      fullPath: '/expat-guide/$guide/'
+      preLoaderRoute: typeof ExpatGuideGuideIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/expat-housing/$city/': {
+      id: '/expat-housing/$city/'
+      path: '/expat-housing/$city'
+      fullPath: '/expat-housing/$city/'
+      preLoaderRoute: typeof ExpatHousingCityIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/fr/$city/': {
@@ -9048,6 +9108,7 @@ const rootRouteChildren: RootRouteChildren = {
   VoorwaardenIndexRoute: VoorwaardenIndexRoute,
   VragenIndexRoute: VragenIndexRoute,
   VrijeSectorHuurIndexRoute: VrijeSectorHuurIndexRoute,
+  WohnenNiederlandeIndexRoute: WohnenNiederlandeIndexRoute,
   WoningZoekenIndexRoute: WoningZoekenIndexRoute,
   WoningmarktIndexRoute: WoningmarktIndexRoute,
   WoningnetIndexRoute: WoningnetIndexRoute,
@@ -9222,6 +9283,8 @@ const rootRouteChildren: RootRouteChildren = {
   EnWoordenboekIndexRoute: EnWoordenboekIndexRoute,
   EnWozWaardeIndexRoute: EnWozWaardeIndexRoute,
   EnergieCityIndexRoute: EnergieCityIndexRoute,
+  ExpatGuideGuideIndexRoute: ExpatGuideGuideIndexRoute,
+  ExpatHousingCityIndexRoute: ExpatHousingCityIndexRoute,
   FrCityIndexRoute: FrCityIndexRoute,
   FrAanbodToevoegenIndexRoute: FrAanbodToevoegenIndexRoute,
   FrAanmeldenIndexRoute: FrAanmeldenIndexRoute,

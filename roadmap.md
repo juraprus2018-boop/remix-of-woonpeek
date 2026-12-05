@@ -91,3 +91,10 @@
 - [ ] Uitgebreide audit verder uitvoeren volgens docs/SEO-GEO-voortgang.md; oorspronkelijke vijf fasen nog niet volledig afgerond.
 - [x] Tweede SEO-ronde: URL-zoekfilters vooraf laden, bestaande Nederlandse taalindexatiepolicy toepassen en aanvullende routetypen inventariseren.
 - [x] Tweede SEO-ronde: 44 regressietests, 23 HTML-controles en echte zoek-/woningflows op desktop en mobiel gecontroleerd; voortgang vastgelegd in docs/SEO-GEO-fase-2.md zonder publicatie.
+
+# Internationale vindbaarheid, 5 december 2026
+- [x] Zes Engelstalige stadshubs met actueel huurwoningaanbod en duidelijke reactieknoppen.
+- [x] Vier Engelstalige huurgidsen en een Duitse woon-/WG-gids met controleerbare bronnen.
+- [x] Taalmetadata, interne links, internationale sitemap en LLM-bestanden aansluiten, bestaande vertaal-noindex behouden.
+- [x] Tests, server-HTML, desktop/mobiel en affiliate-doorklik controleren; opslaan zonder publicatie.
+- [ ] Internationale pagina’s op het eigen domein en volledige productie-sitemap controleren: wacht op publicatie; bestaande gekopieerde sitemap-pages.xml bevat nog oude taalalternatieven.

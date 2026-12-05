@@ -17,7 +17,7 @@ import { I18nextProvider } from "react-i18next";
 
 import appCss from "../styles.css?url";
 import i18n from "@/lib/i18n";
-import { getLocaleFromPath } from "@/lib/locale";
+import { internationalContentLanguage } from "@/lib/contentLanguage";
 import { resolveLegacyRedirect } from "@/lib/legacyRedirects";
 import { reportLovableError } from "@/lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/toaster";
@@ -186,7 +186,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 function RootShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   return (
-    <html lang={getLocaleFromPath(pathname)} data-brand="woonaanbod-nl" suppressHydrationWarning>
+    <html lang={internationalContentLanguage(pathname)} data-brand="woonaanbod-nl" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
@@ -219,7 +219,7 @@ const RouterSideEffects = () => {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const locale = getLocaleFromPath(pathname);
+  const locale = internationalContentLanguage(pathname);
   // Server: one i18n instance per render so concurrent requests never share a language.
   const i18nInstance = useMemo(() => {
     if (typeof window !== "undefined") return i18n;

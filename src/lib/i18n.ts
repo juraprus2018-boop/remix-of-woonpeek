@@ -7,6 +7,7 @@ import deCommon from "@/locales/de/common.json";
 import frCommon from "@/locales/fr/common.json";
 
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from "@/lib/brand";
+import { internationalContentLanguage } from "@/lib/contentLanguage";
 
 /**
  * Initiële taal komt UITSLUITEND uit het URL-pad, nooit uit navigator.language.
@@ -16,11 +17,7 @@ import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from "@/lib/brand";
  */
 function initialLocale(): string {
   if (typeof window === "undefined") return DEFAULT_LOCALE;
-  const seg = window.location.pathname.split("/")[1]?.toLowerCase();
-  if (seg && (SUPPORTED_LOCALES as readonly string[]).includes(seg)) {
-    return seg;
-  }
-  return DEFAULT_LOCALE;
+  return internationalContentLanguage(window.location.pathname);
 }
 
 void i18n

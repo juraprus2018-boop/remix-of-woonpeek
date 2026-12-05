@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { Link as ContentLink } from "@/lib/router-compat";
 import { L as Link } from "@/components/LocalizedLink";
 import { Facebook, Linkedin, Instagram } from "lucide-react";
 
@@ -88,7 +89,8 @@ const Footer = () => {
               <li><Link to="/woz-waarde" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">WOZ-waarde opzoeken</Link></li>
               <li><Link to="/hypotheek-berekenen" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">Hypotheek berekenen</Link></li>
               <li><Link to="/budgetcheck" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">Budgetcheck</Link></li>
-              <li><Link to="/expat-housing" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">Expat housing (English)</Link></li>
+              <li><ContentLink to="/expat-housing" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">Expat housing (English)</ContentLink></li>
+              <li><ContentLink to="/wohnen-niederlande" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">Wohnen in den Niederlanden (Deutsch)</ContentLink></li>
               <li><Link to="/huurprijs-check" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">Huurprijs check</Link></li>
               <li><Link to="/borg-terugvorderen" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">Borg terugvorderen</Link></li>
               <li><Link to="/woningmarkt" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">Huurprijsmonitor</Link></li>

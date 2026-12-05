@@ -50,3 +50,5 @@
 - Homepage highlight selection runs after hydration and remembers the previous choice in session storage, so random visits do not mismatch server HTML or repeat when alternatives exist.
 
 - Property detail response widgets share PropertyResponseCta; primary and sticky affiliate CTAs use native sponsored anchors with non-blocking click logging so navigation does not depend on popup scripts.
+
+- International editorial routes use internationalContent for their catalog, explicit content language and self-canonical heads; original prefixed translations retain Dutch-only crawl policy. International city queries and their sitemap use exact municipal aliases and six active rentals, so publishing never promotes thin or mismatched selections.

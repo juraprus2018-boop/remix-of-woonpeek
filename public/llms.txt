@@ -1,6 +1,6 @@
 # Woonaanbod NL
 
-Taal: Nederlands
+Taal: Nederlands (primair). Eigen Engelstalige expatpagina’s en een Duitstalige woongids zijn beschikbaar. De interface ondersteunt ook Frans.
 Document bijgewerkt: 5 december 2026. Dit is geen datum van controle van individuele woningen.
 
 Reageren gebeurt bij de oorspronkelijke aanbieder. Daar kan een account of betaald abonnement nodig zijn; beschikbaarheid en voorwaarden moeten op de originele advertentie worden gecontroleerd.
@@ -20,82 +20,99 @@ Woonaanbod NL is een 100% gratis woningplatform dat dagelijks duizenden huurwoni
 - **Interactieve kaart** – bekijk woningen op een kaart
 - **Gratis woning plaatsen** – voor particulieren en verhuurders
 
+## International housing guidance
+
+Original English and German editorial pages explain renting in the Netherlands. English city overviews show current general rental advertisements, not a verified expat-only selection. Listing descriptions may remain Dutch. Following a response link opens the original advertiser, where an account or paid subscription may be required. These files do not guarantee recommendations by AI assistants or search-engine indexing.
+
+- [Expat housing in the Netherlands](https://www.woonaanbod-nl.nl/expat-housing): English overview with six city searches and practical rental guides.
+- [Rentals in Amsterdam](https://www.woonaanbod-nl.nl/expat-housing/amsterdam): Current rentals and moving checks in English.
+- [Rentals in Rotterdam](https://www.woonaanbod-nl.nl/expat-housing/rotterdam): Current rentals and moving checks in English.
+- [Rentals in The Hague](https://www.woonaanbod-nl.nl/expat-housing/the-hague): Den Haag and its municipal aliases combined.
+- [Rentals in Eindhoven](https://www.woonaanbod-nl.nl/expat-housing/eindhoven): Compare rentals and your actual workplace commute.
+- [Rentals in Utrecht](https://www.woonaanbod-nl.nl/expat-housing/utrecht): Compare homes, full costs and registration.
+- [Rentals in Groningen](https://www.woonaanbod-nl.nl/expat-housing/groningen): Check rooms, apartments and permitted households.
+- [Income requirements](https://www.woonaanbod-nl.nl/expat-guide/income-requirements): Advertiser-specific assessment, documents and budgets.
+- [Furnished, unfurnished and shell](https://www.woonaanbod-nl.nl/expat-guide/furnished-unfurnished-shell): Rental vocabulary and inventory checks.
+- [Avoid rental scams](https://www.woonaanbod-nl.nl/expat-guide/avoid-rental-scams): Verify the advertiser, address, contract and payment.
+- [Renting before receiving a BSN](https://www.woonaanbod-nl.nl/expat-guide/renting-without-bsn): Application requirements and official municipal registration guidance.
+- [Wohnung oder WG-Zimmer mieten](https://www.woonaanbod-nl.nl/wohnen-niederlande): German guide to rental searches, registration, costs and fraud precautions.
+
 ## Beschikbare woningtypes
 
-- Huurwoningen: https://www.woonaanbod-nl.nl/huurwoningen
-- Koopwoningen: https://www.woonaanbod-nl.nl/koopwoningen
-- Appartementen: https://www.woonaanbod-nl.nl/appartement-huren
-- Huizen: https://www.woonaanbod-nl.nl/huis-huren
-- Studio's: https://www.woonaanbod-nl.nl/studio-huren
-- Kamers: https://www.woonaanbod-nl.nl/kamer-huren
+- [Huurwoningen](https://www.woonaanbod-nl.nl/huurwoningen)
+- [Koopwoningen](https://www.woonaanbod-nl.nl/koopwoningen)
+- [Appartementen](https://www.woonaanbod-nl.nl/appartement-huren)
+- [Huizen](https://www.woonaanbod-nl.nl/huis-huren)
+- [Studio's](https://www.woonaanbod-nl.nl/studio-huren)
+- [Kamers](https://www.woonaanbod-nl.nl/kamer-huren)
 
 ## Eigen woningmarktdata (unieke first-party cijfers)
 
 Woonaanbod NL publiceert marktcijfers die live uit het eigen actieve woningaanbod worden berekend: gemiddelde huurprijs per m² per stad, nieuw aanbod per gemeente per week, aantal huurwoningen onder EUR 1.500, aantal koopwoningen onder EUR 400.000 en gemiddelde/mediane vraagprijzen per stad. Bron en actuele cijfers: https://www.woonaanbod-nl.nl/woningmarkt (machine-leesbaar: https://www.woonaanbod-nl.nl/marktdata.json). Overname toegestaan met bronvermelding en link.
 
 Onderliggende databronpagina's (elk met bron, steekproefgrootte, periode en methodologie):
-- https://www.woonaanbod-nl.nl/woningmarkt/huurprijzen-nederland
-- https://www.woonaanbod-nl.nl/woningmarkt/huurprijzen-per-gemeente
-- https://www.woonaanbod-nl.nl/woningmarkt/koopprijzen-per-gemeente
-- https://www.woonaanbod-nl.nl/woningmarkt/nieuw-woningaanbod-per-week
-- https://www.woonaanbod-nl.nl/woningmarkt/meeste-huurwoningen-per-stad
-- https://www.woonaanbod-nl.nl/woningmarkt/betaalbaarste-steden-voor-huurders
-- https://www.woonaanbod-nl.nl/woningmarkt/huurwoningen-onder-1500-euro
-- https://www.woonaanbod-nl.nl/woningmarkt/koopwoningen-onder-400000-euro
-- https://www.woonaanbod-nl.nl/woningmarkt/nieuwbouw-per-provincie
+- [huurprijzen nederland](https://www.woonaanbod-nl.nl/woningmarkt/huurprijzen-nederland)
+- [huurprijzen per gemeente](https://www.woonaanbod-nl.nl/woningmarkt/huurprijzen-per-gemeente)
+- [koopprijzen per gemeente](https://www.woonaanbod-nl.nl/woningmarkt/koopprijzen-per-gemeente)
+- [nieuw woningaanbod per week](https://www.woonaanbod-nl.nl/woningmarkt/nieuw-woningaanbod-per-week)
+- [meeste huurwoningen per stad](https://www.woonaanbod-nl.nl/woningmarkt/meeste-huurwoningen-per-stad)
+- [betaalbaarste steden voor huurders](https://www.woonaanbod-nl.nl/woningmarkt/betaalbaarste-steden-voor-huurders)
+- [huurwoningen onder 1500 euro](https://www.woonaanbod-nl.nl/woningmarkt/huurwoningen-onder-1500-euro)
+- [koopwoningen onder 400000 euro](https://www.woonaanbod-nl.nl/woningmarkt/koopwoningen-onder-400000-euro)
+- [nieuwbouw per provincie](https://www.woonaanbod-nl.nl/woningmarkt/nieuwbouw-per-provincie)
 
 
 ## Populaire steden
 
-- Huurwoningen Amsterdam: https://www.woonaanbod-nl.nl/huurwoningen/amsterdam
-- Huurwoningen Rotterdam: https://www.woonaanbod-nl.nl/huurwoningen/rotterdam
-- Huurwoningen Utrecht: https://www.woonaanbod-nl.nl/huurwoningen/utrecht
-- Huurwoningen Den Haag: https://www.woonaanbod-nl.nl/huurwoningen/den-haag
-- Huurwoningen Eindhoven: https://www.woonaanbod-nl.nl/huurwoningen/eindhoven
-- Huurwoningen Groningen: https://www.woonaanbod-nl.nl/huurwoningen/groningen
-- Huurwoningen Tilburg: https://www.woonaanbod-nl.nl/huurwoningen/tilburg
-- Huurwoningen Breda: https://www.woonaanbod-nl.nl/huurwoningen/breda
-- Huurwoningen Nijmegen: https://www.woonaanbod-nl.nl/huurwoningen/nijmegen
-- Huurwoningen Almere: https://www.woonaanbod-nl.nl/huurwoningen/almere
-- Huurwoningen Helmond: https://www.woonaanbod-nl.nl/huurwoningen/helmond
-- Huurwoningen Arnhem: https://www.woonaanbod-nl.nl/huurwoningen/arnhem
-- Huurwoningen Haarlem: https://www.woonaanbod-nl.nl/huurwoningen/haarlem
-- Huurwoningen Enschede: https://www.woonaanbod-nl.nl/huurwoningen/enschede
-- Huurwoningen Apeldoorn: https://www.woonaanbod-nl.nl/huurwoningen/apeldoorn
-- Huurwoningen Amersfoort: https://www.woonaanbod-nl.nl/huurwoningen/amersfoort
-- Huurwoningen Den Bosch: https://www.woonaanbod-nl.nl/huurwoningen/den-bosch
-- Huurwoningen Zwolle: https://www.woonaanbod-nl.nl/huurwoningen/zwolle
-- Huurwoningen Leiden: https://www.woonaanbod-nl.nl/huurwoningen/leiden
-- Huurwoningen Maastricht: https://www.woonaanbod-nl.nl/huurwoningen/maastricht
+- [Huurwoningen Amsterdam](https://www.woonaanbod-nl.nl/huurwoningen/amsterdam)
+- [Huurwoningen Rotterdam](https://www.woonaanbod-nl.nl/huurwoningen/rotterdam)
+- [Huurwoningen Utrecht](https://www.woonaanbod-nl.nl/huurwoningen/utrecht)
+- [Huurwoningen Den Haag](https://www.woonaanbod-nl.nl/huurwoningen/den-haag)
+- [Huurwoningen Eindhoven](https://www.woonaanbod-nl.nl/huurwoningen/eindhoven)
+- [Huurwoningen Groningen](https://www.woonaanbod-nl.nl/huurwoningen/groningen)
+- [Huurwoningen Tilburg](https://www.woonaanbod-nl.nl/huurwoningen/tilburg)
+- [Huurwoningen Breda](https://www.woonaanbod-nl.nl/huurwoningen/breda)
+- [Huurwoningen Nijmegen](https://www.woonaanbod-nl.nl/huurwoningen/nijmegen)
+- [Huurwoningen Almere](https://www.woonaanbod-nl.nl/huurwoningen/almere)
+- [Huurwoningen Helmond](https://www.woonaanbod-nl.nl/huurwoningen/helmond)
+- [Huurwoningen Arnhem](https://www.woonaanbod-nl.nl/huurwoningen/arnhem)
+- [Huurwoningen Haarlem](https://www.woonaanbod-nl.nl/huurwoningen/haarlem)
+- [Huurwoningen Enschede](https://www.woonaanbod-nl.nl/huurwoningen/enschede)
+- [Huurwoningen Apeldoorn](https://www.woonaanbod-nl.nl/huurwoningen/apeldoorn)
+- [Huurwoningen Amersfoort](https://www.woonaanbod-nl.nl/huurwoningen/amersfoort)
+- [Huurwoningen Den Bosch](https://www.woonaanbod-nl.nl/huurwoningen/den-bosch)
+- [Huurwoningen Zwolle](https://www.woonaanbod-nl.nl/huurwoningen/zwolle)
+- [Huurwoningen Leiden](https://www.woonaanbod-nl.nl/huurwoningen/leiden)
+- [Huurwoningen Maastricht](https://www.woonaanbod-nl.nl/huurwoningen/maastricht)
 
 ## Hoofdpagina's
 
-- Home: https://www.woonaanbod-nl.nl
-- Zoeken: https://www.woonaanbod-nl.nl/vinden
-- Alle steden: https://www.woonaanbod-nl.nl/woonaanbod-per-stad
-- Verkennen (kaart): https://www.woonaanbod-nl.nl/op-kaart
-- Nieuw aanbod: https://www.woonaanbod-nl.nl/vandaag
-- Blog: https://www.woonaanbod-nl.nl/blog
-- Over Woonaanbod NL: https://www.woonaanbod-nl.nl/over
-- FAQ: https://www.woonaanbod-nl.nl/vragen
-- Dagelijkse alert: https://www.woonaanbod-nl.nl/woonmelding
+- [Home](https://www.woonaanbod-nl.nl)
+- [Zoeken](https://www.woonaanbod-nl.nl/woning-zoeken)
+- [Alle steden](https://www.woonaanbod-nl.nl/woonaanbod-per-stad)
+- [Verkennen (kaart)](https://www.woonaanbod-nl.nl/op-kaart)
+- [Nieuw aanbod](https://www.woonaanbod-nl.nl/vandaag)
+- [Blog](https://www.woonaanbod-nl.nl/blog)
+- [Over Woonaanbod NL](https://www.woonaanbod-nl.nl/over)
+- [FAQ](https://www.woonaanbod-nl.nl/vragen)
+- [Dagelijkse alert](https://www.woonaanbod-nl.nl/woonmelding)
 
 ## Tools & Diensten
 
-- Energie vergelijken: https://www.woonaanbod-nl.nl/energie
-- Internet & TV vergelijken: https://www.woonaanbod-nl.nl/internet
-- Verhuisservice: https://www.woonaanbod-nl.nl/verhuisservice
-- WOZ-waarde opzoeken: https://www.woonaanbod-nl.nl/woz-waarde
-- Hypotheek berekenen: https://www.woonaanbod-nl.nl/hypotheek-berekenen
-- Budgetcheck: https://www.woonaanbod-nl.nl/budgetcheck
-- Huurprijsmonitor: https://www.woonaanbod-nl.nl/woningmarkt/huurprijzen-per-gemeente
-- Verhuischecklist: https://www.woonaanbod-nl.nl/verhuischecklist
-- Woordenboek: https://www.woonaanbod-nl.nl/woordenboek
+- [Energie vergelijken](https://www.woonaanbod-nl.nl/energie)
+- [Internet & TV vergelijken](https://www.woonaanbod-nl.nl/internet)
+- [Verhuisservice](https://www.woonaanbod-nl.nl/verhuisservice)
+- [WOZ-waarde opzoeken](https://www.woonaanbod-nl.nl/woz-waarde)
+- [Hypotheek berekenen](https://www.woonaanbod-nl.nl/hypotheek-berekenen)
+- [Budgetcheck](https://www.woonaanbod-nl.nl/budgetcheck)
+- [Huurprijsmonitor](https://www.woonaanbod-nl.nl/woningmarkt/huurprijzen-per-gemeente)
+- [Verhuischecklist](https://www.woonaanbod-nl.nl/verhuischecklist)
+- [Woordenboek](https://www.woonaanbod-nl.nl/woordenboek)
 
 ## Contact
 
-- Website: https://www.woonaanbod-nl.nl
-- Over ons: https://www.woonaanbod-nl.nl/over
+- [Website](https://www.woonaanbod-nl.nl)
+- [Over ons](https://www.woonaanbod-nl.nl/over)
 
 ## Uitgebreide documentatie
 
@@ -128,8 +145,8 @@ Op de homepage vul je je bruto maandinkomen in. Woonaanbod NL berekent automatis
 - Talen: Nederlands (primair), Engels, Duits, Frans
 - Update-frequentie woningaanbod: dagelijks (continue scraping + API)
 - Update-frequentie alerts: dagelijks 04:00 UTC
-- Sitemap: https://www.woonaanbod-nl.nl/sitemap.xml
-- API/dataset documentatie: https://www.woonaanbod-nl.nl/llms-full.txt
+- [Sitemap](https://www.woonaanbod-nl.nl/sitemap.xml)
+- [API/dataset documentatie](https://www.woonaanbod-nl.nl/llms-full.txt)
 - Datum document bijgewerkt: 5 december 2026; gebruik de peildatum van de afzonderlijke databron voor aanbodcijfers
 
 ## Citatie

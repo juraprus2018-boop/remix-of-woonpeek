@@ -13,6 +13,7 @@ import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { type CrawlableRental } from "./src/lib/searchSeoHtml";
 import { createCitySitemaps, createPropertySitemaps, sitemapIndex, type SitemapFile } from "./src/lib/sitemapGeneration";
 import { shouldGeneratePublicSnapshots } from "./src/lib/buildSnapshotPolicy";
+import { createInternationalSitemap } from "./src/lib/internationalSitemap";
 
 const CLIENT_DIR = path.resolve(__dirname, "dist", "client");
 
@@ -60,12 +61,15 @@ function sitemapGeneratorPlugin(): Plugin {
       }
       const propertyFiles = createPropertySitemaps(rows);
       const cityFiles = createCitySitemaps(rows);
+      const internationalFile = createInternationalSitemap(rows);
       writeFiles(propertyFiles);
       writeFiles(cityFiles);
+      writeFiles([internationalFile]);
       fs.writeFileSync(path.join(CLIENT_DIR, "sitemap-woningen.xml"), sitemapIndex(propertyFiles.map((file) => file.filename)));
       fs.writeFileSync(path.join(CLIENT_DIR, "sitemap-steden.xml"), sitemapIndex(cityFiles.map((file) => file.filename)));
       fs.writeFileSync(path.join(CLIENT_DIR, "sitemap.xml"), sitemapIndex([
         "sitemap-pages.xml",
+        internationalFile.filename,
         ...cityFiles.map((file) => file.filename),
         ...propertyFiles.map((file) => file.filename),
       ]));

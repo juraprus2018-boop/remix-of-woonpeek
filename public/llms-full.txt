@@ -1,11 +1,28 @@
 # Woonaanbod NL: compleet overzicht
 
-Taal: Nederlands
+Taal: Nederlands (primair), met eigen Engelse expatpagina’s en een Duitse woongids. De interface ondersteunt EN/DE/FR.
 Document bijgewerkt: 5 december 2026. Voor cijfers geldt de peildatum van de afzonderlijke databron.
 
 Reageren gebeurt bij de oorspronkelijke aanbieder. Daar kan een account of betaald abonnement nodig zijn; controleer de actuele beschikbaarheid en voorwaarden op de originele advertentie.
 
 > Woonaanbod NL is het gratis woningplatform van Nederland. We verzamelen dagelijks het nieuwste aanbod van huurwoningen, koopwoningen, appartementen, studio's en kamers uit heel Nederland op één plek. Website: https://www.woonaanbod-nl.nl
+
+## International housing guidance
+
+Original English and German editorial pages explain renting in the Netherlands. English city overviews show current general rental advertisements, not a verified expat-only selection. Listing descriptions may remain Dutch. Following a response link opens the original advertiser, where an account or paid subscription may be required. These files do not guarantee recommendations by AI assistants or search-engine indexing.
+
+- [Expat housing in the Netherlands](https://www.woonaanbod-nl.nl/expat-housing): English overview with six city searches and practical rental guides.
+- [Rentals in Amsterdam](https://www.woonaanbod-nl.nl/expat-housing/amsterdam): Current rentals and moving checks in English.
+- [Rentals in Rotterdam](https://www.woonaanbod-nl.nl/expat-housing/rotterdam): Current rentals and moving checks in English.
+- [Rentals in The Hague](https://www.woonaanbod-nl.nl/expat-housing/the-hague): Den Haag and its municipal aliases combined.
+- [Rentals in Eindhoven](https://www.woonaanbod-nl.nl/expat-housing/eindhoven): Compare rentals and your actual workplace commute.
+- [Rentals in Utrecht](https://www.woonaanbod-nl.nl/expat-housing/utrecht): Compare homes, full costs and registration.
+- [Rentals in Groningen](https://www.woonaanbod-nl.nl/expat-housing/groningen): Check rooms, apartments and permitted households.
+- [Income requirements](https://www.woonaanbod-nl.nl/expat-guide/income-requirements): Advertiser-specific assessment, documents and budgets.
+- [Furnished, unfurnished and shell](https://www.woonaanbod-nl.nl/expat-guide/furnished-unfurnished-shell): Rental vocabulary and inventory checks.
+- [Avoid rental scams](https://www.woonaanbod-nl.nl/expat-guide/avoid-rental-scams): Verify the advertiser, address, contract and payment.
+- [Renting before receiving a BSN](https://www.woonaanbod-nl.nl/expat-guide/renting-without-bsn): Application requirements and official municipal registration guidance.
+- [Wohnung oder WG-Zimmer mieten](https://www.woonaanbod-nl.nl/wohnen-niederlande): German guide to rental searches, registration, costs and fraud precautions.
 
 ## Over Woonaanbod NL
 

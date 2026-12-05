@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useLocation } from "@/lib/router-compat";
 import { useTranslation } from "react-i18next";
-import { getLocaleFromPath } from "@/lib/locale";
+import { internationalContentLanguage } from "@/lib/contentLanguage";
 
 /**
  * Houdt i18n + <html lang> in sync met de URL-prefix.
@@ -16,7 +16,7 @@ const LocaleSync = () => {
   const location = useLocation();
 
   useEffect(() => {
-    const locale = getLocaleFromPath(location.pathname);
+    const locale = internationalContentLanguage(location.pathname);
     if (i18n.language?.slice(0, 2) !== locale) {
       void i18n.changeLanguage(locale);
     }
