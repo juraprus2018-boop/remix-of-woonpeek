@@ -14,6 +14,17 @@ const formatDate = (value: string | null) =>
     ? new Date(value).toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric" })
     : "";
 
+/** Some generated posts store a JSON object in meta_description; use only its text. */
+const metaText = (value: string | null) => {
+  if (!value?.trim().startsWith("{")) return value;
+  try {
+    const parsed = JSON.parse(value) as { meta_description?: unknown };
+    return typeof parsed.meta_description === "string" ? parsed.meta_description : null;
+  } catch {
+    return null;
+  }
+};
+
 const BlogPost = () => {
   const { slug = "" } = useParams();
   const { data: post, isLoading } = useBlogPost(slug);
@@ -55,10 +66,31 @@ const BlogPost = () => {
     <div className="min-h-screen bg-background">
       <SEOHead
         title={post.meta_title || `${post.title} | Woonaanbod NL`}
-        description={post.meta_description || post.excerpt || post.title}
+        description={metaText(post.meta_description) || post.excerpt || post.title}
         canonical={`/blog/${post.slug}`}
         ogImage={post.cover_image || undefined}
         ogType="article"
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "BlogPosting",
+            "@id": `https://www.woonaanbod-nl.nl/blog/${post.slug}#article`,
+            mainEntityOfPage: `https://www.woonaanbod-nl.nl/blog/${post.slug}`,
+            url: `https://www.woonaanbod-nl.nl/blog/${post.slug}`,
+            headline: post.title.slice(0, 110),
+            description: metaText(post.meta_description) || post.excerpt || post.title,
+            inLanguage: "nl-NL",
+            datePublished: post.published_at || post.created_at,
+            dateModified: post.updated_at || post.published_at || post.created_at,
+            ...(post.cover_image && /^https:\/\//.test(post.cover_image) ? { image: [post.cover_image] } : {}),
+            author: { "@type": "Organization", "@id": "https://www.woonaanbod-nl.nl/#organization", name: "Woonaanbod NL", url: "https://www.woonaanbod-nl.nl" },
+            publisher: { "@type": "Organization", "@id": "https://www.woonaanbod-nl.nl/#organization", name: "Woonaanbod NL", logo: { "@type": "ImageObject", url: "https://www.woonaanbod-nl.nl/favicon.png" } },
+            isPartOf: { "@type": "Blog", "@id": "https://www.woonaanbod-nl.nl/blog#blog", name: "Woonaanbod NL blog", url: "https://www.woonaanbod-nl.nl/blog" },
+          }).replace(/</g, "\\u003c"),
+        }}
       />
       <Header />
       <main className="container py-10">
