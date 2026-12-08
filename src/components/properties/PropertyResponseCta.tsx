@@ -24,7 +24,7 @@ export default function PropertyResponseCta({ url, onClick }: PropertyResponseCt
           <li key={text} className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-accent" />{text}</li>
         ))}
       </ul>
-      <p className="text-xs leading-relaxed text-muted-foreground">Je gaat naar een andere website. Een account of betaald abonnement kan nodig zijn; de voorwaarden staan daar.</p>
+      <p className="text-xs leading-relaxed text-muted-foreground">Je reageert via de originele advertentie. Bekijk daar de reactiemogelijkheden en voorwaarden.</p>
     </section>
   );
 }

@@ -764,7 +764,7 @@ const PropertyDetail = () => {
                             Alle details & reageren <ExternalLink className="ml-2 h-4 w-4 shrink-0" />
                           </a>
                         </Button>
-                        <p className="mt-3 text-xs leading-relaxed text-muted-foreground">Je gaat naar de originele advertentie. Een account of betaald abonnement kan nodig zijn.</p>
+                        <p className="mt-3 text-xs leading-relaxed text-muted-foreground">Je reageert via de originele advertentie. Bekijk daar de reactiemogelijkheden en voorwaarden.</p>
                       </div>
                     )}
                   </div>

@@ -17,7 +17,7 @@
 - Agency removal uses an admin-authorized transactional RPC that deactivates associated listings before deleting the agency, preserving property history and the owner's user account.
 - Profile creation runs through an idempotent app-owned auth signup trigger so every registered account appears in profile-based user management without assigning privileges from user metadata.
 
-- Public listing pages use providerPage for filtered per-provider ranges and providerOrder for loaded sets; global alternating slots precede other providers, preserving stable id tie-breaks and page-sized reads instead of reordering individual pages.
+- Public listing pages use providerPage for filtered per-provider ranges and providerOrder for loaded sets; global provider-priority slots preserve stable id tie-breaks and page-sized reads instead of reordering individual pages.
 
 - Explore derives city and source facets from loaded map listings within the viewport or postcode radius, excluding each facet's own selection so users can switch filters without extra nationwide queries.
 - Shared Logo renders the uploaded color or light CDN asset, while favicon and installed-app icons remain local public files, so every placement uses the supplied identity without duplicating artwork.
@@ -50,5 +50,6 @@
 - Homepage highlight selection runs after hydration and remembers the previous choice in session storage, so random visits do not mismatch server HTML or repeat when alternatives exist.
 
 - Property detail response widgets share PropertyResponseCta; primary and sticky affiliate CTAs use native sponsored anchors with non-blocking click logging so navigation does not depend on popup scripts.
+- Overview card CTAs reuse their enclosing canonical detail link instead of opening affiliate popups, so visitors review the listing before responding on the detail page.
 
 - International editorial routes use internationalContent for their catalog, explicit content language and self-canonical heads; original prefixed translations retain Dutch-only crawl policy. International city queries and their sitemap use exact municipal aliases and six active rentals, so publishing never promotes thin or mismatched selections.

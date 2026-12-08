@@ -1,4 +1,8 @@
 # Bezoekers en zoeken, 9 november 2026
+## Conversieaanpassingen, 8 december 2026
+- [x] Huurzone eerst, daarna Huurwoningen.nl en overige aanbieders met behoud van filters en paginering.
+- [x] Neutrale reactie-uitleg en woningkaarten naar de detailpagina, inclusief uitgelichte woning.
+- [x] 145 tests geslaagd; homepage-kaart naar detail op desktop/mobiel, klikregistratie (201), affiliate-aanvraag en HTTPS-redirect (301), server-HTML en 24 unieke stadspaginakaarten gecontroleerd zonder publicatie. De uiteindelijke externe partnerpagina laadde niet in de testbrowser; transacties zijn niet geverifieerd.
 ## Woningdetail conversie, 5 december 2026
 - [x] Reactieblok, foto-/tekstknoppen en mobiele onderbalk verduidelijken met eerlijke verwachtingen en bestaande affiliatebestemmingen.
 - [x] GEO-informatie actualiseren zonder verouderde tellingen als nieuwe feiten te presenteren.

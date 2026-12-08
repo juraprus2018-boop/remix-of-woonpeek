@@ -17,8 +17,6 @@ import { optimizeImage, buildSrcSet } from "@/lib/imageOptimization";
 import { getStockPropertyImage } from "@/lib/stockImages";
 import { useWoonmatch, woonmatchScore } from "@/lib/woonmatch";
 import { propertyFacts } from "@/lib/propertyFacts";
-import { normalizeAffiliateUrl } from "@/lib/affiliateUrl";
-import { trackDaisyconClick } from "@/hooks/usePageTracking";
 
 type Property = Database["public"]["Tables"]["properties"]["Row"];
 
@@ -204,19 +202,10 @@ const PropertyCard = ({ property, cityAvgPrice, userIncome, priority = false, ra
 
           <div className="mt-auto pt-4">
             {property.status === "actief" && property.source_url ? (
-              <Button
-                type="button"
+              <Button asChild
                 className="h-12 w-full rounded-xl bg-success text-base font-bold text-success-foreground hover:bg-success/90"
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  const url = normalizeAffiliateUrl(property.source_url);
-                  if (!url) return;
-                  void trackDaisyconClick(property.id, url, property.source_site || null).catch(() => {});
-                  window.open(url, "_blank", "noopener,noreferrer");
-                }}
               >
-                Direct reageren
+                <span>Bekijk woning</span>
               </Button>
             ) : null}
             <span className="mt-3 block text-center text-sm font-semibold text-foreground underline underline-offset-4 transition-colors group-hover:text-accent">Meer info</span>

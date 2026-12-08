@@ -1,5 +1,3 @@
-import { normalizeAffiliateUrl } from "@/lib/affiliateUrl";
-import { trackDaisyconClick } from "@/hooks/usePageTracking";
 import { useNavigate } from "@/lib/router-compat";
 import { useTranslation } from "react-i18next";
 import { L as Link } from "@/components/LocalizedLink";
@@ -18,6 +16,7 @@ import Footer from "@/components/layout/Footer";
 import SEOHead from "@/components/seo/SEOHead";
 import { useFeaturedProperties } from "@/hooks/useProperties";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
 import PropertyCard from "@/components/properties/PropertyCard";
 import AdSlot from "@/components/ads/AdSlot";
 import { cityToSlug } from "@/lib/cities";
@@ -261,20 +260,11 @@ const Index = () => {
                   {[highlight.city, highlight.bedrooms ? `${highlight.bedrooms} ${highlight.bedrooms === 1 ? "slaapkamer" : "slaapkamers"}` : null].filter(Boolean).join(" · ")}
                 </p>
                 {highlight.source_url ? (
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      const url = normalizeAffiliateUrl(highlight.source_url);
-                      if (!url) return;
-                      void trackDaisyconClick(highlight.id, url, highlight.source_site || null).catch(() => {});
-                      window.open(url, "_blank", "noopener,noreferrer");
-                    }}
-                    className="mt-5 h-12 w-full rounded-xl bg-success text-base font-bold text-success-foreground transition-colors hover:bg-success/90"
+                  <Button asChild
+                    className="mt-5 h-12 w-full rounded-xl bg-success text-base font-bold text-success-foreground hover:bg-success/90"
                   >
-                    Direct reageren
-                  </button>
+                    <span>Bekijk woning</span>
+                  </Button>
                 ) : null}
               </div>
             </Link>

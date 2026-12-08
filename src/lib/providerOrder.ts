@@ -20,13 +20,12 @@ export function providerPageSlots(counts: readonly number[], offset: number, lim
   const first = counts[0] ?? 0;
   const second = counts[1] ?? 0;
   const total = first + second + (counts[2] ?? 0);
-  const paired = Math.min(first, second) * 2;
   const slots: { group: ProviderGroup; index: number }[] = [];
   for (let position = offset; position < Math.min(total, offset + limit); position++) {
-    if (position < paired) {
-      slots.push({ group: position % 2 === 0 ? 0 : 1, index: Math.floor(position / 2) });
+    if (position < first) {
+      slots.push({ group: 0, index: position });
     } else if (position < first + second) {
-      slots.push({ group: first > second ? 0 : 1, index: Math.min(first, second) + position - paired });
+      slots.push({ group: 1, index: position - first });
     } else {
       slots.push({ group: 2, index: position - first - second });
     }
