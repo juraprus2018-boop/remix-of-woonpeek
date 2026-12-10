@@ -147,6 +147,7 @@ const ExploreMap = ({ properties, hoveredPropertyId, commute, onBoundsChange }: 
     }
 
     return () => {
+      mapRef.current?.stop();
       // Detach the cluster layer first: chunked marker loading must not run on a removed map.
       if (clusterGroupRef.current) {
         clusterGroupRef.current.clearLayers();
@@ -256,7 +257,7 @@ const ExploreMap = ({ properties, hoveredPropertyId, commute, onBoundsChange }: 
       const bounds = L.latLngBounds(
         withCoords.map((p) => [Number(p.latitude), Number(p.longitude)] as L.LatLngTuple)
       );
-      map.fitBounds(bounds, { padding: [50, 50], maxZoom: 14 });
+      map.fitBounds(bounds, { padding: [50, 50], maxZoom: 14, animate: false });
     }
   }, [properties]);
 

@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Database } from "@/integrations/supabase/types";
 import { PROPERTY_LIST_COLUMNS, restoreListingImages, type PropertyListRow } from "@/lib/propertyProjection";
+import { nearbySearchSelection, SEARCH_ALTERNATIVE_RADIUS_KM } from "@/lib/searchAlternatives";
 
 type Property = Database["public"]["Tables"]["properties"]["Row"];
 type PropertyInsert = Database["public"]["Tables"]["properties"]["Insert"];
@@ -157,6 +158,43 @@ export const infinitePropertiesOptions = (filters?: Omit<PropertyFilters, "page"
 };
 
 export const useInfiniteProperties = (filters?: Omit<PropertyFilters, "page" | "disablePagination">) => useInfiniteQuery(infinitePropertiesOptions(filters));
+
+/** Search fallback only expands geography; all submitted requirements remain active. */
+export const useSearchAlternatives = (city: string, filters: PropertyFilters, enabled: boolean) => useQuery({
+  queryKey: ["search-alternatives", city, filters],
+  enabled: enabled && !!city,
+  staleTime: 60 * 1000,
+  queryFn: async () => {
+    const aliases = municipalCityNames(city) ?? [city];
+    const { data: locations, error: locationError } = await supabase.from("properties")
+      .select("latitude,longitude").in("city", aliases)
+      .not("latitude", "is", null).not("longitude", "is", null)
+      .order("id").limit(50);
+    if (locationError) throw locationError;
+    const points = (locations ?? []).filter(point => point.latitude !== null && point.longitude !== null && point.latitude > 50 && point.latitude < 54 && point.longitude > 3 && point.longitude < 8);
+    if (!points.length) return [];
+    const median = (values: number[]) => values.sort((a, b) => a - b)[Math.floor(values.length / 2)];
+    const latitude = median(points.flatMap(point => point.latitude === null ? [] : [point.latitude]));
+    const longitude = median(points.flatMap(point => point.longitude === null ? [] : [point.longitude]));
+    if (latitude === undefined || longitude === undefined) return [];
+    const origin = { latitude, longitude };
+    const latRange = SEARCH_ALTERNATIVE_RADIUS_KM / 110;
+    const lngRange = SEARCH_ALTERNATIVE_RADIUS_KM / (110 * Math.cos(latitude * Math.PI / 180));
+    const { city: _city, ...requirements } = filters;
+    const rows: Property[] = [];
+    for (let from = 0; ; from += 500) {
+      const { data, error } = await applyPropertyFilters(supabase.from("properties")
+        .select(PROPERTY_LIST_COLUMNS)
+        .gte("latitude", latitude - latRange).lte("latitude", latitude + latRange)
+        .gte("longitude", longitude - lngRange).lte("longitude", longitude + lngRange)
+        .order("id").range(from, from + 499), requirements);
+      if (error) throw error;
+      rows.push(...(data ?? []).map(restoreListingImages));
+      if (!data || data.length < 500) break;
+    }
+    return nearbySearchSelection(rows, origin, city);
+  },
+});
 
 export const useMapProperties = (filters?: Omit<PropertyFilters, "page" | "pageSize" | "disablePagination">, enabled = true) => {
   return useQuery({

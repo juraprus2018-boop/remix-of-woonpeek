@@ -9,7 +9,8 @@ import NaturalSearchInput from "@/components/search/NaturalSearchInput";
 import { naturalSearchParams } from "@/lib/naturalSearch";
 import { naturalSearchCopy } from "@/lib/naturalSearchCopy";
 import { Skeleton } from "@/components/ui/skeleton";
-import { infinitePropertiesOptions, searchCityNamesOptions, useFilterFacets, useMapProperties } from "@/hooks/useProperties";
+import { infinitePropertiesOptions, searchCityNamesOptions, useFilterFacets, useMapProperties, useSearchAlternatives } from "@/hooks/useProperties";
+import { L as LocalizedLink } from "@/components/LocalizedLink";
 import { Search, SlidersHorizontal, List, Map as MapIcon, Loader2, Share2, Check } from "lucide-react";
 import { clientOnlyLazy } from "@/lib/clientOnly";
 const ExploreMap = clientOnlyLazy(() => import("@/components/explore/ExploreMap"));
@@ -182,6 +183,11 @@ const SearchPage = () => {
 
   const visibleListProperties = dedupeProperties((commuteActive ? commuteFiltered : properties) as typeof properties);
   const visibleMapProperties = dedupeProperties((commuteActive ? commuteFiltered : (mapProperties || [])) as any[]);
+
+  const alternativesEnabled = !isRefreshing && !isLoading && visibleListProperties.length === 0 && !commuteActive;
+  const { data: alternatives, isLoading: alternativesLoading, isError: alternativesError } = useSearchAlternatives(
+    searchCity, searchPropertyFilters(filters, ""), alternativesEnabled,
+  );
 
   const handleFilterChange = useCallback((newFilters: SearchFilterValues) => {
     setFilters(newFilters);
@@ -358,7 +364,7 @@ const SearchPage = () => {
               <p className="mb-4 text-sm font-medium text-muted-foreground" aria-live="polite">
                 {isLoading
                   ? "Aanbod laden..."
-                  : `${totalCount} ${totalCount === 1 ? "woning" : "woningen"}${debouncedCity ? ` in ${debouncedCity}` : " gevonden"}`}
+                  : totalCount > 0 ? `${totalCount} ${totalCount === 1 ? "woning" : "woningen"}${debouncedCity ? ` in ${debouncedCity}` : " gevonden"}` : "Geen exacte matches voor je zoekwensen"}
               </p>
 
               <IncomeBanner
@@ -441,15 +447,27 @@ const SearchPage = () => {
                   </div>
                 )
               ) : (
-                <div className="flex flex-col items-center justify-center py-12 text-center">
+                <div>
+                <div className="flex flex-col items-center justify-center py-8 text-center">
                   <Search className="mb-4 h-12 w-12 text-muted-foreground" />
                   <h3 className="font-display text-lg font-semibold">Geen woningen gevonden</h3>
-                  <p className="text-muted-foreground">Pas je filters aan om meer resultaten te zien</p>
+                  <p className="text-muted-foreground">Er is nu geen aanbod dat aan al je zoekwensen voldoet.</p>
                   {hasActiveFilters && (
                     <Button variant="outline" className="mt-4" onClick={clearFilters}>
                       Filters wissen
                     </Button>
                   )}
+                  <Button asChild variant="ghost" className="mt-2"><LocalizedLink to="/woonmelding">Ontvang een woonmelding</LocalizedLink></Button>
+                </div>
+                {alternativesEnabled && searchCity && <section aria-label="Alternatieven in de buurt" aria-busy={alternativesLoading}>
+                  <h2 className="mb-2 font-display text-lg font-semibold">Alternatieven in de buurt van {searchCity}</h2>
+                  <p className="mb-4 text-sm text-muted-foreground">Binnen ongeveer 30 km, met dezelfde prijsgrenzen en overige zoekfilters.</p>
+                  {alternativesLoading ? <div className="flex items-center gap-2 py-6" role="status"><Loader2 className="h-5 w-5 animate-spin motion-reduce:animate-none" />Woningen in de buurt zoeken...</div>
+                    : alternativesError ? <p role="status" className="text-sm text-muted-foreground">Het aanbod in de buurt kon niet worden geladen. Probeer het later opnieuw.</p>
+                    : alternatives && alternatives.length > 0 ? viewMode === "map" ? <div className="h-[500px] overflow-hidden rounded-lg border"><ExploreMap properties={alternatives} commute={null} /></div>
+                    : <div className="property-grid">{dedupeProperties(alternatives).map(property => <PropertyCard key={property.id} property={property} userIncome={filters.grossIncome} />)}</div>
+                    : <p className="text-sm text-muted-foreground">Ook in de buurt is nu geen passend aanbod gevonden. Je zoekwensen blijven behouden; pas eventueel zelf een filter aan.</p>}
+                </section>}
                 </div>
               )}
               </div>

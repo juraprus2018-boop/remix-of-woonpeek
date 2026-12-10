@@ -1,4 +1,7 @@
 # Bezoekers en zoeken, 9 november 2026
+## Alternatieven bij lege zoekresultaten, 10 december 2026
+- [x] Nul-telling verborgen; afstandsgecontroleerde alternatieven binnen circa 30 km met ongewijzigde eisen, ook op kaart, en woonmelding-link.
+- [x] 23 tests geslaagd; Son en Breugel geeft negen alternatieven tot € 1.000 met minimaal twee slaapkamers, Eindhoven tot € 1 blijft eerlijk leeg; mobiel/desktop, kaartwisseling en detaildoorklik zonder runtimefouten gecontroleerd. Kleine kaartanimatiefout verholpen; niet gepubliceerd.
 ## Mobiele AI-zoekbalk verduidelijken, 10 december 2026
 - [x] Duidelijke AI-kop, korte uitnodiging en volledig leesbare wisselende voorbeeldzinnen op homepage en zoeken.
 - [x] 411px en desktop: wisselende voorbeelden en Enter-zoekflow met 12 echte Eindhoven-resultaten; 360px met minder beweging stabiel, geen overflow of runtimefouten, 21 tests geslaagd; niet gepubliceerd.
