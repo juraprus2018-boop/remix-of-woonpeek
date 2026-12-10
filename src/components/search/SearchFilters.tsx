@@ -38,6 +38,8 @@ interface SearchFiltersProps {
   hideLocation?: boolean;
   facets?: FilterFacets | null;
   horizontal?: boolean;
+  /** Keep submitted natural-language wishes even when no listing matches. */
+  preserveSelection?: boolean;
   /** Verberg de keuze huur/koop, bv. op pagina's waar die al vastligt. */
   hideListingType?: boolean;
 }
@@ -64,6 +66,7 @@ const SearchFilters = ({
   hideLocation = false,
   facets,
   horizontal = false,
+  preserveSelection = false,
   hideListingType = false,
 }: SearchFiltersProps) => {
   const { t } = useTranslation();
@@ -90,7 +93,7 @@ const SearchFilters = ({
 
   // Auto-clear filter values that would yield 0 results
   useEffect(() => {
-    if (!facets) return;
+    if (!facets || preserveSelection) return;
     const patch: Partial<SearchFilterValues> = {};
     if (filters.propertyType && !availablePropertyTypes.includes(filters.propertyType as PropertyType)) patch.propertyType = "";
     if (filters.listingType && !availableListingTypes.includes(filters.listingType as ListingType)) patch.listingType = "";

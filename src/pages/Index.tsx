@@ -4,8 +4,6 @@ import { L as Link } from "@/components/LocalizedLink";
 import {
   ArrowRight,
   Search,
-  MapPin,
-  X,
   Home,
   Building2,
   BedDouble,
@@ -20,9 +18,8 @@ import { Button } from "@/components/ui/button";
 import PropertyCard from "@/components/properties/PropertyCard";
 import AdSlot from "@/components/ads/AdSlot";
 import { cityToSlug } from "@/lib/cities";
-import { writeSearchBudget } from "@/lib/searchBudget";
-import { matchCity, suggestCities } from "@/lib/fuzzyCity";
-import { parseNaturalSearch } from "@/lib/naturalSearch";
+import { naturalSearchParams } from "@/lib/naturalSearch";
+import NaturalSearchInput from "@/components/search/NaturalSearchInput";
 import { useEffect, useState } from "react";
 import { chooseHomeHighlight } from "@/lib/homeHighlight";
 import { homePopularCityTiles, HOME_POPULAR_CITY_QUERIES } from "@/lib/homePopularCities";
@@ -61,9 +58,7 @@ const Index = () => {
   const { t } = useTranslation();
   const { data: properties, isLoading } = useFeaturedProperties();
   const { data: homeCityCounts = [] } = useHomeCityCounts();
-  const [query, setQuery] = useState("");
   const navigate = useNavigate();
-  const [showSuggest, setShowSuggest] = useState(false);
   const { data: allCities = [] } = useQuery({
     queryKey: ["all-city-names"],
     queryFn: async () => {
@@ -73,38 +68,6 @@ const Index = () => {
     },
     staleTime: 30 * 60 * 1000,
   });
-  const suggestions = showSuggest ? suggestCities(query, allCities) : [];
-
-  const goSearch = (raw: string) => {
-    const params = new URLSearchParams();
-    const text = raw.trim();
-    // Gewone taal ("appartement in Utrecht onder 1200") wordt naar bestaande filters vertaald.
-    const parsed = text ? parseNaturalSearch(text, allCities) : null;
-    if (parsed?.structured) {
-      if (parsed.city) params.set("locatie", parsed.city);
-      if (parsed.propertyType) params.set("type", parsed.propertyType);
-      if (parsed.listingType) params.set("aanbod", parsed.listingType);
-      if (parsed.minBedrooms) params.set("min_kamers", String(parsed.minBedrooms));
-      writeSearchBudget(params, { minPrice: parsed.minPrice, maxPrice: parsed.maxPrice });
-      navigate(`/woning-zoeken?${params.toString()}`);
-      return;
-    }
-    const city = text ? matchCity(text, allCities) : null;
-    if (city) {
-      navigate(`/huurwoningen/${cityToSlug(city)}`);
-      return;
-    }
-    if (text) params.set("locatie", city ?? text);
-    navigate(`/zoeken${params.toString() ? `?${params.toString()}` : ""}`);
-  };
-
-  const onSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    setShowSuggest(false);
-    goSearch(query);
-  };
-
-
   const featured = properties?.slice(0, 13) ?? [];
   const [highlightId, setHighlightId] = useState<string | null>(null);
   useEffect(() => {
@@ -142,61 +105,17 @@ const Index = () => {
             </h1>
             <p className="mt-2 hidden max-w-lg text-sm text-muted-foreground sm:block md:mt-4 md:text-lg">{t("home.h1Sub")}</p>
 
-            <form onSubmit={onSearch} className="mt-4 rounded-2xl md:mt-6 bg-card p-3 shadow-card md:p-0">
-              <div className="grid gap-3 md:grid-cols-[1fr_auto] md:gap-0">
-                <div className="relative min-w-0 md:px-5 md:py-3">
-                  <label htmlFor="home-locatie" className="block text-xs font-bold text-foreground">{t("home.location")}</label>
-                  <div className="relative">
-                    <input
-                      id="home-locatie"
-                      value={query}
-                      onChange={(e) => { setQuery(e.target.value); setShowSuggest(true); }}
-                      onFocus={() => setShowSuggest(true)}
-                      onBlur={() => setTimeout(() => setShowSuggest(false), 150)}
-                      autoComplete="off"
-                      placeholder={t("home.locationPlaceholder")}
-                      className="mt-1 h-10 w-full rounded-xl border border-border bg-background px-3 pr-9 text-sm text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-ring md:mt-0 md:h-7 md:rounded-none md:border-0 md:bg-transparent md:px-0 md:focus:ring-0"
-                    />
-                    {query && (
-                      <button
-                        type="button"
-                        onClick={() => setQuery("")}
-                        aria-label={t("home.clear")}
-                        className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground md:right-0"
-                      >
-                        <X className="h-4 w-4" />
-                      </button>
-                    )}
-                    {suggestions.length > 0 && (
-                      <ul className="absolute left-0 right-0 top-full z-30 mt-2 overflow-hidden rounded-xl border border-border bg-card text-left shadow-lg">
-                        {suggestions.map((c) => (
-                          <li key={c}>
-                            <button
-                              type="button"
-                              onMouseDown={(e) => e.preventDefault()}
-                              onClick={() => { setQuery(c); setShowSuggest(false); goSearch(c); }}
-                              className="flex w-full items-center gap-2 px-3 py-2 text-sm text-foreground hover:bg-secondary"
-                            >
-                              <MapPin className="h-4 w-4 text-muted-foreground" />
-                              <span>{c}</span>
-                              <span className="ml-auto text-xs text-muted-foreground">plaats</span>
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                </div>
-
-                <button
-                  type="submit"
-                  className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-accent px-8 text-base font-bold text-accent-foreground transition-colors hover:bg-accent/90 md:h-auto md:rounded-l-none md:rounded-r-2xl"
-                >
-                  {t("home.searchBtn")}
-                  <Search className="h-4 w-4 md:hidden" />
-                </button>
-              </div>
-            </form>
+            <div className="mt-4 md:mt-6">
+              <NaturalSearchInput cities={allCities} onSearch={(parsed, unsupported) => {
+                if (parsed.city && !parsed.structured && unsupported.length === 0) {
+                  navigate(`/huurwoningen/${cityToSlug(parsed.city)}`);
+                  return;
+                }
+                const params = naturalSearchParams(parsed);
+                if (unsupported.length) params.set("niet_toegepast", unsupported.join(", "));
+                navigate(`/woning-zoeken?${params.toString()}`);
+              }} />
+            </div>
 
             {/* Drie snelblokken onder de zoekbalk */}
             <div className="mt-3 grid grid-cols-3 gap-2 md:mt-4 md:gap-3">

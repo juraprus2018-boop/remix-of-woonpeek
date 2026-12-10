@@ -5,7 +5,9 @@ import Footer from "@/components/layout/Footer";
 import PropertyCard from "@/components/properties/PropertyCard";
 import SEOHead from "@/components/seo/SEOHead";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import NaturalSearchInput from "@/components/search/NaturalSearchInput";
+import { naturalSearchParams } from "@/lib/naturalSearch";
+import { naturalSearchCopy } from "@/lib/naturalSearchCopy";
 import { Skeleton } from "@/components/ui/skeleton";
 import { infinitePropertiesOptions, searchCityNamesOptions, useFilterFacets, useMapProperties } from "@/hooks/useProperties";
 import { Search, SlidersHorizontal, List, Map as MapIcon, Loader2, Share2, Check } from "lucide-react";
@@ -72,7 +74,11 @@ const SearchPage = () => {
     writeSearchBudget(params, filters);
     if (filters.minBedrooms) params.set("min_kamers", String(filters.minBedrooms));
     if (filters.grossIncome) params.set("inkomen", String(filters.grossIncome));
-    setSearchParams(params, { replace: true });
+    setSearchParams(previous => {
+      const ignored = previous.get("niet_toegepast");
+      if (ignored) params.set("niet_toegepast", ignored);
+      return params;
+    }, { replace: true });
   }, [debouncedCity, filters.propertyType, filters.listingType, filters.minPrice, filters.maxPrice, filters.minBedrooms, filters.grossIncome, setSearchParams]);
 
   // Log search queries for analytics
@@ -189,7 +195,17 @@ const SearchPage = () => {
 
   const hasActiveFilters = filters.city || filters.propertyType || filters.listingType || filters.minPrice !== undefined || filters.maxPrice !== undefined;
 
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const copy = naturalSearchCopy[i18n.language.slice(0, 2) as keyof typeof naturalSearchCopy] ?? naturalSearchCopy.nl;
+  const ignoredWishes = searchParams.get("niet_toegepast");
+  const appliedWishes = [
+    filters.city,
+    filters.propertyType,
+    filters.listingType === "koop" ? copy.sale : filters.listingType === "huur" ? copy.rent : "",
+    filters.minBedrooms ? `${filters.minBedrooms}+ ${copy.bedrooms}` : "",
+    filters.minPrice !== undefined ? `${copy.min} € ${filters.minPrice.toLocaleString("nl-NL")}` : "",
+    filters.maxPrice !== undefined ? `${copy.max} € ${filters.maxPrice.toLocaleString("nl-NL")}` : "",
+  ].filter(Boolean);
 
   const seoTitle = useMemo(() => {
     const locPart = debouncedCity ? ` in ${debouncedCity}` : "";
@@ -225,16 +241,6 @@ const SearchPage = () => {
                   {seoTitle.replace(/\s*\|\s*Woonaanbod NL\s*$/i, "")}
                 </h1>
               </div>
-              <div className="relative md:hidden">
-                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  aria-label={t("filters.location")}
-                  placeholder={t("filters.locationPlaceholder")}
-                  value={filters.city}
-                  onChange={(event) => handleFilterChange({ ...filters, city: event.target.value })}
-                  className="pl-10"
-                />
-              </div>
               <div className="flex items-center gap-2">
                 {/* Mobile filter button */}
                 <Sheet>
@@ -255,7 +261,7 @@ const SearchPage = () => {
                       <SheetDescription>Verfijn je zoekopdracht</SheetDescription>
                     </SheetHeader>
                     <div className="mt-6">
-                      <SearchFilters filters={filters} onChange={handleFilterChange} onClear={clearFilters} facets={facets} hideLocation />
+                      <SearchFilters filters={filters} onChange={handleFilterChange} onClear={clearFilters} facets={facets} preserveSelection hideLocation />
                       <div className="mt-6">
                         <CommuteFilter value={commute} onChange={setCommute} />
                       </div>
@@ -317,6 +323,20 @@ const SearchPage = () => {
                 </Button>
               </div>
             </div>
+            <div className="mt-4">
+              <NaturalSearchInput cities={allCities} initialValue={filters.city} onSearch={(parsed, unsupported) => {
+                const params = naturalSearchParams(parsed);
+                if (unsupported.length) params.set("niet_toegepast", unsupported.join(", "));
+                const next = readSearchFilters(params);
+                setFilters(next);
+                setDebouncedCity(next.city);
+                setSearchParams(params, { replace: true });
+              }} />
+            </div>
+            {appliedWishes.length > 0 && <div aria-label="Toegepaste zoekfilters" className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium text-foreground">
+              {appliedWishes.map(wish => <span key={wish}>{wish}</span>)}
+            </div>}
+            {ignoredWishes && <p role="status" className="mt-2 text-sm text-muted-foreground">{copy.unsupported}: {ignoredWishes}</p>}
           </div>
         </div>
 
@@ -326,7 +346,7 @@ const SearchPage = () => {
             <aside className="hidden w-72 shrink-0 md:block">
               <div className="sticky top-24 rounded-lg border bg-card p-6">
                 <h2 className="mb-4 font-display text-lg font-semibold">Filters</h2>
-                <SearchFilters filters={filters} onChange={handleFilterChange} onClear={clearFilters} facets={facets} />
+                <SearchFilters filters={filters} onChange={handleFilterChange} onClear={clearFilters} facets={facets} preserveSelection hideLocation />
                 <div className="mt-6">
                   <CommuteFilter value={commute} onChange={setCommute} />
                 </div>

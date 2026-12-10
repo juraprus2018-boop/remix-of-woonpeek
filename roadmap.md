@@ -1,4 +1,8 @@
 # Bezoekers en zoeken, 9 november 2026
+## Zoeken in gewone taal, 10 december 2026
+- [x] Gedeelde invoer op homepage en zoeken, met expliciete filters en behouden prijsgrenzen.
+- [x] Gratis herkenning voor concrete opdrachten en begrensde AI-hulp voor vrije formuleringen.
+- [x] 21 tests en desktop/mobiel gecontroleerd: Zwolle-voorbeeld, echte Eindhoven-woningen, AI met uitgeschreven getallen, balkonmelding, prijsgrenzen, herladen en kaart; niet gepubliceerd.
 ## Groeiacties, 10 december 2026
 - [x] Google-zoekgegevens lezen via de enige beschikbare koppeling en uitsluitend gelijke beschikbare perioden vergelijken.
 - [x] Woningalerts beoordelen met actuele abonnementen, geplande uitvoering en echte verzendregistraties.
