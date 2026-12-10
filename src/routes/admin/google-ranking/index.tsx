@@ -1,9 +1,10 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { clientOnlyLazy } from "@/lib/clientOnly";
-
-// Uses Leaflet at module scope, so it only renders in the browser.
-const AdminGoogleRanking = clientOnlyLazy(() => import("@/pages/admin/AdminGoogleRanking"));
+import { createFileRoute, redirect } from "@tanstack/react-router";
+import { retiredFeatureTarget } from "@/lib/retiredFeatures";
 
 export const Route = createFileRoute("/admin/google-ranking/")({
-  component: AdminGoogleRanking,
+  beforeLoad: ({ location }) => {
+    const target = retiredFeatureTarget(location.pathname);
+    if (target) throw redirect({ href: target, statusCode: 301, replace: true });
+  },
+  component: () => null,
 });

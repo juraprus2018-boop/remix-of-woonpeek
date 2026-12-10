@@ -18,7 +18,6 @@ import {
   Loader2,
   User,
   Home,
-  MessageSquare,
   Calendar,
   Clock,
   Phone,
@@ -57,12 +56,6 @@ const useUserDetail = (userId: string) => {
         .eq("user_id", userId)
         .order("created_at", { ascending: false });
 
-      // Comments
-      const { data: comments } = await supabase
-        .from("property_comments")
-        .select("id, content, name, created_at, is_approved, property_id")
-        .order("created_at", { ascending: false });
-
       // Favorites count
       const { count: favCount } = await supabase
         .from("favorites")
@@ -76,21 +69,12 @@ const useUserDetail = (userId: string) => {
         .eq("user_id", userId)
         .order("created_at", { ascending: false });
 
-      // Conversations
-      const { data: conversations } = await supabase
-        .from("conversations")
-        .select("id, subject, created_at, is_closed, last_message_at")
-        .eq("user_id", userId)
-        .order("last_message_at", { ascending: false });
-
       return {
         profile,
         roles: roles?.map((r) => r.role) || [],
         properties: properties || [],
-        comments: comments || [],
         favoritesCount: favCount || 0,
         alerts: alerts || [],
-        conversations: conversations || [],
       };
     },
     enabled: !!userId,
@@ -122,7 +106,7 @@ const AdminUserDetail = () => {
     );
   }
 
-  const { profile, roles, properties, comments, favoritesCount, alerts, conversations } = data;
+  const { profile, roles, properties, favoritesCount, alerts } = data;
 
   return (
     <AdminLayout>
@@ -184,7 +168,7 @@ const AdminUserDetail = () => {
         </div>
 
         {/* Extra stats */}
-        <div className="grid gap-3 grid-cols-3">
+        <div className="grid gap-3 grid-cols-2">
           <Card>
             <CardContent className="p-4 text-center">
               <p className="text-2xl font-bold text-primary">{favoritesCount}</p>
@@ -195,12 +179,6 @@ const AdminUserDetail = () => {
             <CardContent className="p-4 text-center">
               <p className="text-2xl font-bold text-primary">{alerts.length}</p>
               <p className="text-xs text-muted-foreground">Zoekalerts</p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-4 text-center">
-              <p className="text-2xl font-bold text-primary">{conversations.length}</p>
-              <p className="text-xs text-muted-foreground">Gesprekken</p>
             </CardContent>
           </Card>
         </div>
@@ -241,43 +219,6 @@ const AdminUserDetail = () => {
                           </Badge>
                         </TableCell>
                         <TableCell className="hidden sm:table-cell text-sm">{fmt(p.created_at)}</TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
-            </CardContent>
-          </Card>
-        )}
-
-        {/* Conversations */}
-        {conversations.length > 0 && (
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base flex items-center gap-2">
-                <MessageSquare className="h-4 w-4" /> Gesprekken ({conversations.length})
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="p-0">
-              <div className="overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Onderwerp</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead>Laatste bericht</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {conversations.map((c) => (
-                      <TableRow key={c.id}>
-                        <TableCell className="font-medium">{c.subject || "Geen onderwerp"}</TableCell>
-                        <TableCell>
-                          <Badge variant={c.is_closed ? "secondary" : "default"} className="text-xs">
-                            {c.is_closed ? "Gesloten" : "Open"}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="text-sm">{fmt(c.last_message_at)}</TableCell>
                       </TableRow>
                     ))}
                   </TableBody>

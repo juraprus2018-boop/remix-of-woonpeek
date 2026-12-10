@@ -23,12 +23,6 @@ const Samenwerking = () => {
       />
       <Header />
       <main className="flex-1">
-        <div className="border-b bg-primary text-primary-foreground">
-          <div className="container flex flex-wrap items-center justify-between gap-3 py-4">
-            <p className="font-medium">Makelaar of verhuurder? Plaats je volledige woningaanbod gratis op Woonaanbod NL.</p>
-            <Link to="/voor-makelaars" className="rounded-md bg-secondary px-4 py-2 text-sm font-semibold text-secondary-foreground">Plaats je woningaanbod gratis</Link>
-          </div>
-        </div>
         {/* Hero */}
         <section className="border-b bg-muted/30 py-12 md:py-16">
           <div className="container text-center">
@@ -90,14 +84,10 @@ const Samenwerking = () => {
               Zelf samenwerken met Woonaanbod NL?
             </h3>
             <p>
-              Ben je een woningplatform of makelaar en wil je jouw aanbod op Woonaanbod NL tonen?
+              Ben je een woningplatform en wil je samenwerken met Woonaanbod NL?
               Neem dan contact met ons op via{" "}
               <a href="mailto:info@woonaanbod-nl.nl" className="font-medium text-primary underline underline-offset-2">
                 info@woonaanbod-nl.nl
-              </a>{" "}
-              of bekijk onze{" "}
-              <a href="/makelaar-koppelen" className="font-medium text-primary underline underline-offset-2">
-                makelaar-koppeling
               </a>.
             </p>
           </div>

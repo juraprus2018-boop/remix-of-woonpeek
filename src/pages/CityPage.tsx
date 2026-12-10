@@ -17,7 +17,6 @@ import SimilarProperties from "@/components/city/SimilarProperties";
 import { useCityMarketData } from "@/components/city/CityMarketStats";
 import CityRentalInsights from "@/components/city/CityRentalInsights";
 import CityRentalTips from "@/components/city/CityRentalTips";
-import CityRealtors from "@/components/city/CityRealtors";
 import NewThisWeekSection from "@/components/city/NewThisWeekSection";
 import EnergyCompareTeaser from "@/components/energy/EnergyCompareTeaser";
 import { useProperties, useFilterFacets } from "@/hooks/useProperties";
@@ -487,9 +486,6 @@ const CityPage = () => {
 
         {/* Rental tips */}
         <CityRentalTips cityName={cityName} totalCount={totalCount} />
-
-        {/* Local realtors */}
-        <CityRealtors cityName={cityName} />
 
         {/* Energie vergelijken */}
         <section className="container my-8">

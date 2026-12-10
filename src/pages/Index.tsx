@@ -360,16 +360,7 @@ const Index = () => {
 
       {/* PROMOBLOKKEN */}
       <section className="pb-14 md:pb-16">
-        <div className="container grid gap-4 lg:grid-cols-2">
-          <div className="grid grid-cols-1 items-center gap-4 rounded-2xl bg-card p-6 shadow-card sm:grid-cols-[minmax(0,1fr)_auto] md:p-8">
-            <div className="min-w-0">
-              <h2 className="font-display text-lg font-bold text-foreground">Makelaar of verhuurder?</h2>
-              <p className="mt-1 text-sm text-muted-foreground">Plaats je volledige woningaanbod gratis en bereik extra woningzoekers.</p>
-            </div>
-            <Link to="/voor-makelaars" className="inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-accent px-5 text-sm font-bold text-accent-foreground transition-colors hover:bg-accent/90">
-              Plaats je aanbod gratis
-            </Link>
-          </div>
+        <div className="container grid gap-4">
           <div className="grid grid-cols-1 items-center gap-4 rounded-2xl bg-accent/15 p-6 sm:grid-cols-[minmax(0,1fr)_auto] md:p-8">
             <div className="min-w-0">
               <h2 className="font-display text-lg font-bold text-foreground">Verhuizen? Pak je welkomstcadeau bij energie</h2>

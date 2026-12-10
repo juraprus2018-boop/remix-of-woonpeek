@@ -7,6 +7,7 @@
 // the build fails. Never add compression (compressPublicAssets, vite-plugin-compression):
 // hosting already compresses at the edge.
 import { withoutRetiredPortals, removeRetiredPortalSitemapEntries } from "./src/lib/retiredPortals";
+import { withoutRetiredFeatureUrls } from "./src/lib/retiredFeatures";
 import fs from "node:fs";
 import path from "node:path";
 import { loadEnv, type Plugin } from "vite";
@@ -62,7 +63,7 @@ function sitemapGeneratorPlugin(): Plugin {
       }
       // The pages sitemap is copied from public: strip retired portal entries in dist too.
       const pagesFile = path.join(CLIENT_DIR, "sitemap-pages.xml");
-      if (fs.existsSync(pagesFile)) fs.writeFileSync(pagesFile, removeRetiredPortalSitemapEntries(fs.readFileSync(pagesFile, "utf8")));
+      if (fs.existsSync(pagesFile)) fs.writeFileSync(pagesFile, withoutRetiredFeatureUrls(removeRetiredPortalSitemapEntries(fs.readFileSync(pagesFile, "utf8"))));
       const propertyFiles = createPropertySitemaps(rows);
       const cityFiles = createCitySitemaps(rows);
       const internationalFile = createInternationalSitemap(rows);

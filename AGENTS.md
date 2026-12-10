@@ -55,3 +55,5 @@
 - International editorial routes use internationalContent for their catalog, explicit content language and self-canonical heads; original prefixed translations retain Dutch-only crawl policy. International city queries and their sitemap use exact municipal aliases and six active rentals, so publishing never promotes thin or mismatched selections.
 
 - Retired portal sources share retiredPortals for HTTP 301 targets and sitemap exclusions; import endpoints and schedules are removed while property rows stay inactive, preserving historical links without restoring obsolete supply.
+
+- Retired website features share retiredFeatures for server and client redirects and sitemap exclusions; redirect-only routes never import retired screens, and database write privileges stay revoked so hidden registrations cannot still accept submissions.

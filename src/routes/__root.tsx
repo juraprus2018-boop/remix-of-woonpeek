@@ -19,6 +19,7 @@ import appCss from "../styles.css?url";
 import i18n from "@/lib/i18n";
 import { internationalContentLanguage } from "@/lib/contentLanguage";
 import { resolveLegacyRedirect } from "@/lib/legacyRedirects";
+import { retiredFeatureTarget } from "@/lib/retiredFeatures";
 import { reportLovableError } from "@/lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -131,7 +132,7 @@ const WWW_REDIRECT = `(function(){var h=window.location.hostname;if(h==="woonaan
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   beforeLoad: ({ location }): void => {
     const search = location.searchStr ?? "";
-    const target = resolveLegacyRedirect(location.pathname, search);
+    const target = retiredFeatureTarget(location.pathname) ?? resolveLegacyRedirect(location.pathname, search);
     if (target) {
       throw redirect({ href: target, replace: true, statusCode: 301 });
     }

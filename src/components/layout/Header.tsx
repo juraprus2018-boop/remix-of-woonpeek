@@ -101,7 +101,6 @@ const Header = () => {
     { to: "/privacy", label: "Privacybeleid" },
     { to: "/disclaimer", label: "Disclaimer" },
     { to: "/over", label: "Over ons" },
-    { to: "/voor-makelaars", label: "Gratis plaatsen voor makelaars" },
     { to: "/samenwerken", label: "Samenwerking" },
     { to: "/budgetcheck", label: "Budget tool" },
     { to: "/transparantie", label: "Transparantie" },
@@ -113,7 +112,6 @@ const Header = () => {
     { to: "/urgentie-aanvragen", label: "Urgentie aanvragen" },
     { to: "/scheiden-geen-woning", label: "Scheiden en woning zoeken" },
     { to: "/blog", label: "Blog" },
-    { to: "/reacties", label: "Reacties" },
   ];
   const menuCities = [
     "Amsterdam", "Rotterdam", "Utrecht", "Den Haag", "Eindhoven", "Groningen",
@@ -215,13 +213,7 @@ const Header = () => {
                       <Link to="/radarmeldingen" className="flex items-center gap-2"><Bell className="h-4 w-4" />{t("common.alerts")}</Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
-                      <Link to="/chat" className="flex items-center gap-2"><MessageCircle className="h-4 w-4" />{t("common.contact")}</Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
                       <Link to="/account" className="flex items-center gap-2"><User className="h-4 w-4" />{t("common.myAccount")}</Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                      <Link to="/mijn-reacties" className="flex items-center gap-2"><MessageCircle className="h-4 w-4" />Mijn reacties</Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
                       <Link to="/mijn-verhuizing" className="flex items-center gap-2"><User className="h-4 w-4" />Mijn verhuizing</Link>

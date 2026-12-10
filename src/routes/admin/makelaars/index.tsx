@@ -1,6 +1,10 @@
-import { createFileRoute } from "@tanstack/react-router";
-import AdminAgencies from "@/pages/admin/AdminAgencies";
+import { createFileRoute, redirect } from "@tanstack/react-router";
+import { retiredFeatureTarget } from "@/lib/retiredFeatures";
 
 export const Route = createFileRoute("/admin/makelaars/")({
-  component: AdminAgencies,
+  beforeLoad: ({ location }) => {
+    const target = retiredFeatureTarget(location.pathname);
+    if (target) throw redirect({ href: target, statusCode: 301, replace: true });
+  },
+  component: () => null,
 });

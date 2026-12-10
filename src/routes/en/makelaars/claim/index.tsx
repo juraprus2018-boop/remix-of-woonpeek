@@ -1,6 +1,10 @@
-import { createFileRoute } from "@tanstack/react-router";
-import ClaimKantoor from "@/pages/ClaimKantoor";
+import { createFileRoute, redirect } from "@tanstack/react-router";
+import { retiredFeatureTarget } from "@/lib/retiredFeatures";
 
 export const Route = createFileRoute("/en/makelaars/claim/")({
-  component: ClaimKantoor,
+  beforeLoad: ({ location }) => {
+    const target = retiredFeatureTarget(location.pathname);
+    if (target) throw redirect({ href: target, statusCode: 301, replace: true });
+  },
+  component: () => null,
 });

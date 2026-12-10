@@ -1,6 +1,10 @@
-import { createFileRoute } from "@tanstack/react-router";
-import UserChat from "@/pages/UserChat";
+import { createFileRoute, redirect } from "@tanstack/react-router";
+import { retiredFeatureTarget } from "@/lib/retiredFeatures";
 
 export const Route = createFileRoute("/en/chat/")({
-  component: UserChat,
+  beforeLoad: ({ location }) => {
+    const target = retiredFeatureTarget(location.pathname);
+    if (target) throw redirect({ href: target, statusCode: 301, replace: true });
+  },
+  component: () => null,
 });

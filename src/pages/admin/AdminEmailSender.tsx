@@ -242,7 +242,7 @@ const AdminEmailSender = () => {
       <div className="space-y-6">
         <div>
           <h1 className="text-2xl font-bold text-foreground">E-mail Verzenden</h1>
-          <p className="text-muted-foreground">Verstuur e-mails naar makelaars en volg opens</p>
+          <p className="text-muted-foreground">Verstuur e-mails en bekijk de verzendgeschiedenis</p>
         </div>
 
         {/* Stats */}

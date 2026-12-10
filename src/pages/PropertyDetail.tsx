@@ -1,5 +1,3 @@
-import AgencyBadge from "@/components/properties/AgencyBadge";
-import { logAgencyEvent } from "@/lib/agency";
 import { scopeFromPath } from "@/lib/propertyLookup";
 import { useParams, Link, useLocation, Navigate } from "@/lib/router-compat";
 import propertyPlaceholder from "@/assets/property-placeholder.jpg";
@@ -20,7 +18,6 @@ import SEOHead from "@/components/seo/SEOHead";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import PropertyCard from "@/components/properties/PropertyCard";
 import NearbyAmenities from "@/components/properties/NearbyAmenities";
-import PropertyComments from "@/components/properties/PropertyComments";
 import PriceHistory from "@/components/properties/PriceHistory";
 import CompetitionMeter from "@/components/properties/CompetitionMeter";
 import {
@@ -79,13 +76,8 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
 import { toast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/client";
 import AdSlot from "@/components/ads/AdSlot";
 import PropertyResponseCta from "@/components/properties/PropertyResponseCta";
 import PropertyStickyBar from "@/components/properties/PropertyStickyBar";
@@ -106,11 +98,8 @@ const PropertyDetail = () => {
   const { addProperty } = useRecentlyViewed();
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
-  const [contactOpen, setContactOpen] = useState(false);
-  const [contactForm, setContactForm] = useState({ name: "", email: "", phone: "", message: "" });
   const location = useLocation();
   const galleryRef = useRef<HTMLElement>(null);
-  const [sending, setSending] = useState(false);
   // Pas na laden in de browser bepalen, zodat server- en browserweergave gelijk zijn.
   const [canNativeShare, setCanNativeShare] = useState(false);
   useEffect(() => setCanNativeShare(typeof navigator !== "undefined" && typeof navigator.share === "function"), []);
@@ -143,33 +132,6 @@ const PropertyDetail = () => {
   const copyLink = () => {
     navigator.clipboard.writeText(window.location.href);
     toast({ title: "Link gekopieerd!" });
-  };
-
-  const handleContact = async () => {
-    if (!contactForm.name.trim() || !contactForm.email.trim() || !contactForm.message.trim()) {
-      toast({ title: "Vul alle verplichte velden in", variant: "destructive" });
-      return;
-    }
-    setSending(true);
-    try {
-      const { error } = await supabase.functions.invoke("send-contact-email", {
-        body: {
-          property_id: property?.id,
-          sender_name: contactForm.name.trim().substring(0, 100),
-          sender_email: contactForm.email.trim().substring(0, 255),
-          sender_phone: contactForm.phone.trim().substring(0, 20) || null,
-          message: contactForm.message.trim().substring(0, 2000),
-        },
-      });
-      if (error) throw error;
-      toast({ title: "Bericht verzonden!" });
-      setContactOpen(false);
-      setContactForm({ name: "", email: "", phone: "", message: "" });
-    } catch {
-      toast({ title: "Verzenden mislukt", variant: "destructive" });
-    } finally {
-      setSending(false);
-    }
   };
 
   if (isLoading) {
@@ -205,7 +167,6 @@ const PropertyDetail = () => {
   const trackSource = () => {
     if (!sourceInfo.source_url) return;
     void trackDaisyconClick(property.id, sourceInfo.source_url, sourceInfo.source_site || null).catch(() => {});
-    if (property.agency_id) logAgencyEvent(property.agency_id, "click", property.id);
   };
   const openSource = () => {
     if (!sourceInfo.source_url) return;
@@ -447,7 +408,6 @@ const PropertyDetail = () => {
         sourceSite={sourceInfo.source_site}
         energyLabel={property.energy_label}
         triggerRef={galleryRef}
-        onContact={() => setContactOpen(true)}
       />}
 
       <main className="flex-1">
@@ -971,45 +931,8 @@ const PropertyDetail = () => {
                     <Separator />
 
                     {/* Primary CTA */}
-                    {sourceInfo.source_url ? (
+                    {sourceInfo.source_url && (
                       <PropertyResponseCta url={sourceInfo.source_url} onClick={trackSource} />
-                    ) : (
-                      <Dialog open={contactOpen} onOpenChange={setContactOpen}>
-                        <DialogTrigger asChild>
-                          <Button variant="accent" className="w-full" size="lg">
-                            <Mail className="mr-2 h-4 w-4" />
-                            Vraag meer informatie
-                          </Button>
-                        </DialogTrigger>
-                        <DialogContent>
-                          <DialogHeader>
-                            <DialogTitle>Bericht sturen</DialogTitle>
-                            <DialogDescription>Stuur een bericht naar de eigenaar van deze woning.</DialogDescription>
-                          </DialogHeader>
-                          <div className="space-y-4 py-4">
-                            <div className="space-y-2">
-                              <Label>Naam *</Label>
-                              <Input value={contactForm.name} onChange={(e) => setContactForm({ ...contactForm, name: e.target.value })} placeholder="Je naam" />
-                            </div>
-                            <div className="space-y-2">
-                              <Label>E-mailadres *</Label>
-                              <Input type="email" value={contactForm.email} onChange={(e) => setContactForm({ ...contactForm, email: e.target.value })} placeholder="je@email.nl" />
-                            </div>
-                            <div className="space-y-2">
-                              <Label>Telefoonnummer</Label>
-                              <Input value={contactForm.phone} onChange={(e) => setContactForm({ ...contactForm, phone: e.target.value })} placeholder="Optioneel" />
-                            </div>
-                            <div className="space-y-2">
-                              <Label>Bericht *</Label>
-                              <Textarea value={contactForm.message} onChange={(e) => setContactForm({ ...contactForm, message: e.target.value })} placeholder="Schrijf je bericht..." rows={4} />
-                            </div>
-                            <Button onClick={handleContact} className="w-full" disabled={sending}>
-                              {sending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Mail className="mr-2 h-4 w-4" />}
-                              Versturen
-                            </Button>
-                          </div>
-                        </DialogContent>
-                      </Dialog>
                     )}
 
                     <Separator />
@@ -1044,7 +967,6 @@ const PropertyDetail = () => {
 
                     <Separator />
 
-                    {property.agency_id && <AgencyBadge agencyId={property.agency_id} propertyId={property.id} />}
 
                     {/* WhatsApp share */}
                     <Button
@@ -1169,8 +1091,6 @@ const PropertyDetail = () => {
         </section>
 
 
-        {/* ── Comments Section ── */}
-        <PropertyComments propertyId={property.id} />
 
         {/* ── FAQ Section ── */}
         <section className="border-t bg-muted/30 py-12 lg:py-16">

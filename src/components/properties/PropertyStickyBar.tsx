@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Bed, Maximize, ExternalLink, Mail, Zap } from "lucide-react";
+import { ArrowRight, Bed, Maximize, ExternalLink, Zap } from "lucide-react";
 import { WhatsAppIcon, whatsappShareHref } from "@/components/properties/WhatsAppShare";
 import { cn } from "@/lib/utils";
 import { trackDaisyconClick } from "@/hooks/usePageTracking";
@@ -21,8 +21,6 @@ interface PropertyStickyBarProps {
   energyLabel?: string | null;
   /** Element to observe; bar appears once it scrolls out of view */
   triggerRef: React.RefObject<HTMLElement | null>;
-  /** Fallback contact handler when no external/affiliate URL is available */
-  onContact?: () => void;
 }
 
 const PropertyStickyBar = ({
@@ -38,7 +36,6 @@ const PropertyStickyBar = ({
   sourceSite,
   energyLabel,
   triggerRef,
-  onContact,
 }: PropertyStickyBarProps) => {
   const [visible, setVisible] = useState(false);
   const showEnergyBadge = !!energyLabel && ["D", "E", "F", "G"].includes(energyLabel.toUpperCase());
@@ -66,10 +63,10 @@ const PropertyStickyBar = ({
   const handleReact = () => {
     if (normalizedSourceUrl) {
       void trackDaisyconClick(propertyId, normalizedSourceUrl, sourceSite || null).catch(() => {});
-    } else if (onContact) {
-      onContact();
     }
   };
+
+  if (!normalizedSourceUrl) return null;
 
   return (
     <>
@@ -80,12 +77,10 @@ const PropertyStickyBar = ({
           <p className="font-display text-xl font-bold leading-none text-primary">{formattedPrice}</p>
           <p className="mt-1 text-xs text-muted-foreground">{listingType === "huur" ? "per maand" : "koopprijs"}</p>
         </div>
-        <Button asChild={Boolean(normalizedSourceUrl)} onClick={normalizedSourceUrl ? undefined : handleReact} variant="accent" size="lg" className="min-h-12 h-auto min-w-0 flex-1 gap-2 whitespace-normal rounded-lg px-3 text-sm font-bold">
-          {normalizedSourceUrl ? (
+        <Button asChild variant="accent" size="lg" className="min-h-12 h-auto min-w-0 flex-1 gap-2 whitespace-normal rounded-lg px-3 text-sm font-bold">
             <a href={normalizedSourceUrl} target="_blank" rel="sponsored noopener noreferrer" onClick={handleReact}>
               Reageer direct <ArrowRight className="h-5 w-5 shrink-0" />
             </a>
-          ) : <>Reageer direct <ArrowRight className="h-5 w-5" /></>}
         </Button>
       </div>
     </div>
@@ -153,23 +148,15 @@ const PropertyStickyBar = ({
             </a>
           </Button>
           <Button
-            asChild={Boolean(normalizedSourceUrl)}
-            onClick={normalizedSourceUrl ? undefined : handleReact}
+            asChild
             variant="accent"
             size="sm"
             className="gap-1.5 whitespace-nowrap"
           >
-            {normalizedSourceUrl ? (
               <a href={normalizedSourceUrl} target="_blank" rel="sponsored noopener noreferrer" onClick={handleReact}>
                 <ExternalLink className="h-4 w-4" />
                 Reageer direct
               </a>
-            ) : (
-              <>
-                <Mail className="h-4 w-4" />
-                Reageer
-              </>
-            )}
           </Button>
         </div>
       </div>

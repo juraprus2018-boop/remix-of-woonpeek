@@ -1,4 +1,9 @@
 # Bezoekers en zoeken, 9 november 2026
+## Websitefuncties verwijderen, 10 december 2026
+- [x] Gevraagde beheeronderdelen en openbare reacties/berichten verwijderen, affiliateknoppen behouden.
+- [x] Makelaarspagina’s, aanmelding en claims stoppen; links en sitemaps opschonen.
+- [x] 47 tests, zeven HTTP 301s, eigen beheermenu en echte woningpagina op desktop/mobiel gecontroleerd; inzendingen geblokkeerd en vijf oude geplande taken gestopt.
+- [ ] Zes oude gepubliceerde diensten definitief verwijderen: platform vereist eerst publicatie en verificatie van de nieuwste versie; broncode verwijderd, aanmeldrechten ingetrokken en geplande taken gestopt.
 ## Conversieaanpassingen, 8 december 2026
 - [x] Huurzone eerst, daarna Huurwoningen.nl en overige aanbieders met behoud van filters en paginering.
 - [x] Neutrale reactie-uitleg en woningkaarten naar de detailpagina, inclusief uitgelichte woning.

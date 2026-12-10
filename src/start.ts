@@ -1,12 +1,14 @@
 import { getRequest } from "@tanstack/react-start/server";
 import { retiredPortalPageTarget } from "./lib/retiredPortals";
+import { retiredFeatureTarget } from "./lib/retiredFeatures";
 import { createStart, createCsrfMiddleware, createMiddleware } from "@tanstack/react-start";
 
 import { renderErrorPage } from "./lib/error-page";
 
 // Return a real HTTP redirect before SSR or route matching, including slash/locale variants.
 const retiredPortalMiddleware = createMiddleware().server(async ({ next }) => {
-  const target = retiredPortalPageTarget(new URL(getRequest().url).pathname);
+  const pathname = new URL(getRequest().url).pathname;
+  const target = retiredFeatureTarget(pathname) ?? retiredPortalPageTarget(pathname);
   if (target) return new Response(null, { status: 301, headers: { Location: target } });
   return next();
 });

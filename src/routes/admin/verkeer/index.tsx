@@ -1,6 +1,10 @@
-import { createFileRoute } from "@tanstack/react-router";
-import AdminTraffic from "@/pages/admin/AdminTraffic";
+import { createFileRoute, redirect } from "@tanstack/react-router";
+import { retiredFeatureTarget } from "@/lib/retiredFeatures";
 
 export const Route = createFileRoute("/admin/verkeer/")({
-  component: AdminTraffic,
+  beforeLoad: ({ location }) => {
+    const target = retiredFeatureTarget(location.pathname);
+    if (target) throw redirect({ href: target, statusCode: 301, replace: true });
+  },
+  component: () => null,
 });
