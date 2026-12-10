@@ -1,4 +1,7 @@
 # Bezoekers en zoeken, 9 november 2026
+## Mobiele AI-zoekbalk verduidelijken, 10 december 2026
+- [x] Duidelijke AI-kop, korte uitnodiging en volledig leesbare wisselende voorbeeldzinnen op homepage en zoeken.
+- [x] 411px en desktop: wisselende voorbeelden en Enter-zoekflow met 12 echte Eindhoven-resultaten; 360px met minder beweging stabiel, geen overflow of runtimefouten, 21 tests geslaagd; niet gepubliceerd.
 ## AI-zoekfunctie herkenbaar voor AI-assistenten, 10 december 2026
 - [x] AI-hulp eerlijk documenteren in beide LLM-bestanden, met deelbare filtervoorbeelden en beperkingen.
 - [x] Zichtbaar zoeklabel en homepage/zoekmetadata bijwerken zonder extra promotieblokken of wijzigingen aan indexatiebeleid.
