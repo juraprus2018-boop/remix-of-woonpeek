@@ -1,4 +1,8 @@
 # Bezoekers en zoeken, 9 november 2026
+## AI-zoekfunctie herkenbaar voor AI-assistenten, 10 december 2026
+- [x] AI-hulp eerlijk documenteren in beide LLM-bestanden, met deelbare filtervoorbeelden en beperkingen.
+- [x] Zichtbaar zoeklabel en homepage/zoekmetadata bijwerken zonder extra promotieblokken of wijzigingen aan indexatiebeleid.
+- [x] Server-HTML, LLM-bestanden, mobiele Eindhoven-zoekflow en 21 zoektests gecontroleerd; niet gepubliceerd.
 ## Zoeken in gewone taal, 10 december 2026
 - [x] Gedeelde invoer op homepage en zoeken, met expliciete filters en behouden prijsgrenzen.
 - [x] Gratis herkenning voor concrete opdrachten en begrensde AI-hulp voor vrije formuleringen.

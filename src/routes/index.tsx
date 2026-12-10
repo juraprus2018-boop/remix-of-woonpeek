@@ -5,9 +5,9 @@ import Index from "@/pages/Index";
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [
     { title: "Huurwoningen in Nederland: actueel aanbod | Woonaanbod NL" },
-    { name: "description", content: "Vind actuele huurwoningen in Nederland. Vergelijk woningen van verschillende aanbieders en zoek op plaats, woningtype en huurprijs bij Woonaanbod NL." },
+    { name: "description", content: "Vind actuele huurwoningen in Nederland. Zoek in gewone taal met AI-hulp op plaats, woningtype, slaapkamers en budget bij Woonaanbod NL." },
     { property: "og:title", content: "Huurwoningen in Nederland | Woonaanbod NL" },
-    { property: "og:description", content: "Zoek actuele huurwoningen van verschillende aanbieders in heel Nederland." },
+    { property: "og:description", content: "Zoek huurwoningen in gewone taal met AI-hulp. Vergelijk actueel aanbod op plaats, woningtype, slaapkamers en budget." },
     { property: "og:type", content: "website" },
     { property: "og:url", content: "https://www.woonaanbod-nl.nl" },
     { name: "robots", content: "index, follow, max-image-preview:large" },

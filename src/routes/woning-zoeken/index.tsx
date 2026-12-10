@@ -9,10 +9,10 @@ export const Route = createFileRoute("/woning-zoeken/")({
   loader: ({ context, deps }) => prefetchSearchPage(context.queryClient, deps.query),
   head: () => ({
     meta: [
-      { title: "Huur- en koopwoningen zoeken | Woonaanbod NL" },
-      { name: "description", content: "Zoek huur- en koopwoningen op plaats, prijs en woningtype. Bekijk direct het actuele aanbod op Woonaanbod NL." },
-      { property: "og:title", content: "Huur- en koopwoningen zoeken | Woonaanbod NL" },
-      { property: "og:description", content: "Zoek huur- en koopwoningen op plaats, prijs en woningtype. Bekijk direct het actuele aanbod op Woonaanbod NL." },
+      { title: "Woningen zoeken met AI-hulp | Woonaanbod NL" },
+      { name: "description", content: "Zoek woningen in gewone taal met AI-hulp. Typ je plaats, woningtype, slaapkamers en budget en bekijk direct de toegepaste filters en actuele woningen." },
+      { property: "og:title", content: "Woningen zoeken met AI-hulp | Woonaanbod NL" },
+      { property: "og:description", content: "Zoek woningen in gewone taal met AI-hulp. Typ je plaats, woningtype, slaapkamers en budget en bekijk direct de toegepaste filters en actuele woningen." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

@@ -9,10 +9,10 @@ export const Route = createFileRoute("/de/woning-zoeken/")({
   loader: ({ context, deps }) => prefetchSearchPage(context.queryClient, deps.query),
   head: () => ({
     meta: [
-      { title: "Mietwohnungen und Kaufobjekte suchen | Woonaanbod NL" },
-      { name: "description", content: "Finden Sie Wohnungen in den Niederlanden nach Ort, Preis und Wohnungstyp. Aktuelle Angebote auf Woonaanbod NL." },
-      { property: "og:title", content: "Mietwohnungen und Kaufobjekte suchen | Woonaanbod NL" },
-      { property: "og:description", content: "Finden Sie Wohnungen in den Niederlanden nach Ort, Preis und Wohnungstyp. Aktuelle Angebote auf Woonaanbod NL." },
+      { title: "Wohnungen mit KI-Unterstützung suchen | Woonaanbod NL" },
+      { name: "description", content: "Suchen Sie Wohnungen in den Niederlanden in natürlicher Sprache mit KI-Unterstützung. Geben Sie Ort, Wohnungstyp, Schlafzimmer und Budget ein." },
+      { property: "og:title", content: "Wohnungen mit KI-Unterstützung suchen | Woonaanbod NL" },
+      { property: "og:description", content: "Suchen Sie Wohnungen in den Niederlanden in natürlicher Sprache mit KI-Unterstützung. Geben Sie Ort, Wohnungstyp, Schlafzimmer und Budget ein." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

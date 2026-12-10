@@ -9,10 +9,10 @@ export const Route = createFileRoute("/fr/woning-zoeken/")({
   loader: ({ context, deps }) => prefetchSearchPage(context.queryClient, deps.query),
   head: () => ({
     meta: [
-      { title: "Rechercher un logement à louer ou à acheter | Woonaanbod NL" },
-      { name: "description", content: "Recherchez un logement aux Pays-Bas par ville, prix et type. Consultez les annonces actuelles sur Woonaanbod NL." },
-      { property: "og:title", content: "Rechercher un logement à louer ou à acheter | Woonaanbod NL" },
-      { property: "og:description", content: "Recherchez un logement aux Pays-Bas par ville, prix et type. Consultez les annonces actuelles sur Woonaanbod NL." },
+      { title: "Rechercher un logement avec l’IA | Woonaanbod NL" },
+      { name: "description", content: "Recherchez un logement aux Pays-Bas en langage naturel avec l’aide de l’IA. Indiquez la ville, le type, les chambres et le budget pour consulter les annonces." },
+      { property: "og:title", content: "Rechercher un logement avec l’IA | Woonaanbod NL" },
+      { property: "og:description", content: "Recherchez un logement aux Pays-Bas en langage naturel avec l’aide de l’IA. Indiquez la ville, le type, les chambres et le budget pour consulter les annonces." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

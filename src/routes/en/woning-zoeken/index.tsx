@@ -9,10 +9,10 @@ export const Route = createFileRoute("/en/woning-zoeken/")({
   loader: ({ context, deps }) => prefetchSearchPage(context.queryClient, deps.query),
   head: () => ({
     meta: [
-      { title: "Find rentals and homes for sale | Woonaanbod NL" },
-      { name: "description", content: "Find homes in the Netherlands by location, price and property type. Browse current listings on Woonaanbod NL." },
-      { property: "og:title", content: "Find rentals and homes for sale | Woonaanbod NL" },
-      { property: "og:description", content: "Find homes in the Netherlands by location, price and property type. Browse current listings on Woonaanbod NL." },
+      { title: "Find homes with AI assistance | Woonaanbod NL" },
+      { name: "description", content: "Find homes in the Netherlands using natural-language search with AI assistance. Enter your city, property type, bedrooms and budget to browse current listings." },
+      { property: "og:title", content: "Find homes with AI assistance | Woonaanbod NL" },
+      { property: "og:description", content: "Find homes in the Netherlands using natural-language search with AI assistance. Enter your city, property type, bedrooms and budget to browse current listings." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

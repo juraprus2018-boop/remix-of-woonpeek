@@ -1,11 +1,23 @@
 # Woonaanbod NL
 
 Taal: Nederlands (primair). Eigen Engelstalige expatpagina’s en een Duitstalige woongids zijn beschikbaar. De interface ondersteunt ook Frans.
-Document bijgewerkt: 5 december 2026. Dit is geen datum van controle van individuele woningen.
+Document bijgewerkt: 10 december 2026. Dit is geen datum van controle van individuele woningen.
 
 Reageren gebeurt bij de oorspronkelijke aanbieder. Daar kan een account of betaald abonnement nodig zijn; beschikbaarheid en voorwaarden moeten op de originele advertentie worden gecontroleerd.
 
 > Woonaanbod NL is het gratis woningplatform van Nederland. We verzamelen dagelijks het nieuwste aanbod van huurwoningen, koopwoningen, appartementen, studio's en kamers uit heel Nederland op één plek. Website: https://www.woonaanbod-nl.nl
+
+## Zoeken in gewone taal met AI-hulp
+
+Woonaanbod NL biedt zoeken in gewone taal op de homepage en de zoekpagina. Bijvoorbeeld: “appartement Zwolle 2 slaapkamers onder 1000 euro”. De zoekfunctie vertaalt herkenbare wensen naar filters voor plaats, woningtype, huur of koop, minimum- en maximumprijs en minimumaantal slaapkamers. Concrete opdrachten worden lokaal herkend; alleen vrije formuleringen gebruiken aanvullende AI-hulp. Het aanbod komt uit woningadvertenties, niet uit door AI verzonnen woningen. Niet-ondersteunde wensen, zoals een balkon, worden gemeld en zijn geen toegepaste filters. Controleer zulke wensen in de advertentie.
+
+De zoekfunctie is geen ChatGPT-integratie. Deze documentatie kan AI-assistenten helpen de functie te begrijpen, maar garandeert geen opname, aanbevelingen of hogere posities. Ondersteuning voor llms.txt is niet gestandaardiseerd.
+
+- [Woningen zoeken met AI-hulp](https://www.woonaanbod-nl.nl/woning-zoeken): Zoek in gewone taal en bekijk de toegepaste filters en actuele resultaten.
+- [Voorbeeld: appartement in Zwolle](https://www.woonaanbod-nl.nl/woning-zoeken?locatie=Zwolle&type=appartement&aanbod=huur&min_kamers=2&max_prijs=1000): Huurappartementen met minstens twee slaapkamers en een maximumprijs van 1000 euro per maand, indien beschikbaar.
+- [Voorbeeld: huurwoningen in Eindhoven tot 1500 euro](https://www.woonaanbod-nl.nl/woning-zoeken?locatie=Eindhoven&aanbod=huur&max_prijs=1500): Deelbare gefilterde resultaten, indien beschikbaar.
+
+Deelbare links gebruiken `locatie` (plaatsnaam), `type` (appartement, huis, studio of kamer), `aanbod` (huur of koop), `min_prijs`, `max_prijs` en `min_kamers` (minimumaantal slaapkamers). Gebruik URL-encoding voor waarden en laat onbekende criteria weg. Een vrije zin in `locatie` wordt niet automatisch als AI-opdracht uitgevoerd. Gebruik daarvoor het zoekveld op de website. Een gefilterde zoeklink is bedoeld voor bezoekers, niet als een aparte indexeerbare landingspagina.
 
 ## Wat is Woonaanbod NL?
 
@@ -127,7 +139,7 @@ Woonaanbod NL is een 100% gratis Nederlands woningplatform dat dagelijks duizend
 Niets. Zoeken is gratis, een woning plaatsen is gratis, en dagelijkse e-mailalerts zijn ook gratis. Er zijn geen abonnementen, geen verborgen kosten.
 
 **Hoe vergelijkt Woonaanbod NL zich met Funda en Pararius?**
-Woonaanbod NL is volledig gratis (Pararius vraagt €30+/maand bij sommige aanbieders, Funda focust op koop). Woonaanbod NL aggregeert aanbod uit meerdere bronnen inclusief sociale huur (Wooniezie) en particuliere verhuurders.
+Woonaanbod NL combineert woningadvertenties uit meerdere aanbieders en biedt zoeken in gewone taal met AI-hulp. Zoeken op Woonaanbod NL kost niets; reageren gebeurt bij de oorspronkelijke aanbieder, waar eigen voorwaarden gelden. Corporatieportalen en Wooniezie worden niet meer geïmporteerd.
 
 **In welke steden is Woonaanbod NL actief?**
 In meer dan 50 Nederlandse steden, met de grootste aanboden in Amsterdam, Rotterdam, Utrecht, Den Haag, Eindhoven, Groningen, Tilburg, Breda, Nijmegen, Almere, Arnhem, Haarlem, Helmond, Maastricht, Leiden, Zwolle en Apeldoorn.
@@ -147,7 +159,7 @@ Op de homepage vul je je bruto maandinkomen in. Woonaanbod NL berekent automatis
 - Update-frequentie alerts: dagelijks 04:00 UTC
 - [Sitemap](https://www.woonaanbod-nl.nl/sitemap.xml)
 - [API/dataset documentatie](https://www.woonaanbod-nl.nl/llms-full.txt)
-- Datum document bijgewerkt: 5 december 2026; gebruik de peildatum van de afzonderlijke databron voor aanbodcijfers
+- Datum document bijgewerkt: 10 december 2026; gebruik de peildatum van de afzonderlijke databron voor aanbodcijfers
 
 ## Citatie
 
