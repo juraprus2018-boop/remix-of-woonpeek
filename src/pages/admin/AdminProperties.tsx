@@ -259,7 +259,6 @@ const AdminProperties = () => {
                   <SelectItem value="all">Alle bronnen</SelectItem>
                   <SelectItem value="user">Gebruikers</SelectItem>
                   <SelectItem value="Huurwoningen.nl">Huurwoningen.nl</SelectItem>
-                  <SelectItem value="Wooniezie">Wooniezie</SelectItem>
                 </SelectContent>
               </Select>
               <Select value={statusFilter} onValueChange={(v) => { setStatusFilter(v); setCurrentPage(0); }}>

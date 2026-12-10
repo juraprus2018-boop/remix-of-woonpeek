@@ -20,6 +20,19 @@ const rental = (id: string, overrides: Partial<CrawlableRental> = {}): Crawlable
 });
 
 describe("sitemap generation", () => {
+  it("omits retired corporation details even when marked active", () => {
+    const files = createPropertySitemaps([
+      rental("corporation", { source_site: "Wooniezie" }),
+      rental("affiliate", { source_site: "Huurzone.nl" }),
+    ]);
+    expect(files[0]?.urlCount).toBe(1);
+    expect(files[0]?.xml).toContain("straat-affiliate");
+    expect(files[0]?.xml).not.toContain("straat-corporation");
+  });
+  it("does not qualify a city using retired corporation supply", () => {
+    const rows = Array.from({ length: 6 }, (_, i) => rental(String(i), { source_site: "Thuiskompas" }));
+    expect(createCitySitemaps(rows).reduce((count, file) => count + file.urlCount, 0)).toBe(0);
+  });
   it("groups active properties by canonical city and omits non-page-specific lastmod values", () => {
     const files = createPropertySitemaps([
       rental("1", { city: "'s-Gravenhage" }),

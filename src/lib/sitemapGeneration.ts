@@ -1,3 +1,4 @@
+import { isRetiredPortalSource, withoutRetiredPortals } from "./retiredPortals";
 import { pageSlug, planCrawlablePages, type CrawlableRental } from "./searchSeoHtml";
 import { propertyUrl } from "./propertyUrl";
 import { cityToSlug, citySlugToName } from "./cities";
@@ -46,7 +47,7 @@ const chunks = <T,>(items: T[], size: number) => Array.from(
 export function createPropertySitemaps(rows: CrawlableRental[]): SitemapFile[] {
   const cities = new Map<string, Set<string>>();
   for (const row of rows) {
-    if (row.status !== "actief" || !row.city?.trim()) continue;
+    if (isRetiredPortalSource(row.source_site) || row.status !== "actief" || !row.city?.trim()) continue;
     const city = pageSlug(row.city);
     if (!city) continue;
     const url = propertyUrl({ ...row, city }, SITEMAP_BASE_URL);
@@ -67,6 +68,7 @@ export function createPropertySitemaps(rows: CrawlableRental[]): SitemapFile[] {
 
 /** Only current rental hubs and filters with enough real supply; legacy city templates stay out. */
 export function createCitySitemaps(rows: CrawlableRental[]): SitemapFile[] {
+  rows = withoutRetiredPortals(rows);
   const paths = planCrawlablePages(rows, 760).map((page) =>
     `${SITEMAP_BASE_URL}/huurwoningen/${page.city.slug}${page.filter ? `/${page.filter.slug}` : ""}`,
   );

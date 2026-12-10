@@ -102,3 +102,8 @@
 - [x] Taalmetadata, interne links, internationale sitemap en LLM-bestanden aansluiten, bestaande vertaal-noindex behouden.
 - [x] Tests, server-HTML, desktop/mobiel en affiliate-doorklik controleren; opslaan zonder publicatie.
 - [ ] Internationale pagina’s op het eigen domein en volledige productie-sitemap controleren: wacht op publicatie; bestaande gekopieerde sitemap-pages.xml bevat nog oude taalalternatieven.
+
+# Corporatieportalen verwijderen, 10 december 2026
+- [x] Corporatieaanbod inactief gemaakt, tien scrapers uitgezet en beide importtaken plus functies verwijderd.
+- [x] Portaalpagina’s en woningen uitgesloten uit sitemap; oude NL/EN/DE/FR URLs krijgen 301 naar actueel stadsaanbod.
+- [x] Beheerbediening verwijderd; nul actief corporatieaanbod en vijf echte HTTP 301-voorbeelden plus browserbestemming gecontroleerd.

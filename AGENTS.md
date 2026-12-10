@@ -53,3 +53,5 @@
 - Overview card CTAs reuse their enclosing canonical detail link instead of opening affiliate popups, so visitors review the listing before responding on the detail page.
 
 - International editorial routes use internationalContent for their catalog, explicit content language and self-canonical heads; original prefixed translations retain Dutch-only crawl policy. International city queries and their sitemap use exact municipal aliases and six active rentals, so publishing never promotes thin or mismatched selections.
+
+- Retired portal sources share retiredPortals for HTTP 301 targets and sitemap exclusions; import endpoints and schedules are removed while property rows stay inactive, preserving historical links without restoring obsolete supply.

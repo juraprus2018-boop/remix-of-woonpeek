@@ -1,6 +1,9 @@
-import { createFileRoute } from "@tanstack/react-router";
-import PortalGuide from "@/pages/PortalGuide";
+import { createFileRoute, redirect } from "@tanstack/react-router";
+import { retiredPortalPageTarget } from "@/lib/retiredPortals";
 
 export const Route = createFileRoute("/fr/woningnet/")({
-  component: PortalGuide,
+  beforeLoad: () => {
+    const target = retiredPortalPageTarget("/fr/woningnet/");
+    if (target) throw redirect({ href: target, statusCode: 301 });
+  },
 });

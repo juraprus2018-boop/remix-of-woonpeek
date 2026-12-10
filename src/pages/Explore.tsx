@@ -22,7 +22,6 @@ import { useIsMobile } from "@/hooks/use-mobile";
 type ListingType = "huur" | "koop";
 
 const SOURCE_SITE_LABELS: Record<string, string> = {
-  wooniezie: "Wooniezie",
   kamernet: "Kamernet",
   pararius: "Pararius",
   "huurwoningen.nl": "Huurwoningen.nl",

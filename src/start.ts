@@ -1,6 +1,15 @@
+import { getRequest } from "@tanstack/react-start/server";
+import { retiredPortalPageTarget } from "./lib/retiredPortals";
 import { createStart, createCsrfMiddleware, createMiddleware } from "@tanstack/react-start";
 
 import { renderErrorPage } from "./lib/error-page";
+
+// Return a real HTTP redirect before SSR or route matching, including slash/locale variants.
+const retiredPortalMiddleware = createMiddleware().server(async ({ next }) => {
+  const target = retiredPortalPageTarget(new URL(getRequest().url).pathname);
+  if (target) return new Response(null, { status: 301, headers: { Location: target } });
+  return next();
+});
 
 const errorMiddleware = createMiddleware().server(async ({ next }) => {
   try {
@@ -31,5 +40,5 @@ const csrfMiddleware = createCsrfMiddleware({
 // user-managed Supabase project is connected, no middleware here sets Authorization, and the
 // project did not intentionally replace it.
 export const startInstance = createStart(() => ({
-  requestMiddleware: [errorMiddleware, csrfMiddleware],
+  requestMiddleware: [errorMiddleware, retiredPortalMiddleware, csrfMiddleware],
 }));

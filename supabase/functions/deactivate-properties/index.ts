@@ -10,8 +10,6 @@ const corsHeaders = {
 
 const DAISYCON_TOKEN_URL = "https://login.daisycon.com/oauth/access-token";
 const DAISYCON_CLI_REDIRECT = "https://login.daisycon.com/oauth/cli";
-const WOONIEZIE_API_RENT = "https://www.wooniezie.nl/portal/object/frontend/getallobjects/format/json?configurationKey=rent";
-const WOONIEZIE_BASE = "https://www.wooniezie.nl";
 
 async function postDaisyconToken(payload: Record<string, string | undefined>) {
   const requestPayload = {
@@ -319,69 +317,6 @@ Deno.serve(async (req) => {
       const msg = e instanceof Error ? e.message : "Unknown error";
       console.error("Daisycon deactivation error:", msg);
       details.push({ source: "Daisycon", deactivated: 0, error: msg });
-    }
-
-    // ─── 2. Wooniezie deactivation ───
-    try {
-      const resp = await fetch(WOONIEZIE_API_RENT, { headers: { Accept: "application/json" } });
-      if (!resp.ok) {
-        await resp.text();
-        details.push({ source: "Wooniezie", deactivated: 0, error: `API error: ${resp.status}` });
-      } else {
-        const data = await resp.json();
-        const items: any[] = data.result || [];
-        const activeSourceUrls = new Set<string>();
-
-        for (const item of items) {
-          if (item.isGepubliceerd) {
-            activeSourceUrls.add(`${WOONIEZIE_BASE}/aanbod/nu-te-huur/te-huur/details?dwellingID=${item.id}`);
-          }
-        }
-
-        console.log(`Wooniezie: ${activeSourceUrls.size} active URLs from ${items.length} listings`);
-
-        let wooniezieDeactivated = 0;
-        const pageSize = 1000;
-        let from = 0;
-
-        while (true) {
-          const { data: existingProps, error: fetchErr } = await supabase
-            .from("properties")
-            .select("id, source_url")
-            .eq("source_site", "Wooniezie")
-            .eq("status", "actief")
-            .range(from, from + pageSize - 1);
-
-          if (fetchErr || !existingProps || existingProps.length === 0) break;
-
-          const idsToDeactivate: string[] = [];
-          for (const prop of existingProps) {
-            if (prop.source_url && !activeSourceUrls.has(prop.source_url)) {
-              idsToDeactivate.push(prop.id);
-            }
-          }
-
-          for (let i = 0; i < idsToDeactivate.length; i += 100) {
-            const batch = idsToDeactivate.slice(i, i + 100);
-            await supabase
-              .from("properties")
-              .update({ status: "inactief", updated_at: new Date().toISOString() })
-              .in("id", batch);
-            wooniezieDeactivated += batch.length;
-          }
-
-          if (existingProps.length < pageSize) break;
-          from += pageSize;
-        }
-
-        totalDeactivated += wooniezieDeactivated;
-        details.push({ source: "Wooniezie", deactivated: wooniezieDeactivated });
-        console.log(`Wooniezie: ${wooniezieDeactivated} properties deactivated`);
-      }
-    } catch (e) {
-      const msg = e instanceof Error ? e.message : "Unknown error";
-      console.error("Wooniezie deactivation error:", msg);
-      details.push({ source: "Wooniezie", deactivated: 0, error: msg });
     }
 
     // ─── 3. Fix stuck import jobs ───

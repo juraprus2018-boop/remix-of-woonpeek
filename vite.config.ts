@@ -6,6 +6,7 @@
 // Never set ssr.external or resolve.external: the Worker has no runtime module resolution, so
 // the build fails. Never add compression (compressPublicAssets, vite-plugin-compression):
 // hosting already compresses at the edge.
+import { withoutRetiredPortals, removeRetiredPortalSitemapEntries } from "./src/lib/retiredPortals";
 import fs from "node:fs";
 import path from "node:path";
 import { loadEnv, type Plugin } from "vite";
@@ -47,18 +48,21 @@ function sitemapGeneratorPlugin(): Plugin {
       if (!url || !key) throw new Error("Sitemap generation requires public backend credentials");
       const rows: CrawlableRental[] = [];
       for (let offset = 0; ; offset += 1000) {
-        const query = new URLSearchParams({ select: "id,city,status,listing_type,property_type,price,surface_area,neighborhood,postal_code,latitude,longitude,created_at,title,address_slug,slug", status: "eq.actief", order: "id.asc", offset: String(offset), limit: "1000" });
+        const query = new URLSearchParams({ select: "id,city,status,listing_type,property_type,price,surface_area,neighborhood,postal_code,latitude,longitude,created_at,title,address_slug,slug,source_site", status: "eq.actief", order: "id.asc", offset: String(offset), limit: "1000" });
         const res = await fetch(`${url}/rest/v1/properties?${query}`, { headers: { apikey: key, Authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(30000) });
         if (!res.ok) throw new Error(`Sitemap property snapshot failed (${res.status}) at offset ${offset}`);
         const batch = (await res.json()) as unknown;
         if (!Array.isArray(batch)) throw new Error(`Sitemap property snapshot returned invalid data at offset ${offset}`);
-        rows.push(...batch as CrawlableRental[]);
+        rows.push(...withoutRetiredPortals(batch as CrawlableRental[]));
         if (batch.length < 1000) break;
       }
 
       for (const stale of fs.readdirSync(CLIENT_DIR).filter((file) => /^sitemap-woningen-.+\.xml$/.test(file))) {
         fs.rmSync(path.join(CLIENT_DIR, stale));
       }
+      // The pages sitemap is copied from public: strip retired portal entries in dist too.
+      const pagesFile = path.join(CLIENT_DIR, "sitemap-pages.xml");
+      if (fs.existsSync(pagesFile)) fs.writeFileSync(pagesFile, removeRetiredPortalSitemapEntries(fs.readFileSync(pagesFile, "utf8")));
       const propertyFiles = createPropertySitemaps(rows);
       const cityFiles = createCitySitemaps(rows);
       const internationalFile = createInternationalSitemap(rows);

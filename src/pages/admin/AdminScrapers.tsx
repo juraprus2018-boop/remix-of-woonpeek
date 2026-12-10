@@ -27,10 +27,6 @@ import {
   useDaisyconPrograms,
   useUpdateDaisyconFeed,
   useUploadFeedLogo,
-  useRunWooniezieImport,
-  useWooniezieStats,
-  useRunZigPortalImport,
-  useZigPortalStats,
 
   useActiveImportJob,
 } from "@/hooks/useAdmin";
@@ -49,7 +45,6 @@ import {
   Pencil,
   Upload,
   Image,
-  Globe,
 } from "lucide-react";
 import { toast } from "sonner";
 import { formatDistanceToNow } from "date-fns";
@@ -67,17 +62,6 @@ const AdminDaisycon = () => {
   const uploadLogo = useUploadFeedLogo();
   const { data: programsData, refetch: fetchPrograms, isLoading: programsLoading, isFetching: programsFetching } = useDaisyconPrograms();
   const importJob = useActiveImportJob();
-
-  // Wooniezie
-  const wooniezieImport = useRunWooniezieImport();
-  const { data: wooniezieStats } = useWooniezieStats();
-  const [wooniezieIncludeKoop, setWooniezieIncludeKoop] = useState(false);
-
-  // Woonmatch portalen
-  const zigImport = useRunZigPortalImport();
-  const { data: zigStats } = useZigPortalStats();
-  const [zigIncludeKoop, setZigIncludeKoop] = useState(false);
-
 
   const [showAddFeed, setShowAddFeed] = useState(false);
   const [showConnect, setShowConnect] = useState(false);
@@ -280,154 +264,6 @@ const AdminDaisycon = () => {
             </CardContent>
           </Card>
         )}
-
-        {/* Wooniezie Scraper */}
-        <Card>
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <div>
-                <CardTitle className="flex items-center gap-2">
-                  <Globe className="h-5 w-5" />
-                  Wooniezie Scraper
-                </CardTitle>
-                <CardDescription>
-                  Importeer sociale huurwoningen uit de regio Eindhoven-Helmond
-                </CardDescription>
-              </div>
-              <Badge className="gap-1">
-                <CheckCircle2 className="h-3 w-3" />
-                Actief
-              </Badge>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="space-y-1 text-sm text-muted-foreground">
-                <p>Woningen op platform: <span className="font-medium text-foreground">{wooniezieStats?.totalProperties ?? "..."}</span></p>
-                {wooniezieStats?.lastRun && (
-                  <p>Laatste import: {formatDistanceToNow(new Date(wooniezieStats.lastRun), { addSuffix: true, locale: nl })}
-                    {wooniezieStats.lastStatus && (
-                      <Badge variant={wooniezieStats.lastStatus === "success" ? "default" : "secondary"} className="ml-2 text-xs">
-                        {wooniezieStats.lastStatus}
-                      </Badge>
-                    )}
-                  </p>
-                )}
-              </div>
-              <div className="flex items-center gap-3">
-                <div className="flex items-center gap-2">
-                  <Checkbox
-                    id="include-koop"
-                    checked={wooniezieIncludeKoop}
-                    onCheckedChange={(c) => setWooniezieIncludeKoop(c === true)}
-                  />
-                  <Label htmlFor="include-koop" className="text-sm">Incl. koopwoningen</Label>
-                </div>
-                <Button
-                  onClick={async () => {
-                    try {
-                      toast.info("Wooniezie import gestart...");
-                      const result = await wooniezieImport.mutateAsync(wooniezieIncludeKoop);
-                      toast.success(`Wooniezie: ${result.imported} nieuw, ${result.skipped} overgeslagen`);
-                    } catch (e) {
-                      toast.error("Wooniezie import mislukt: " + (e instanceof Error ? e.message : "onbekend"));
-                    }
-                  }}
-                  disabled={wooniezieImport.isPending}
-                  className="gap-2"
-                >
-                  {wooniezieImport.isPending ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <Play className="h-4 w-4" />
-                  )}
-                  Importeer nu
-                </Button>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Zig/Woonmatch portals (zelfde platform als Wooniezie) */}
-        <Card>
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <div>
-                <CardTitle className="flex items-center gap-2">
-                  <Globe className="h-5 w-5" />
-                  Woonmatch portalen
-                </CardTitle>
-                <CardDescription>
-                  {zigStats?.length ?? 10} corporatieportalen op hetzelfde platform als Wooniezie
-                </CardDescription>
-              </div>
-              <Button
-                onClick={async () => {
-                  try {
-                    toast.info("Import van alle portalen gestart...");
-                    const result = await zigImport.mutateAsync({ includeKoop: zigIncludeKoop });
-                    toast.success(`${result.imported} nieuw, ${result.updated} heractiveerd, ${result.skipped} overgeslagen`);
-                  } catch (e) {
-                    toast.error("Import mislukt: " + (e instanceof Error ? e.message : "onbekend"));
-                  }
-                }}
-                disabled={zigImport.isPending}
-                className="gap-2"
-              >
-                {zigImport.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}
-                Alles importeren
-              </Button>
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <div className="flex items-center gap-2">
-              <Checkbox
-                id="zig-include-koop"
-                checked={zigIncludeKoop}
-                onCheckedChange={(c) => setZigIncludeKoop(c === true)}
-              />
-              <Label htmlFor="zig-include-koop" className="text-sm">Incl. koopwoningen</Label>
-            </div>
-            <div className="divide-y rounded-md border">
-              {(zigStats ?? []).map((portal) => (
-                <div key={portal.key} className="flex flex-col gap-2 p-3 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="space-y-0.5 text-sm">
-                    <p className="font-medium">{portal.name}</p>
-                    <p className="text-muted-foreground">
-                      {portal.active} actieve woningen
-                      {portal.lastRun && (
-                        <> · {formatDistanceToNow(new Date(portal.lastRun), { addSuffix: true, locale: nl })}</>
-                      )}
-                      {portal.lastStatus && (
-                        <Badge variant={portal.lastStatus === "success" ? "default" : "secondary"} className="ml-2 text-xs">
-                          {portal.lastStatus}
-                        </Badge>
-                      )}
-                    </p>
-                  </div>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={zigImport.isPending}
-                    onClick={async () => {
-                      try {
-                        toast.info(`${portal.name} import gestart...`);
-                        const result = await zigImport.mutateAsync({ portal: portal.key, includeKoop: zigIncludeKoop });
-                        toast.success(`${portal.name}: ${result.imported} nieuw, ${result.skipped} overgeslagen`);
-                      } catch (e) {
-                        toast.error(`${portal.name} mislukt: ` + (e instanceof Error ? e.message : "onbekend"));
-                      }
-                    }}
-                  >
-                    Importeer
-                  </Button>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-
-
 
         {/* Connection Status */}
         <Card>
