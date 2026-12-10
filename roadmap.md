@@ -1,4 +1,9 @@
 # Bezoekers en zoeken, 9 november 2026
+## Groeiacties, 10 december 2026
+- [x] Google-zoekgegevens lezen via de enige beschikbare koppeling en uitsluitend gelijke beschikbare perioden vergelijken.
+- [x] Woningalerts beoordelen met actuele abonnementen, geplande uitvoering en echte verzendregistraties.
+- [ ] Drie Facebookconcepten met getagde stadslinks en correctieverzoek voor Leiden voorbereiden, links controleren en marketingplan bijwerken.
+- [ ] Advertentievoorstel: wacht op gerealiseerde affiliateopbrengst, kosten en maximaal verliesbudget; geen betaalde campagne starten.
 ## Websitefuncties verwijderen, 10 december 2026
 - [x] Gevraagde beheeronderdelen en openbare reacties/berichten verwijderen, affiliateknoppen behouden.
 - [x] Makelaarspagina’s, aanmelding en claims stoppen; links en sitemaps opschonen.
