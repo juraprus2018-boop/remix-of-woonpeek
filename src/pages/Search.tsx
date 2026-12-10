@@ -3,10 +3,9 @@ import { useSearchParams } from "@/lib/router-compat";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import PropertyCard from "@/components/properties/PropertyCard";
-import WoonmatchSetup from "@/components/search/WoonmatchSetup";
-import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import SEOHead from "@/components/seo/SEOHead";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { infinitePropertiesOptions, searchCityNamesOptions, useFilterFacets, useMapProperties } from "@/hooks/useProperties";
 import { Search, SlidersHorizontal, List, Map as MapIcon, Loader2, Share2, Check } from "lucide-react";
@@ -21,12 +20,9 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import SearchFilters, { type SearchFilterValues } from "@/components/search/SearchFilters";
-import SearchAlertCTA from "@/components/alerts/SearchAlertCTA";
 import IncomeBanner from "@/components/search/IncomeBanner";
 import CommuteFilter, { type CommuteValue } from "@/components/search/CommuteFilter";
 import { useCommuteFilter } from "@/hooks/useCommuteFilter";
-import AdSlot from "@/components/ads/AdSlot";
-import HuurzoneTip from "@/components/ads/HuurzoneTip";
 import { toast } from "@/hooks/use-toast";
 import { useTranslation } from "react-i18next";
 import { writeSearchBudget } from "@/lib/searchBudget";
@@ -130,21 +126,6 @@ const SearchPage = () => {
   const properties = data?.pages.flatMap(p => p.properties) || [];
   const totalCount = data?.pages[0]?.totalCount || 0;
 
-  const newest = useMemo(() => {
-    const dates = properties
-      .map((p: any) => (p.created_at ? new Date(p.created_at) : null))
-      .filter((d): d is Date => !!d && !isNaN(d.getTime()));
-    if (!dates.length) return null;
-    const latest = new Date(Math.max(...dates.map((d) => d.getTime())));
-    const days = Math.floor((Date.now() - latest.getTime()) / 86400000);
-    const relative =
-      days <= 0 ? "vandaag toegevoegd" : days === 1 ? "1 dag geleden toegevoegd" : `${days} dagen geleden toegevoegd`;
-    return {
-      date: latest.toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric" }),
-      relative,
-    };
-  }, [properties]);
-
   // Infinite scroll observer
   const loadMoreRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -235,17 +216,6 @@ const SearchPage = () => {
       <SEOHead title={seoTitle} description={seoDescription} canonical="/woning-zoeken" noindex={searchParams.size > 0} />
       <Header />
       <main className="flex-1">
-        <div className="container pt-4">
-          <Breadcrumbs
-            items={[
-              { label: "Home", href: "/" },
-              { label: "Zoeken" },
-              ...(debouncedCity ? [{ label: debouncedCity }] : []),
-            ]}
-          />
-        </div>
-
-
         {/* Search Header */}
         <div className="border-b bg-card">
           <div className="container py-4">
@@ -254,6 +224,16 @@ const SearchPage = () => {
                 <h1 className="font-display text-xl font-bold text-foreground sm:text-2xl">
                   {seoTitle.replace(/\s*\|\s*Woonaanbod NL\s*$/i, "")}
                 </h1>
+              </div>
+              <div className="relative md:hidden">
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  aria-label={t("filters.location")}
+                  placeholder={t("filters.locationPlaceholder")}
+                  value={filters.city}
+                  onChange={(event) => handleFilterChange({ ...filters, city: event.target.value })}
+                  className="pl-10"
+                />
               </div>
               <div className="flex items-center gap-2">
                 {/* Mobile filter button */}
@@ -275,7 +255,7 @@ const SearchPage = () => {
                       <SheetDescription>Verfijn je zoekopdracht</SheetDescription>
                     </SheetHeader>
                     <div className="mt-6">
-                      <SearchFilters filters={filters} onChange={handleFilterChange} onClear={clearFilters} facets={facets} />
+                      <SearchFilters filters={filters} onChange={handleFilterChange} onClear={clearFilters} facets={facets} hideLocation />
                       <div className="mt-6">
                         <CommuteFilter value={commute} onChange={setCommute} />
                       </div>
@@ -355,34 +335,11 @@ const SearchPage = () => {
 
             {/* Results */}
             <div className="min-w-0 flex-1">
-              <div className="mb-4">
-                <HuurzoneTip
-                  title="Op zoek naar een huurwoning?"
-                  text="Bekijk ook het huurwoningaanbod bij onze partner Huurzone."
-                  buttonText="Bekijk huurwoningen bij Huurzone"
-                />
-              </div>
-              <div className="mb-4 rounded-2xl border bg-card p-4">
-                <p className="font-display text-lg font-semibold text-foreground">
-                  {isLoading
-                    ? "Aanbod laden..."
-                    : `Gevonden: ${totalCount} ${totalCount === 1 ? "woning" : "woningen"}${debouncedCity ? ` in ${debouncedCity}` : " in Nederland"}`}
-                </p>
-                {!isLoading && newest && (
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    Recent toegevoegde woning: {newest.date} ({newest.relative})
-                  </p>
-                )}
-              </div>
-              <SearchAlertCTA
-                className="mb-4"
-                city={searchCity || undefined}
-                listingType={filters.listingType || undefined}
-                propertyType={filters.propertyType || undefined}
-                maxPrice={effectiveMaxPrice}
-                minRooms={filters.minBedrooms}
-                source="search"
-              />
+              <p className="mb-4 text-sm font-medium text-muted-foreground" aria-live="polite">
+                {isLoading
+                  ? "Aanbod laden..."
+                  : `${totalCount} ${totalCount === 1 ? "woning" : "woningen"}${debouncedCity ? ` in ${debouncedCity}` : " gevonden"}`}
+              </p>
 
               <IncomeBanner
                 grossIncome={filters.grossIncome}
@@ -407,7 +364,6 @@ const SearchPage = () => {
                   </Button>
                 </div>
               )}
-              <div className="mb-5"><WoonmatchSetup /></div>
               <div aria-busy={isRefreshing} className={isRefreshing ? "opacity-60 transition-opacity" : "transition-opacity"}>
               {isLoading ? (
                 <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -429,8 +385,8 @@ const SearchPage = () => {
               ) : visibleListProperties && visibleListProperties.length > 0 ? (
               viewMode === "list" ? (
                   <>
-                    <div className="property-grid property-ad-grid">
-                      {visibleListProperties.map((property, index) => (
+                    <div className="property-grid">
+                      {visibleListProperties.map((property) => (
                         <div key={property.id} className="contents">
                           <PropertyCard
                             property={property}
@@ -438,7 +394,6 @@ const SearchPage = () => {
                           />
                         </div>
                       ))}
-                      {visibleListProperties.length >= 6 && <AdSlot slotKey="search_page" advertiser="Huurzone.nl" className="property-grid-ad my-2" />}
                     </div>
                     {/* Infinite scroll trigger */}
                     <div ref={loadMoreRef} className="flex justify-center py-8">
