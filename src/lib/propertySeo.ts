@@ -1,3 +1,4 @@
+import { fitSeoTitle } from "./seoTitle";
 import type { Database } from "@/integrations/supabase/types";
 import { normalizePropertyDetail } from "@/lib/propertyDetailData";
 import { propertyFacts } from "@/lib/propertyFacts";
@@ -25,7 +26,7 @@ export function propertySeo(raw: Property) {
   const streetLine = facts.address;
   const placeLabel = streetLine ? `${streetLine}${property.city ? `, ${property.city}` : ""}` : cityLabel;
 
-  const title = `${placeLabel}: ${facts.propertyType} ${listingLabel}${property.price === null ? "" : ` (${priceFormatted})`} | Woonaanbod NL`;
+  const title = fitSeoTitle(`${placeLabel}: ${facts.propertyType} ${listingLabel}${property.price === null ? "" : ` (${priceFormatted})`}`);
   const description = `${facts.typeLabel} ${listingLabel} aan ${placeLabel}.${bedroomsLabel ? ` ${bedroomsLabel}` : ""}${surfaceLabel ? ` • ${surfaceLabel}` : ""} • ${priceFormatted}${perMonth}. Bekijk foto's, kenmerken, de buurt en reageer direct.`;
   const canonicalPath = propertyPath(property);
   const image = property.images?.[0];

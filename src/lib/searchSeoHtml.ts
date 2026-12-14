@@ -1,3 +1,4 @@
+import { fitSeoTitle } from "./seoTitle";
 import { calculateCityRentalStats, type RentalObservation } from "./cityRentalStats";
 import { cityLocalContext } from "./cityLocalContext";
 import { pageSlug } from "./citySlug";
@@ -59,7 +60,7 @@ export function citySeoContent(rows: CrawlableRental[], snapshot: string, city: 
   const heading = filter ? `${filter.label.startsWith("Huurwoningen") ? filter.label : `${filter.label} te huur`} in ${city.name}` : `Huurwoningen in ${city.name}`;
   const price = stats.averagePrice === null ? "" : `, gem. € ${Math.round(stats.averagePrice).toLocaleString("nl-NL")}`;
   const month = new Date(snapshot).toLocaleDateString("nl-NL", { month: "long", year: "numeric", timeZone: "Europe/Amsterdam" });
-  const title = `${heading}: ${stats.total} te huur${price} (${month}) | Woonaanbod NL`;
+  const title = fitSeoTitle(`${heading}: ${stats.total} te huur${price} (${month})`);
   const description = `Bekijk ${stats.total} actieve huuradvertenties in ${city.name}. Vergelijk huurprijzen, kamers en appartementen, met actuele aanbodcijfers en lokale informatie.`;
   const selected = [...rentals].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at)).slice(0, 24);
   const href = (p: CrawlableRental) => `/huurwoning/${pageSlug(p.city) || city.slug}/${encodeURIComponent(p.address_slug || p.slug || p.id)}`;

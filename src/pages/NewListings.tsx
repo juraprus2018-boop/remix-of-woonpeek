@@ -100,7 +100,7 @@ const NewListings = () => {
   const totalCount = data?.totalCount ?? 0;
   const totalPages = Math.max(Math.ceil(totalCount / pageSize), 1);
 
-  const title = t("meta.newTodayTitle", { count: totalCount });
+  const title = totalCount > 0 ? t("meta.newTodayTitle", { count: totalCount }) : "Nieuwe huurwoningen van vandaag | Woonaanbod NL";
   const description = t("meta.newTodayDesc", { count: totalCount, date: dateLabel });
   const canonical = "/vandaag";
 
