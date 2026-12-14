@@ -1,0 +1,1 @@
+- Jobs that publish public pages (imports, blog, press) report them through _shared/indexNow.ts as each batch is saved, so time-limited runs still notify Bing.
