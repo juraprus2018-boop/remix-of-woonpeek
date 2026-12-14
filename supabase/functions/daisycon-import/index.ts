@@ -729,6 +729,8 @@ Deno.serve(async (req) => {
               }
             }
           }
+          // Submit right away so an import cut short by time limits still reports its new pages.
+          if (indexNowUrls.length > 0) await submitToIndexNow(indexNowUrls.splice(0));
 
           // Update job progress periodically
           if (jobId && i % 500 === 0) {
