@@ -1,3 +1,4 @@
+import { submitToIndexNow } from "../_shared/indexNow.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
 import { propertyUrl } from "../_shared/propertyUrl.ts";
 import { requireAdmin } from "../_shared/auth.ts";
@@ -15,7 +16,6 @@ const DAISYCON_CLI_REDIRECT = "https://login.daisycon.com/oauth/cli";
 const SYSTEM_USER_ID = "dbf1773b-5120-458f-8719-590b9fa4c787";
 
 const SITE_URL = "https://www.woonaanbod-nl.nl";
-const INDEXNOW_KEY = "b8f3e2a1d4c5f6e7a9b0c1d2e3f4a5b6";
 
 async function postDaisyconToken(payload: Record<string, string | undefined>) {
   const requestPayload = {
@@ -41,25 +41,6 @@ async function postDaisyconToken(payload: Record<string, string | undefined>) {
   return response;
 }
 
-async function submitToIndexNow(urls: string[]) {
-  if (urls.length === 0) return;
-  try {
-    const body = {
-      host: "www.woonaanbod-nl.nl",
-      key: INDEXNOW_KEY,
-      keyLocation: `${SITE_URL}/${INDEXNOW_KEY}.txt`,
-      urlList: urls.slice(0, 10000),
-    };
-    const resp = await fetch("https://api.indexnow.org/indexnow", {
-      method: "POST",
-      headers: { "Content-Type": "application/json; charset=utf-8" },
-      body: JSON.stringify(body),
-    });
-    console.log(`IndexNow: submitted ${urls.length} URLs, status ${resp.status}`);
-  } catch (e) {
-    console.error("IndexNow submission error:", e);
-  }
-}
 
 async function getValidAccessToken(supabase: any): Promise<string> {
   const { data: tokenRow, error } = await supabase

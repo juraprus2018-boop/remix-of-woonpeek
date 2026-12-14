@@ -3,6 +3,7 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
 import { requireAdmin } from "../_shared/auth.ts";
+import { submitToIndexNow } from "../_shared/indexNow.ts";
 
 const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 const json = (b: unknown, status = 200) =>
@@ -258,6 +259,7 @@ Deno.serve(async (req) => {
     const { data, error } = await supabase.from("press_releases").insert(result.release).select("id, slug").single();
     if (error) throw error;
     await log(kind, "published", result.release.title, data.id);
+    await submitToIndexNow([`https://www.woonaanbod-nl.nl/pers/${data.slug}`, "https://www.woonaanbod-nl.nl/pers"]);
     return json({ ok: true, published: data });
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);

@@ -57,3 +57,5 @@
 - Retired portal sources share retiredPortals for HTTP 301 targets and sitemap exclusions; import endpoints and schedules are removed while property rows stay inactive, preserving historical links without restoring obsolete supply.
 
 - Retired website features share retiredFeatures for server and client redirects and sitemap exclusions; redirect-only routes never import retired screens, and database write privileges stay revoked so hidden registrations cannot still accept submissions.
+
+- Edge jobs that publish public pages (imports, blog, press) report them through _shared/indexNow.ts as soon as each batch is saved, so time-limited runs still notify Bing.

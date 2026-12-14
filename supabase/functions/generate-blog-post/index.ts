@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
 import { requireAdmin } from "../_shared/auth.ts";
+import { submitToIndexNow } from "../_shared/indexNow.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -544,11 +545,13 @@ Zorg dat het artikel actueel aanvoelt, praktische tips bevat, en relevant is voo
           .single();
         if (retryError) throw retryError;
         console.log(`Blog post published with slug: ${slugWithDate}`);
+        await submitToIndexNow([`https://www.woonaanbod-nl.nl/blog/${slugWithDate}`, "https://www.woonaanbod-nl.nl/blog"]);
       } else {
         throw insertError;
       }
     } else {
       console.log(`Blog post published with slug: ${slug}`);
+      await submitToIndexNow([`https://www.woonaanbod-nl.nl/blog/${slug}`, "https://www.woonaanbod-nl.nl/blog"]);
     }
 
     // Step 6: Post to Facebook
