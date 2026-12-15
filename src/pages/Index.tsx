@@ -22,6 +22,7 @@ import { naturalSearchParams } from "@/lib/naturalSearch";
 import NaturalSearchInput from "@/components/search/NaturalSearchInput";
 import { useEffect, useState } from "react";
 import { chooseHomeHighlight } from "@/lib/homeHighlight";
+import { orderProviderListings } from "@/lib/providerOrder";
 import { homePopularCityTiles, HOME_POPULAR_CITY_QUERIES } from "@/lib/homePopularCities";
 import { propertyPath } from "@/lib/propertyUrl";
 import { propertyFacts } from "@/lib/propertyFacts";
@@ -68,19 +69,19 @@ const Index = () => {
     },
     staleTime: 30 * 60 * 1000,
   });
-  const featured = properties?.slice(0, 13) ?? [];
+  const featured = properties?.slice(0, 14) ?? [];
   const [highlightId, setHighlightId] = useState<string | null>(null);
   useEffect(() => {
     let previousId: string | null = null;
     try { previousId = sessionStorage.getItem("home-highlight"); } catch { /* Storage can be disabled. */ }
-    const chosen = chooseHomeHighlight(properties?.slice(0, 13) ?? [], previousId);
+    const chosen = chooseHomeHighlight(properties?.slice(0, 14) ?? [], previousId);
     if (!chosen) return;
     setHighlightId(chosen.id);
     try { sessionStorage.setItem("home-highlight", chosen.id); } catch { /* Random selection still works without storage. */ }
   }, [properties]);
   const highlight = featured.find((p) => p.id === highlightId)
     ?? featured.find((p) => p.images?.[0] && p.status === "actief");
-  const gridItems = featured.filter((p: any) => p.id !== highlight?.id).slice(0, 12);
+  const gridItems = orderProviderListings(featured.filter((p) => p.id !== highlight?.id)).slice(0, 12);
   const [alertEmail, setAlertEmail] = useState("");
   // Populaire steden op de homepage zijn vast: Amsterdam, Eindhoven, Almere en Den Bosch.
   const cityTiles = homePopularCityTiles(homeCityCounts);

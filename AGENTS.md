@@ -17,7 +17,7 @@
 - Agency removal uses an admin-authorized transactional RPC that deactivates associated listings before deleting the agency, preserving property history and the owner's user account.
 - Profile creation runs through an idempotent app-owned auth signup trigger so every registered account appears in profile-based user management without assigning privileges from user metadata.
 
-- Public listing pages use providerPage for filtered per-provider ranges and providerOrder for loaded sets; global provider-priority slots preserve stable id tie-breaks and page-sized reads instead of reordering individual pages.
+- Public lists share alternating global provider slots through providerPage/providerOrder, preserving filters, stable ties and bounded reads; the homepage fetches a spare and reorders after removing its random highlight to keep the grid alternating.
 
 - Explore derives city and source facets from loaded map listings within the viewport or postcode radius, excluding each facet's own selection so users can switch filters without extra nationwide queries.
 - Shared Logo renders the uploaded color or light CDN asset, while favicon and installed-app icons remain local public files, so every placement uses the supplied identity without duplicating artwork.

@@ -1,3 +1,7 @@
+# Herstel woningvolgorde, 15 december 2026
+- [ ] Gedeelde afwisseling herstellen, inclusief homepage-raster na willekeurige uitlichting.
+- [ ] Tests en echte homepage-, zoek- en stadsoverzichten controleren en wijzigingen opslaan.
+
 # Bezoekers en zoeken, 9 november 2026
 ## Alternatieven bij lege zoekresultaten, 10 december 2026
 - [x] Nul-telling verborgen; afstandsgecontroleerde alternatieven binnen circa 30 km met ongewijzigde eisen, ook op kaart, en woonmelding-link.
