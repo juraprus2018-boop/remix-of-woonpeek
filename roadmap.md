@@ -1,6 +1,6 @@
 # Herstel woningvolgorde, 15 december 2026
-- [ ] Gedeelde afwisseling herstellen, inclusief homepage-raster na willekeurige uitlichting.
-- [ ] Tests en echte homepage-, zoek- en stadsoverzichten controleren en wijzigingen opslaan.
+- [x] Gedeelde afwisseling hersteld, inclusief homepage-raster na willekeurige uitlichting.
+- [x] 14 gerichte tests geslaagd; echte homepage (ook herladen), Eindhoven-zoeken en 24 stadskaarten afwisselend zonder duplicaten op 1280px en 411px, geen runtimefouten; build OK. Niet gepubliceerd. Algemene suite: 191 tests slagen, één bestaande routing-suite start niet door pdf.worker-moduletoegang in de testomgeving.
 
 # Bezoekers en zoeken, 9 november 2026
 ## Alternatieven bij lege zoekresultaten, 10 december 2026
