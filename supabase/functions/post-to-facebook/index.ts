@@ -646,11 +646,17 @@ Deno.serve(async (req) => {
   PAGE_ID = ALLOWED_PAGE_ID;
   let igAccountIdFromPages: string | null = null;
   let pageResolved = false;
+  // Bewaar wat Facebook zelf meldt, zodat een verlopen token niet op een verkeerde pagina lijkt.
+  let tokenProblem: { code?: number; subcode?: number; type?: string; message?: string } | null = null;
+  const noteProblem = (err: any) => {
+    if (err && !tokenProblem) tokenProblem = { code: err.code, subcode: err.error_subcode, type: err.type, message: err.message };
+  };
   try {
     const accountsRes = await fetch(
       `${GRAPH_API}/me/accounts?fields=id,name,access_token,instagram_business_account&limit=100&access_token=${PAGE_ACCESS_TOKEN}`
     );
     const accountsData = await accountsRes.json();
+    noteProblem(accountsData?.error);
     const pages: any[] = Array.isArray(accountsData?.data) ? accountsData.data : [];
     if (pages.length > 0) {
       const match = pages.find((p) => p.id === ALLOWED_PAGE_ID);
@@ -662,6 +668,7 @@ Deno.serve(async (req) => {
     } else {
       const meRes = await fetch(`${GRAPH_API}/me?access_token=${PAGE_ACCESS_TOKEN}`);
       const meData = await meRes.json();
+      noteProblem(meData?.error);
       pageResolved = meData?.id === ALLOWED_PAGE_ID;
       if (!pageResolved) console.error(`Token belongs to page ${meData?.id}, not Woonaanbod NL`);
     }
@@ -670,8 +677,11 @@ Deno.serve(async (req) => {
   }
 
   if (!pageResolved) {
+    if (tokenProblem) console.error("Facebook weigert het token:", JSON.stringify(tokenProblem));
     return new Response(
-      JSON.stringify({ error: "Facebook token hoort niet bij de Woonaanbod NL-pagina. Posten gestopt." }),
+      JSON.stringify(tokenProblem
+        ? { error: "Facebook weigert het toegangstoken. Posten gestopt.", reason: "token_rejected", facebook_error: tokenProblem }
+        : { error: "Facebook token hoort niet bij de Woonaanbod NL-pagina. Posten gestopt.", reason: "wrong_page" }),
       { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }
