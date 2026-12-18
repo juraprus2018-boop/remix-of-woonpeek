@@ -819,6 +819,40 @@ export type Database = {
         }
         Relationships: []
       }
+      facebook_daily_posts: {
+        Row: {
+          caption: string
+          city: string | null
+          created_at: string
+          facebook_post_id: string | null
+          instagram_post_id: string | null
+          kind: string
+          post_date: string
+          url: string
+        }
+        ComputedFields: never
+        Insert: {
+          caption: string
+          city?: string | null
+          created_at?: string
+          facebook_post_id?: string | null
+          instagram_post_id?: string | null
+          kind: string
+          post_date: string
+          url: string
+        }
+        Update: {
+          caption?: string
+          city?: string | null
+          created_at?: string
+          facebook_post_id?: string | null
+          instagram_post_id?: string | null
+          kind?: string
+          post_date?: string
+          url?: string
+        }
+        Relationships: []
+      }
       facebook_group_posts: {
         Row: {
           group_id: string
