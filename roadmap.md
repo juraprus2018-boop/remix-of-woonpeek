@@ -1,3 +1,9 @@
+# Facebook-herstel, december 2026
+- [x] Meta-fout 190/460 bevestigd: sessie ongeldig gemaakt na wachtwoord- of veiligheidswijziging. Vernieuwd token geldig voor Woonaanbod NL, veilige paginabeperking behouden.
+- [x] Echte foutmelding toegevoegd, functie live gedeployed; cronjob blijft elke vier uur actief met expliciete timeout van 180 seconden.
+- [x] Eén echte Facebook-fotopost getest: Meta bevestigde post-ID 1254508837756387_122136612609462147. Volledig batchresultaat en volgende geplande run nog niet bevestigd.
+- [ ] Dagelijkse video's: Shotstack weigert Production API key (403); wacht op actieve sleutel, vervangingsformulier geweigerd.
+
 # Herstel woningvolgorde, 15 december 2026
 - [x] Gedeelde afwisseling hersteld, inclusief homepage-raster na willekeurige uitlichting.
 - [x] 14 gerichte tests geslaagd; echte homepage (ook herladen), Eindhoven-zoeken en 24 stadskaarten afwisselend zonder duplicaten op 1280px en 411px, geen runtimefouten; build OK. Niet gepubliceerd. Algemene suite: 191 tests slagen, één bestaande routing-suite start niet door pdf.worker-moduletoegang in de testomgeving.
