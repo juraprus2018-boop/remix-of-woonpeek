@@ -11,6 +11,10 @@ describe("natural language search", () => {
   it("treats a plain city name as a place only", () => {
     expect(parseNaturalSearch("amsterdam", cities)).toMatchObject({ city: "Amsterdam", structured: false });
   });
+  it("reads the common word woning without paid AI extraction", () => {
+    expect(parseNaturalSearch("Ik zoek een woning in Eindhoven met 2 slaapkamers", ["Eindhoven"]))
+      .toMatchObject({ city: "Eindhoven", minBedrooms: 2, remaining: "" });
+  });
   it("does not invent a city", () => {
     expect(parseNaturalSearch("huis te koop tussen 300000 en 400000", cities)).toMatchObject({ listingType: "koop", minPrice: 300000, maxPrice: 400000 });
     expect(parseNaturalSearch("huis te koop tussen 300000 en 400000", cities).city).toBeUndefined();

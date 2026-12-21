@@ -20,7 +20,7 @@ const TYPES: [RegExp, NonNullable<ParsedSearch["propertyType"]>][] = [
 const NUM = "(\\d[\\d.]*(?:,\\d{1,2})?)";
 const toNum = (value: string) => Number(value.replace(/\./g, "").replace(",", "."));
 const escape = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const noise = /\b(ik|wij|we|wil|willen|zoek|zoeken|graag|een|in|rond|bij|omgeving|met|en|voor|van|tot|per|maand|p\/m|euro|eur|i|want|looking|for|an|a|with|monthly|month|please)\b/g;
+const noise = /\b(ik|wij|we|wil|willen|zoek|zoeken|graag|een|woning(?:en)?|in|rond|bij|omgeving|met|en|voor|van|tot|per|maand|p\/m|euro|eur|i|want|looking|for|an|a|with|monthly|month|please)\b/g;
 
 /** Local extraction first: explicit constraints never depend on an AI response. */
 export function parseNaturalSearch(input: string, cities: string[]): ParsedSearch {
@@ -32,7 +32,7 @@ export function parseNaturalSearch(input: string, cities: string[]): ParsedSearc
     return found;
   };
   if (take(/\b(te koop|kopen|koopwoning|koophuis|for sale|buy)\b/)) out.listingType = "koop";
-  else if (take(/\b(te huur|huren|huurwoningen?|for rent|rent)\b/)) out.listingType = "huur";
+  else if (take(/\b(te huur|huren|huurwoning(?:en)?|for rent|rent)\b/)) out.listingType = "huur";
   const rooms = take(new RegExp(`(?:minstens |minimaal |vanaf |at least )?${NUM}\\+?\\s*(?:slaapkamers?|kamers?|bedrooms?|rooms?)\\b`));
   if (rooms?.[1]) out.minBedrooms = toNum(rooms[1]);
   const between = take(new RegExp(`(?:tussen|between)\\s+${NUM}\\s+(?:en|and)\\s+${NUM}`));

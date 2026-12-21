@@ -42,17 +42,24 @@ export default function NaturalSearchInput({ cities, initialValue = "", onSearch
     setError("");
     let parsed = local;
     let unsupported: string[] = [];
+    const useLocalFallback = () => {
+      parsed = local;
+      unsupported = local.remaining ? [local.remaining] : [];
+    };
     if (local.remaining) {
       pending.current = true;
       setBusy(true);
       try {
         const response = await interpret({ data: valid.data });
         if (version.current !== currentVersion) return;
-        if (response.unavailable || !response.parsed) { setError(copy.failed); return; }
-        if (response.parsed.city && !mergeNaturalSearch(local, response.parsed, cities).city) { setError(copy.noCity); return; }
-        parsed = mergeNaturalSearch(local, response.parsed, cities);
-        unsupported = response.unsupported;
-      } catch { setError(copy.failed); return; }
+        if (response.unavailable || !response.parsed) {
+          useLocalFallback();
+        } else {
+          if (response.parsed.city && !mergeNaturalSearch(local, response.parsed, cities).city) { setError(copy.noCity); return; }
+          parsed = mergeNaturalSearch(local, response.parsed, cities);
+          unsupported = response.unsupported;
+        }
+      } catch { useLocalFallback(); }
       finally { pending.current = false; setBusy(false); }
     }
     if (!parsed.city && !parsed.propertyType && parsed.maxPrice === undefined && parsed.minPrice === undefined && !parsed.minBedrooms && !parsed.listingType) { setError(copy.failed); return; }

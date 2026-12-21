@@ -1,3 +1,8 @@
+# Monitoringherstel, 21 december 2026
+- [x] Woningalerts: een expliciet mislukte verzending wordt eenmalig opnieuw geprobeerd met een nieuwe verzend-ID; succesvolle dagelijkse mails blijven gededupliceerd. De alertfunctie is gedeployed zonder echte alertmails te versturen.
+- [x] Zoeken: lokaal herkende plaats, prijs, type en kamers blijven werken als AI niet beschikbaar is; niet-toegepaste wensen blijven zichtbaar. Het gewone woord woning vereist geen AI meer.
+- [x] Vier e-mailtests, 13 gerichte zoektests en vier browsercontroles geslaagd, inclusief afgebroken AI op desktop en mobiel. Volledige set: 213 tests slagen; de bestaande app-routing-suite start niet door pdf.worker-toegang in de testomgeving.
+
 # AdSense-inhoudskwaliteit, 21 december 2026
 - [x] 420 dunne automatische steden- en verhuiscombinaties uit de pagina-sitemap verwijderd; oude URL's geven in alle talen een echte 301 naar gemeentelijke huurcijfers of de verhuischecklist.
 - [x] Over, transparantie en veelgestelde vragen herschreven zonder onbevestigde aantallen en verouderde beloftes; nieuwe contactpagina en footerlink toegevoegd, homepage voorzien van eerlijke uitleg over advertenties, cijfers en AI-zoeken.
