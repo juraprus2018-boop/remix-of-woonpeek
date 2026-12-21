@@ -1,3 +1,10 @@
+# AdSense-inhoudskwaliteit, 21 december 2026
+- [x] 420 dunne automatische steden- en verhuiscombinaties uit de pagina-sitemap verwijderd; oude URL's geven in alle talen een echte 301 naar gemeentelijke huurcijfers of de verhuischecklist.
+- [x] Over, transparantie en veelgestelde vragen herschreven zonder onbevestigde aantallen en verouderde beloftes; nieuwe contactpagina en footerlink toegevoegd, homepage voorzien van eerlijke uitleg over advertenties, cijfers en AI-zoeken.
+- [x] Vroege AdSense-invoeging verholpen met behoud van statische verificatie-meta; een opmaakfout op de doelpagina voor marktcijfers hersteld.
+- [x] Elf gerichte tests en tien browsercontroles geslaagd; echte 301's, eerste HTML, 94 sitemap-URL's, desktop en mobiel zonder ongehandelde paginafouten gecontroleerd. Productiebuild geslaagd met dezelfde 94 URL's in dist. Volledige set: 211 tests slagen; de bestaande app-routing-suite start niet door pdf.worker-toegang in de testomgeving.
+- [ ] Publiceren en daarna de live pagina's en sitemap controleren; daarna kan de eigenaar een nieuwe AdSense-beoordeling aanvragen. Goedkeuring is niet gegarandeerd.
+
 # Dagelijks Facebook-schema, 18 december 2026
 - [x] Roulerende stadsdagen, budgetdag, nieuw-vandaag en zaterdaguitlichting, met echte cijfers/foto's en meetbare links.
 - [x] Nederlandse datum en 19:30, terugval bij te weinig aanbod en één dagelijkse claim tegen dubbele posts. Meetcode bevat ook de datum, voor afzonderlijke meting per bericht. Instagram blijft apart op het bestaande vieruursritme.

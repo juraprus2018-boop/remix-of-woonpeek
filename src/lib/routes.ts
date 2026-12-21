@@ -28,6 +28,7 @@ export const ROUTES = {
   // Content
   faq: "/vragen",
   about: "/over",
+  contact: "/contact",
   cities: "/woonaanbod-per-stad",
   // Tools
   budget: "/budgetcheck",
@@ -76,8 +77,6 @@ export const paths = {
   cheapest: (city: string) => `/toplijst/${cityToSlug(city)}/goedkoop-huur`,
   largest: (city: string) => `/toplijst/${cityToSlug(city)}/grootste-huur`,
   bestNeighborhoods: (city: string) => `/toplijst/${cityToSlug(city)}/buurten`,
-  cityCompare: (a: string, b: string) =>
-    `/duel/${cityToSlug(a)}-vs-${cityToSlug(b)}`,
   alertUnsubscribe: (token: string) => `/radarmeldingen/uit/${token}`,
 };
 
@@ -166,7 +165,7 @@ export const LEGACY_REDIRECTS: Array<{ from: string; to: string }> = [
   { from: "/goedkoopste-huurwoningen/:city", to: "/toplijst/:city/goedkoop-huur" },
   { from: "/grootste-huurwoningen/:city", to: "/toplijst/:city/grootste-huur" },
   { from: "/beste-buurten/:city", to: "/toplijst/:city/buurten" },
-  { from: "/vergelijk/:city1-vs-:city2", to: "/duel/:city1-vs-:city2" },
+  { from: "/vergelijk/:city1-vs-:city2", to: "/woningmarkt/huurprijzen-per-gemeente" },
   { from: "/alerts/afmelden/:token", to: "/radarmeldingen/uit/:token" },
   { from: "/woningen-postcode-:postcode", to: "/postcode/:postcode" },
   { from: "/huurwoningen-onder-:budget-:city", to: "/huurwoningen/:city/onder-:budget" },

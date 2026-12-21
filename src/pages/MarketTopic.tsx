@@ -118,9 +118,9 @@ export default function MarketTopicPage() {
               <Card key={k.label}>
                 <CardContent className="p-5">
                   <p className="text-sm font-medium text-muted-foreground">{k.label}</p>
-                  <p className="mt-2 font-display text-2xl font-bold text-foreground tabular-nums sm:text-3xl">
+                  <div className="mt-2 font-display text-2xl font-bold text-foreground tabular-nums sm:text-3xl">
                     {loading ? <Skeleton className="h-8 w-28" /> : k.value}
-                  </p>
+                  </div>
                   {k.sub && <p className="mt-1 text-sm text-muted-foreground">{k.sub}</p>}
                 </CardContent>
               </Card>

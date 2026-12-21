@@ -22,6 +22,7 @@ import { Route as BlogIndexRouteImport } from './routes/blog/index'
 import { Route as BorgTerugvorderenIndexRouteImport } from './routes/borg-terugvorderen/index'
 import { Route as BudgetcheckIndexRouteImport } from './routes/budgetcheck/index'
 import { Route as ChatIndexRouteImport } from './routes/chat/index'
+import { Route as ContactIndexRouteImport } from './routes/contact/index'
 import { Route as ContractCheckIndexRouteImport } from './routes/contract-check/index'
 import { Route as DeIndexRouteImport } from './routes/de/index'
 import { Route as DisclaimerIndexRouteImport } from './routes/disclaimer/index'
@@ -519,6 +520,11 @@ const BudgetcheckIndexRoute = BudgetcheckIndexRouteImport.update({
 const ChatIndexRoute = ChatIndexRouteImport.update({
   id: '/chat/',
   path: '/chat/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactIndexRoute = ContactIndexRouteImport.update({
+  id: '/contact/',
+  path: '/contact/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContractCheckIndexRoute = ContractCheckIndexRouteImport.update({
@@ -2788,6 +2794,7 @@ export interface FileRoutesByFullPath {
   '/borg-terugvorderen/': typeof BorgTerugvorderenIndexRoute
   '/budgetcheck/': typeof BudgetcheckIndexRoute
   '/chat/': typeof ChatIndexRoute
+  '/contact/': typeof ContactIndexRoute
   '/contract-check/': typeof ContractCheckIndexRoute
   '/de/': typeof DeIndexRoute
   '/disclaimer/': typeof DisclaimerIndexRoute
@@ -3236,6 +3243,7 @@ export interface FileRoutesByTo {
   '/borg-terugvorderen': typeof BorgTerugvorderenIndexRoute
   '/budgetcheck': typeof BudgetcheckIndexRoute
   '/chat': typeof ChatIndexRoute
+  '/contact': typeof ContactIndexRoute
   '/contract-check': typeof ContractCheckIndexRoute
   '/de': typeof DeIndexRoute
   '/disclaimer': typeof DisclaimerIndexRoute
@@ -3685,6 +3693,7 @@ export interface FileRoutesById {
   '/borg-terugvorderen/': typeof BorgTerugvorderenIndexRoute
   '/budgetcheck/': typeof BudgetcheckIndexRoute
   '/chat/': typeof ChatIndexRoute
+  '/contact/': typeof ContactIndexRoute
   '/contract-check/': typeof ContractCheckIndexRoute
   '/de/': typeof DeIndexRoute
   '/disclaimer/': typeof DisclaimerIndexRoute
@@ -4135,6 +4144,7 @@ export interface FileRouteTypes {
     | '/borg-terugvorderen/'
     | '/budgetcheck/'
     | '/chat/'
+    | '/contact/'
     | '/contract-check/'
     | '/de/'
     | '/disclaimer/'
@@ -4583,6 +4593,7 @@ export interface FileRouteTypes {
     | '/borg-terugvorderen'
     | '/budgetcheck'
     | '/chat'
+    | '/contact'
     | '/contract-check'
     | '/de'
     | '/disclaimer'
@@ -5031,6 +5042,7 @@ export interface FileRouteTypes {
     | '/borg-terugvorderen/'
     | '/budgetcheck/'
     | '/chat/'
+    | '/contact/'
     | '/contract-check/'
     | '/de/'
     | '/disclaimer/'
@@ -5480,6 +5492,7 @@ export interface RootRouteChildren {
   BorgTerugvorderenIndexRoute: typeof BorgTerugvorderenIndexRoute
   BudgetcheckIndexRoute: typeof BudgetcheckIndexRoute
   ChatIndexRoute: typeof ChatIndexRoute
+  ContactIndexRoute: typeof ContactIndexRoute
   ContractCheckIndexRoute: typeof ContractCheckIndexRoute
   DeIndexRoute: typeof DeIndexRoute
   DisclaimerIndexRoute: typeof DisclaimerIndexRoute
@@ -6006,6 +6019,13 @@ declare module '@tanstack/react-router' {
       path: '/chat'
       fullPath: '/chat/'
       preLoaderRoute: typeof ChatIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact/': {
+      id: '/contact/'
+      path: '/contact'
+      fullPath: '/contact/'
+      preLoaderRoute: typeof ContactIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contract-check/': {
@@ -9056,6 +9076,7 @@ const rootRouteChildren: RootRouteChildren = {
   BorgTerugvorderenIndexRoute: BorgTerugvorderenIndexRoute,
   BudgetcheckIndexRoute: BudgetcheckIndexRoute,
   ChatIndexRoute: ChatIndexRoute,
+  ContactIndexRoute: ContactIndexRoute,
   ContractCheckIndexRoute: ContractCheckIndexRoute,
   DeIndexRoute: DeIndexRoute,
   DisclaimerIndexRoute: DisclaimerIndexRoute,

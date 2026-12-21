@@ -278,8 +278,39 @@ const Index = () => {
         </div>
       </section>
 
+      {/* EIGEN WERKWIJZE */}
+      <section className="border-y bg-muted/30 py-10 md:py-14">
+        <div className="container">
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-start">
+            <div>
+              <p className="text-sm font-bold uppercase tracking-[0.18em] text-accent">Onze werkwijze</p>
+              <h2 className="mt-3 font-display text-2xl font-extrabold tracking-tight text-foreground md:text-3xl">Niet alleen meer aanbod, ook meer duidelijkheid</h2>
+              <p className="mt-4 leading-relaxed text-muted-foreground">Woonaanbod NL helpt je advertenties uit verschillende bronnen met dezelfde filters te doorzoeken. Daarnaast zie je bij lokale cijfers welke steekproef is gebruikt en welke beperkingen daarbij horen.</p>
+              <div className="mt-5 flex flex-wrap gap-4 text-sm font-bold">
+                <Link to="/transparantie" className="text-primary underline underline-offset-4">Zo werken wij</Link>
+                <Link to="/over" className="text-primary underline underline-offset-4">Over Woonaanbod NL</Link>
+              </div>
+            </div>
+            <div className="grid gap-5 sm:grid-cols-3">
+              <article className="rounded-2xl border bg-card p-5">
+                <h3 className="font-display text-lg font-bold">Advertenties, geen beloftes</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Een actieve advertentie is geen garantie dat de woning nog beschikbaar is. Controleer de actuele status bij de aanbieder voordat je reageert.</p>
+              </article>
+              <article className="rounded-2xl border bg-card p-5">
+                <h3 className="font-display text-lg font-bold">Cijfers met context</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Een mediaan is de middelste vraagprijs in de steekproef. Dubbele advertenties en ontbrekende gegevens kunnen het beeld beïnvloeden.</p>
+              </article>
+              <article className="rounded-2xl border bg-card p-5">
+                <h3 className="font-display text-lg font-bold">AI alleen als zoekhulp</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">De zoekhulp zet je woorden om naar filters. AI vult geen prijzen, foto's, beschikbaarheid of andere woningfeiten aan.</p>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* PROMOBLOKKEN */}
-      <section className="pb-14 md:pb-16">
+      <section className="py-14 md:py-16">
         <div className="container grid gap-4">
           <div className="grid grid-cols-1 items-center gap-4 rounded-2xl bg-accent/15 p-6 sm:grid-cols-[minmax(0,1fr)_auto] md:p-8">
             <div className="min-w-0">

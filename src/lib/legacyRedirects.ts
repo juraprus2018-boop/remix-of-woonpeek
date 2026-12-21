@@ -30,7 +30,7 @@ const LEGACY_PREFIX_REDIRECTS: Array<{ prefix: string; build: (rest: string) => 
       return i > 0 ? `/inkomen/${rest.slice(0, i)}/${rest.slice(i + 1)}` : null;
     },
   },
-  { prefix: "vergelijk/", build: (rest) => (rest.includes("-vs-") ? `/duel/${rest}` : null) },
+  { prefix: "vergelijk/", build: (rest) => (rest.includes("-vs-") ? "/woningmarkt/huurprijzen-per-gemeente" : null) },
 ];
 
 const splitLocale = (pathname: string) => {

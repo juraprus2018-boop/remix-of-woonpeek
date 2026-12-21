@@ -1,6 +1,10 @@
-import { createFileRoute } from "@tanstack/react-router";
-import VerhuizenVanNaar from "@/pages/VerhuizenVanNaar";
+import { createFileRoute, redirect } from "@tanstack/react-router";
+import { thinAutomatedPageTarget } from "@/lib/contentQuality";
 
 export const Route = createFileRoute("/verhuizen/$from/$to/")({
-  component: VerhuizenVanNaar,
+  beforeLoad: ({ location }) => {
+    const target = thinAutomatedPageTarget(location.pathname);
+    if (target) throw redirect({ href: target, statusCode: 301, replace: true });
+  },
+  component: () => null,
 });

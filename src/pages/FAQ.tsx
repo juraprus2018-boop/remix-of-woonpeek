@@ -8,53 +8,47 @@ import bannerFaq from "@/assets/banner-faq.jpg";
 const FAQ_ITEMS = [
   {
     question: "Wat is Woonaanbod NL?",
-    answer:
-      "Woonaanbod NL is een woningplatform dat dagelijks het nieuwste aanbod van huurwoningen en koophuizen verzamelt uit meerdere bronnen. Zo heb je in één overzicht alle beschikbare woningen in Nederland.",
+    answer: "Woonaanbod NL is een zoek- en vergelijkomgeving voor woningadvertenties. We brengen aanbod uit verschillende bronnen samen en voegen filters, lokale steekproeven en woonmeldingen toe. Wij zijn geen verhuurder en sluiten geen huurovereenkomst af.",
   },
   {
-    question: "Is Woonaanbod NL gratis?",
-    answer:
-      "Ja, Woonaanbod NL is volledig gratis te gebruiken. Je kunt onbeperkt zoeken, filteren en woningen bekijken zonder kosten.",
+    question: "Heb ik een account nodig om woningen te zoeken?",
+    answer: "Nee. Je kunt direct zoeken op plaats en daarna filteren op huur of koop, woningtype, prijs, slaapkamers en oppervlakte. Je kunt ook in gewone taal typen wat je zoekt en de toegepaste filters controleren.",
+  },
+  {
+    question: "Hoe werkt zoeken met AI-hulp?",
+    answer: "De zoekhulp leest een vrije zin en zet herkende wensen om naar bestaande filters. Denk aan een appartement in Zwolle met twee slaapkamers en een maximale huur. AI verzint geen woninggegevens. Een wens die niet wordt herkend, moet niet stilletjes als filter worden toegepast.",
   },
   {
     question: "Hoe vaak wordt het woningaanbod bijgewerkt?",
-    answer:
-      "Ons aanbod wordt dagelijks automatisch bijgewerkt. Nieuwe woningen worden direct zichtbaar zodra ze beschikbaar komen bij onze bronnen.",
+    answer: "Aangesloten feeds worden volgens een gepland ritme geïmporteerd. Nieuwe advertenties verschijnen na een geslaagde update en verdwenen advertenties kunnen op inactief worden gezet. Een woning kan tussendoor al verhuurd zijn, dus controleer de beschikbaarheid altijd bij de aanbieder.",
   },
   {
-    question: "Kan ik een zoekalert instellen?",
-    answer:
-      "Ja! Als je een account aanmaakt kun je zoekalerts instellen. Je ontvangt dan een e-mail zodra er nieuwe woningen beschikbaar komen die aan jouw criteria voldoen.",
+    question: "Hoe neem ik contact op met de verhuurder of verkoper?",
+    answer: "Open de woningpagina en gebruik de reageerknop om naar de oorspronkelijke advertentie te gaan. De aanbieder behandelt je reactie, bezichtiging en verdere correspondentie. Woonaanbod NL heeft geen intern reactieformulier voor woningen.",
   },
   {
-    question: "Hoe kan ik contact opnemen met de verhuurder of verkoper?",
-    answer:
-      "Bij elke woning vind je een link naar de originele advertentie bij de aanbieder. Daar kun je rechtstreeks contact opnemen. Bij woningen die direct op Woonaanbod NL zijn geplaatst, kun je via ons contactformulier een bericht sturen.",
+    question: "Waarom zie ik soms twee advertenties voor dezelfde woning?",
+    answer: "Een woning kan via meerdere aanbieders of feeds worden gedeeld. Onze tellingen gaan daarom over advertenties en niet over gegarandeerd unieke woningen. Vergelijk de gegevens en gebruik de actuele advertentie bij de aanbieder.",
   },
   {
-    question: "Uit welke bronnen haalt Woonaanbod NL woningen?",
-    answer:
-      "Woonaanbod NL verzamelt woningen van meerdere gerenommeerde platforms en makelaars in Nederland. We breiden onze bronnen continu uit om het meest complete overzicht te bieden.",
+    question: "Wat betekenen de huurcijfers op een stadspagina?",
+    answer: "De cijfers komen uit actieve huuradvertenties in die gemeente. Bij de mediaan ligt de middelste vraagprijs in de gebruikte steekproef. Advertenties zonder positieve prijs tellen niet mee voor prijsstatistieken. Het zijn geen gerealiseerde verhuurprijzen en geen landelijke index.",
   },
   {
-    question: "Kan ik zelf een woning plaatsen op Woonaanbod NL?",
-    answer:
-      "Ja, als je een account hebt kun je zelf woningen plaatsen. Dit is handig voor particuliere verhuurders of verkopers die hun woning extra onder de aandacht willen brengen.",
+    question: "Wat gebeurt er als mijn zoekopdracht geen resultaten heeft?",
+    answer: "Je kunt filters aanpassen of passende alternatieven in de omgeving bekijken. Bij die alternatieven blijven je belangrijke eisen, zoals je budget en minimaal aantal slaapkamers, behouden. De afstand en de gebruikte selectie worden bij het overzicht uitgelegd.",
   },
   {
-    question: "In welke steden kan ik woningen vinden?",
-    answer:
-      "Woonaanbod NL heeft woningen in steden door heel Nederland, waaronder Amsterdam, Rotterdam, Utrecht, Eindhoven, Den Haag, Groningen en nog veel meer. We dekken zowel grote als kleinere steden.",
+    question: "Hoe werkt een woonmelding?",
+    answer: "Op de woonmeldingpagina kies je je zoekgebied en andere voorkeuren. Daarna ontvang je e-mail over passend nieuw aanbod volgens de aangegeven werking van die dienst. Je kunt je inschrijving ook weer stoppen.",
   },
   {
-    question: "Hoe werken de filters op de zoekpagina?",
-    answer:
-      "Je kunt filteren op stad, woningtype (appartement, huis, studio, kamer), huur of koop, maximale prijs, minimaal aantal slaapkamers en minimale oppervlakte. Zo vind je snel precies wat je zoekt.",
+    question: "Hoe verdient Woonaanbod NL geld?",
+    answer: "Sommige verwijzingen naar aanbieders zijn partnerlinks. Als je zo'n link gebruikt, kunnen wij een vergoeding ontvangen. De aanbieder blijft verantwoordelijk voor zijn eigen prijzen, accounts en reactieprocedure.",
   },
   {
-    question: "Wat als een woning niet meer beschikbaar is?",
-    answer:
-      "Woningen die niet meer beschikbaar zijn worden automatisch als 'verlopen' gemarkeerd. Ze blijven tijdelijk zichtbaar zodat je kunt zien dat ze bestonden, maar worden duidelijk als niet meer beschikbaar aangegeven.",
+    question: "Hoe geef ik een fout in een advertentie door?",
+    answer: "Ga naar de contactpagina en stuur de volledige woninglink met een korte uitleg van de fout. Voor een vraag over beschikbaarheid of een bezichtiging kun je het beste ook rechtstreeks contact opnemen met de aanbieder.",
   },
 ];
 
@@ -75,8 +69,8 @@ const FAQPage = () => {
   return (
     <div className="flex min-h-screen flex-col">
       <SEOHead
-        title="Veelgestelde vragen | Woonaanbod NL"
-        description="Antwoorden op veelgestelde vragen over Woonaanbod NL. Lees hoe ons woningplatform werkt, hoe je zoekt en hoe je zoekalerts instelt."
+        title="Veelgestelde vragen over zoeken en huren | Woonaanbod NL"
+        description="Antwoorden over zoeken met AI-hulp, woningfilters, woonmeldingen, dubbele advertenties, huurcijfers en reageren bij de aanbieder."
         canonical="/vragen"
       />
       <script
@@ -96,7 +90,7 @@ const FAQPage = () => {
             Veelgestelde vragen
           </h1>
           <p className="mt-2 text-muted-foreground">
-            Alles wat je wilt weten over Woonaanbod NL en ons woningaanbod
+            Praktische antwoorden over zoeken, advertenties, huurcijfers en reageren bij de aanbieder
           </p>
         </PageBanner>
 

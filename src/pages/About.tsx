@@ -1,4 +1,4 @@
-import { Home, RefreshCw, Heart, Bell, ArrowRight } from "lucide-react";
+import { ArrowRight, BarChart3, Bell, Database, ExternalLink, Mail, RefreshCw, Search, ShieldCheck } from "lucide-react";
 import { Link } from "@/lib/router-compat";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
@@ -8,54 +8,47 @@ import { Button } from "@/components/ui/button";
 
 const ABOUT_FAQ = [
   {
-    question: "Is Woonaanbod NL echt gratis?",
-    answer: "Yep. Zoeken, alerts, je eigen huurwoning plaatsen. Allemaal nul euro. Geen abo, geen kleine lettertjes.",
+    question: "Is Woonaanbod NL een verhuurder?",
+    answer: "Nee. Woonaanbod NL brengt advertenties bij elkaar en helpt je zoeken en vergelijken. Je reageert vervolgens bij de aanbieder van de advertentie. Die partij behandelt je reactie, beschikbaarheid en bezichtiging.",
   },
   {
-    question: "Hoe verdienen jullie dan geld?",
-    answer: "Via samenwerkingen met makelaars en verhuurplatforms. Zij betalen, jij niet.",
+    question: "Waarom kan dezelfde woning meer dan één keer voorkomen?",
+    answer: "Aanbieders kunnen dezelfde woning via verschillende feeds delen. Onze tellingen gaan daarom over advertenties, niet over gegarandeerd unieke woningen. Controleer bij de aanbieder welke advertentie actueel is.",
   },
   {
-    question: "Hoeveel huurwoningen staan er online?",
-    answer: "Elke dag duizenden actieve huurwoningen uit heel Nederland, van meerdere bronnen tegelijk.",
+    question: "Wat doet de AI bij het zoeken?",
+    answer: "De zoekhulp vertaalt een vrije zoekzin naar filters zoals plaats, woningtype, slaapkamers en budget. AI schrijft geen woningfeiten en vult geen ontbrekende prijzen, foto's of beschikbaarheid aan.",
   },
   {
-    question: "Kan ik zelf een huurwoning plaatsen?",
-    answer: "Zeker. Als particuliere verhuurder zet je je woning gratis online en bereik je een hoop zoekers.",
+    question: "Hoe verdient Woonaanbod NL geld?",
+    answer: "Sommige verwijzingen naar aanbieders zijn partnerlinks. Als je zo'n link gebruikt, kunnen wij daarvoor een vergoeding ontvangen. Een partnerlink verandert niet de huurprijs die de aanbieder vraagt.",
+  },
+  {
+    question: "Hoe geef ik een fout in een advertentie door?",
+    answer: "Stuur de woninglink en een korte uitleg via onze contactpagina. Bij een vraag over beschikbaarheid of een bezichtiging kun je het beste ook rechtstreeks contact opnemen met de aanbieder.",
   },
 ];
 
-const stats = [
-  { label: "Huurwoningen online", value: "6.000+" },
-  { label: "Update", value: "Elke dag" },
-  { label: "Voor jou", value: "Gratis" },
-  { label: "Steden", value: "100+" },
-];
-
-const usps = [
+const valueCards = [
   {
-    icon: Home,
-    title: "Een berg aanbod",
-    description:
-      "Wij trekken huurwoningen uit allerlei platforms naar elkaar toe. Van appartementen en huizen tot studio's en kamers. Geen vijf sites meer openhebben dus.",
+    icon: Search,
+    title: "Zoeken zoals je het zou zeggen",
+    description: "Typ bijvoorbeeld een plaats, twee slaapkamers en je maximale huur in één zin. Je ziet daarna welke filters zijn toegepast en kunt die zelf aanpassen.",
   },
   {
-    icon: RefreshCw,
-    title: "Elke dag bij",
-    description:
-      "Het platform ververst zichzelf elke dag. Weg is weg, nieuw staat er meteen op. Niks meer reageren op iets dat al verhuurd is.",
-  },
-  {
-    icon: Heart,
-    title: "Echt gratis",
-    description:
-      "Geen freemium, geen plus-pakket. Zoeken, alerts en zelf plaatsen kost niks. Punt.",
+    icon: BarChart3,
+    title: "Cijfers met uitleg",
+    description: "Bij stadsoverzichten tonen we steekproeven, mediane vraagprijzen en het aantal gebruikte advertenties. Zo kun je zien waar een cijfer vandaan komt en wat het niet zegt.",
   },
   {
     icon: Bell,
-    title: "Mail-alerts die werken",
-    description:
-      "Elke ochtend een overzicht van wat er bij is gekomen in jouw stad en budget. Bevalt het niet? Eén klik en je bent eruit.",
+    title: "Alternatieven en meldingen",
+    description: "Als een zoekopdracht niets oplevert, kun je passend aanbod in de omgeving bekijken. Met een woonmelding hoef je niet steeds zelf opnieuw te zoeken.",
+  },
+  {
+    icon: ExternalLink,
+    title: "Reageren bij de aanbieder",
+    description: "Wij nemen geen woningreacties namens verhuurders aan. De reageerknop brengt je naar de oorspronkelijke advertentie, waar je de actuele voorwaarden en contactmogelijkheden controleert.",
   },
 ];
 
@@ -64,9 +57,8 @@ const About = () => {
     "@context": "https://schema.org",
     "@type": "AboutPage",
     name: "Over Woonaanbod NL",
-    description:
-      "Woonaanbod NL is een gratis platform voor huurwoningen. Elke dag vers aanbod uit heel Nederland op één plek.",
-    url: "https://www.woonaanbod-nl.nl/over-woonaanbod-nl",
+    description: "Hoe Woonaanbod NL woningadvertenties doorzoekbaar maakt, huurgegevens presenteert en met partnerlinks omgaat.",
+    url: "https://www.woonaanbod-nl.nl/over",
     mainEntity: {
       "@type": "Organization",
       name: "Woonaanbod NL",
@@ -80,177 +72,124 @@ const About = () => {
     mainEntity: ABOUT_FAQ.map((item) => ({
       "@type": "Question",
       name: item.question,
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: item.answer,
-      },
+      acceptedAnswer: { "@type": "Answer", text: item.answer },
     })),
   };
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-screen flex-col bg-background">
       <SEOHead
-        title="Over Woonaanbod NL – Gratis platform voor huurwoningen in heel NL"
-        description="Woonaanbod NL verzamelt elke dag het verste huuraanbod uit heel Nederland op één plek. Gratis zoeken, alerts en zelf je huurwoning plaatsen."
+        title="Over Woonaanbod NL: zoeken, vergelijken en huurcijfers"
+        description="Lees hoe Woonaanbod NL advertenties doorzoekbaar maakt, welke zoek- en vergelijkfuncties we toevoegen en hoe we met bronnen en partnerlinks omgaan."
         canonical="/over"
       />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(aboutLd) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }}
-      />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(aboutLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
       <Header />
+
       <main className="flex-1">
-        {/* Hero */}
-        <section className="relative overflow-hidden border-b bg-primary text-primary-foreground">
-          <div className="absolute inset-0 opacity-5">
-            <div
-              className="absolute inset-0"
-              style={{
-                backgroundImage:
-                  "radial-gradient(circle at 1px 1px, white 1px, transparent 0)",
-                backgroundSize: "40px 40px",
-              }}
-            />
-          </div>
-           <div className="container relative py-16 md:py-24">
-            <div className="mx-auto max-w-3xl text-center">
-              <div className="mb-4">
-                <Breadcrumbs
-                  items={[
-                    { label: "Home", href: "/" },
-                    { label: "Over Woonaanbod NL" },
-                  ]}
-                />
-              </div>
-              <h1 className="font-display text-3xl font-bold text-primary-foreground md:text-5xl">
-                Over Woonaanbod NL
-              </h1>
-              <p className="mx-auto mt-4 max-w-2xl text-lg text-primary-foreground/80">
-                Woonaanbod NL is het gratis platform voor huurwoningen in Nederland. Wij trekken elke dag
-                het nieuwste huuraanbod van allerlei bronnen naar één plek. Zodat jij niet hoeft te switchen.
+        <section className="border-b bg-primary text-primary-foreground">
+          <div className="container grid gap-8 py-10 md:py-14 lg:grid-cols-2 lg:items-end">
+            <div>
+              <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Over Woonaanbod NL" }]} />
+              <h1 className="mt-5 font-display text-3xl font-extrabold md:text-5xl">Over Woonaanbod NL</h1>
+              <p className="mt-4 text-lg leading-relaxed text-primary-foreground/80">
+                Eén plek om woningadvertenties te doorzoeken, prijzen in context te bekijken en vervolgens bij de aanbieder te reageren.
+              </p>
+            </div>
+            <div className="rounded-2xl border border-primary-foreground/20 bg-primary-foreground/5 p-6">
+              <p className="text-sm font-bold uppercase tracking-[0.18em] text-accent">Onze rol</p>
+              <p className="mt-3 leading-relaxed text-primary-foreground/85">
+                Wij zijn geen verhuurder en behandelen geen reacties namens aanbieders. Ons werk zit in het overzicht, de zoekhulp, de filters en de uitleg bij de gegevens.
               </p>
             </div>
           </div>
         </section>
 
-        {/* Stats */}
-        <section className="border-b bg-card">
-          <div className="container py-10">
-            <div className="grid grid-cols-2 gap-6 md:grid-cols-4">
-              {stats.map((stat) => (
-                <div key={stat.label} className="text-center">
-                  <p className="font-display text-2xl font-bold text-primary md:text-3xl">
-                    {stat.value}
-                  </p>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    {stat.label}
-                  </p>
-                </div>
+        <section className="py-12 md:py-16">
+          <div className="container grid gap-10 lg:grid-cols-2">
+            <article>
+              <h2 className="font-display text-2xl font-bold md:text-3xl">Waarom dit overzicht bestaat</h2>
+              <p className="mt-4 leading-relaxed text-muted-foreground">
+                Woningzoekers moeten vaak meerdere websites in de gaten houden. Woonaanbod NL brengt advertenties uit verschillende bronnen samen, zodat je met dezelfde plaats, prijs- en woningfilters kunt zoeken. Dat bespaart herhalend zoekwerk en maakt verschillen tussen advertenties beter zichtbaar.
+              </p>
+              <p className="mt-4 leading-relaxed text-muted-foreground">
+                Een overzicht is alleen nuttig als je begrijpt wat je ziet. Daarom noemen we ontbrekende gegevens niet zelf verzonnen waarden en lichten we toe dat tellingen advertenties betreffen. Een woning kan door meerdere aanbieders worden gedeeld en de beschikbaarheid kan na een import veranderen.
+              </p>
+            </article>
+            <article className="rounded-2xl bg-muted/40 p-6 md:p-8">
+              <h2 className="font-display text-2xl font-bold">Wat je direct kunt doen</h2>
+              <ul className="mt-5 space-y-4 text-muted-foreground">
+                <li><strong className="text-foreground">Gericht zoeken:</strong> gebruik plaats, woningtype, budget, slaapkamers en oppervlakte als filters.</li>
+                <li><strong className="text-foreground">Vergelijken:</strong> bekijk vraagprijzen, woningtypes en lokale steekproeven naast het advertentieaanbod.</li>
+                <li><strong className="text-foreground">Terugkomen zonder opnieuw te zoeken:</strong> stel een woonmelding in voor jouw zoekselectie.</li>
+                <li><strong className="text-foreground">Zelf controleren:</strong> open de oorspronkelijke advertentie voordat je reageert of documenten deelt.</li>
+              </ul>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Button asChild><Link to="/woning-zoeken">Start met zoeken</Link></Button>
+                <Button asChild variant="outline"><Link to="/woningmarkt">Bekijk woningmarktcijfers</Link></Button>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section className="border-y bg-muted/30 py-12 md:py-16">
+          <div className="container">
+            <h2 className="font-display text-2xl font-bold md:text-3xl">Wat wij toevoegen aan de advertenties</h2>
+            <div className="mt-8 grid gap-5 md:grid-cols-2">
+              {valueCards.map(({ icon: Icon, title, description }) => (
+                <article key={title} className="rounded-2xl border bg-card p-6">
+                  <Icon className="h-6 w-6 text-accent" aria-hidden="true" />
+                  <h3 className="mt-4 font-display text-xl font-semibold">{title}</h3>
+                  <p className="mt-3 leading-relaxed text-muted-foreground">{description}</p>
+                </article>
               ))}
             </div>
           </div>
         </section>
 
-        {/* USPs */}
-        <section className="py-16 md:py-20">
-          <div className="container">
-            <h2 className="font-display text-center text-2xl font-bold text-foreground md:text-3xl">
-              Waarom Woonaanbod NL?
-            </h2>
-            <p className="mx-auto mt-3 max-w-2xl text-center text-muted-foreground">
-              Dit is waarom wij anders zijn dan de rest.
-            </p>
-            <div className="mt-12 grid gap-8 md:grid-cols-2">
-              {usps.map((usp) => (
-                <div
-                  key={usp.title}
-                  className="rounded-2xl border bg-card p-6 md:p-8"
-                >
-                  <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
-                    <usp.icon className="h-6 w-6 text-primary" />
-                  </div>
-                  <h3 className="font-display text-xl font-semibold text-foreground">
-                    {usp.title}
-                  </h3>
-                  <p className="mt-2 leading-relaxed text-muted-foreground">
-                    {usp.description}
-                  </p>
-                </div>
-              ))}
+        <section className="py-12 md:py-16">
+          <div className="container grid gap-8 lg:grid-cols-3">
+            <article>
+              <Database className="h-7 w-7 text-primary" aria-hidden="true" />
+              <h2 className="mt-4 font-display text-xl font-bold">Bronnen blijven herkenbaar</h2>
+              <p className="mt-3 leading-relaxed text-muted-foreground">Advertenties komen uit partnerfeeds of worden rechtstreeks geplaatst. Op de woningpagina ga je naar de aanbieder voor de actuele advertentie en de volgende stap.</p>
+            </article>
+            <article>
+              <RefreshCw className="h-7 w-7 text-primary" aria-hidden="true" />
+              <h2 className="mt-4 font-display text-xl font-bold">Updates zijn geen garantie</h2>
+              <p className="mt-3 leading-relaxed text-muted-foreground">Imports controleren het aangesloten aanbod volgens een gepland ritme. Een woning kan tussendoor al zijn verhuurd. Controleer daarom altijd de status bij de aanbieder.</p>
+            </article>
+            <article>
+              <ShieldCheck className="h-7 w-7 text-primary" aria-hidden="true" />
+              <h2 className="mt-4 font-display text-xl font-bold">Veilig reageren</h2>
+              <p className="mt-3 leading-relaxed text-muted-foreground">Controleer wie de aanbieder is, maak afspraken via de officiële advertentie en betaal nooit alleen op basis van een overzicht op Woonaanbod NL. Wij vragen geen borg of vooruitbetaling.</p>
+            </article>
+          </div>
+        </section>
+
+        <section className="border-y bg-primary text-primary-foreground">
+          <div className="container grid gap-8 py-10 md:py-12 lg:grid-cols-2 lg:items-center">
+            <div>
+              <h2 className="font-display text-2xl font-bold md:text-3xl">Een fout gevonden?</h2>
+              <p className="mt-3 leading-relaxed text-primary-foreground/80">Stuur de woninglink en beschrijf wat niet klopt. Ook voor vragen over gegevens, partnerlinks of de werking van de zoekhulp kun je contact opnemen.</p>
+            </div>
+            <div className="flex flex-wrap gap-3 lg:justify-end">
+              <Button asChild variant="secondary"><Link to="/contact"><Mail className="mr-2 h-4 w-4" /> Naar contact</Link></Button>
+              <Button asChild variant="outline" className="border-primary-foreground/30 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground"><Link to="/transparantie">Lees onze werkwijze <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
             </div>
           </div>
         </section>
 
-        {/* Mission */}
-        <section className="border-y bg-muted/30 py-16 md:py-20">
+        <section className="py-12 md:py-16">
           <div className="container">
-            <div className="mx-auto max-w-3xl space-y-6">
-              <h2 className="font-display text-center text-2xl font-bold text-foreground md:text-3xl">
-                Onze missie
-              </h2>
-              <p className="text-center leading-relaxed text-muted-foreground">
-                De huurmarkt in Nederland is krap. Echt krap. Wie er bovenop wil zitten,
-                checkt elke ochtend tien sites en is dan nog te laat. Dat moet anders.
-                Woonaanbod NL brengt alles bij elkaar, gratis en elke dag bij.
-              </p>
-              <p className="text-center leading-relaxed text-muted-foreground">
-                Wij vinden dat iedereen eerlijk bij het aanbod moet kunnen. Geen abo om de beste
-                woningen te zien, geen kosten om een alert aan te zetten. Voor huurders, door mensen
-                die zelf weten hoe vervelend dat zoeken is.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* Gratis woning plaatsen */}
-        <section className="py-16 md:py-20">
-          <div className="container">
-            <div className="mx-auto max-w-3xl text-center">
-              <h2 className="font-display text-2xl font-bold text-foreground md:text-3xl">
-                Zelf je huurwoning plaatsen
-              </h2>
-              <p className="mx-auto mt-4 max-w-2xl text-muted-foreground">
-                Heb je een huurwoning beschikbaar? Zet hem hier gratis online en bereik in een paar tellen
-                duizenden zoekers. Geen plaatsingskosten, geen rare voorwaarden.
-              </p>
-              <div className="mt-8 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
-                <Link to="/plaatsen-start">
-                  <Button size="lg" className="gap-2">
-                    Plaats gratis je woning
-                    <ArrowRight className="h-5 w-5" />
-                  </Button>
-                </Link>
-                <Link to="/woonmelding">
-                  <Button size="lg" variant="outline" className="gap-2">
-                    Zet een alert aan
-                    <Bell className="h-5 w-5" />
-                  </Button>
-                </Link>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* FAQ */}
-        <section className="border-t bg-muted/30 py-16 md:py-20">
-          <div className="container">
-            <h2 className="font-display text-center text-2xl font-bold text-foreground md:text-3xl mb-8">
-              Veelgestelde vragen over Woonaanbod NL
-            </h2>
-            <div className="space-y-6">
-              {ABOUT_FAQ.map((item, i) => (
-                <div key={i} className="rounded-lg border bg-card p-6">
-                  <h3 className="font-display text-lg font-semibold text-foreground">
-                    {item.question}
-                  </h3>
-                  <p className="mt-2 leading-relaxed text-muted-foreground">
-                    {item.answer}
-                  </p>
-                </div>
+            <h2 className="font-display text-2xl font-bold md:text-3xl">Veelgestelde vragen over onze werkwijze</h2>
+            <div className="mt-8 grid gap-5 md:grid-cols-2">
+              {ABOUT_FAQ.map((item) => (
+                <article key={item.question} className="rounded-xl border bg-card p-6">
+                  <h3 className="font-display text-lg font-semibold">{item.question}</h3>
+                  <p className="mt-3 leading-relaxed text-muted-foreground">{item.answer}</p>
+                </article>
               ))}
             </div>
           </div>

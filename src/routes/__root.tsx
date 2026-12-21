@@ -128,6 +128,7 @@ const SERVICE_LD = {
 
 // Forceer www-variant (was an inline script in index.html).
 const WWW_REDIRECT = `(function(){var h=window.location.hostname;if(h==="woonaanbod-nl.nl"){window.location.replace("https://www.woonaanbod-nl.nl"+window.location.pathname+window.location.search+window.location.hash);}})();`;
+const ADSENSE_SRC = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3573780897509976";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   beforeLoad: ({ location }): void => {
@@ -145,7 +146,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1.0" },
       { name: "author", content: "Woonaanbod NL" },
       { name: "theme-color", content: "#14213D" },
-      // Google AdSense herkent de site aan deze tag en het script hieronder.
+      // AdSense can verify site ownership with this static meta tag. The ad script loads after hydration.
       { name: "google-adsense-account", content: "ca-pub-3573780897509976" },
       { property: "og:type", content: "website" },
       { property: "og:image:width", content: "1200" },
@@ -174,11 +175,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     scripts: [
       { children: WWW_REDIRECT },
-      {
-        src: "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3573780897509976",
-        async: true,
-        crossOrigin: "anonymous",
-      },
       jsonLd(WEBSITE_LD),
       jsonLd(ORGANIZATION_LD),
       jsonLd(WEBAPP_LD),
@@ -214,6 +210,15 @@ const RouteFallback = () => (
 
 const RouterSideEffects = () => {
   usePageTracking();
+  useEffect(() => {
+    if (document.querySelector("script[data-adsense-loader]")) return;
+    const script = document.createElement("script");
+    script.async = true;
+    script.src = ADSENSE_SRC;
+    script.crossOrigin = "anonymous";
+    script.dataset.adsenseLoader = "true";
+    document.head.appendChild(script);
+  }, []);
   return (
     <>
       <ScrollToTop />
