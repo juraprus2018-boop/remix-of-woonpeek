@@ -55,6 +55,9 @@ describe("dagelijkse Facebook-plaatsing", () => {
     const publish = vi.fn();
     const result = await runDailyDigest(store, { dry_run: true }, caption, publish, now);
     expect(result).toMatchObject({ dry_run: true, kind: "city" });
+    const url = new URL(String(result.url));
+    expect(url.searchParams.get("utm_content")).toMatch(/-2026-12-14$/);
+    expect(String(result.caption)).toContain(String(result.url));
     expect(store.insert).not.toHaveBeenCalled();
     expect(publish).not.toHaveBeenCalled();
   });

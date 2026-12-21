@@ -84,6 +84,12 @@ export async function runDailyDigest(
   };
   const digest = await prepareDigest(db, plan, propertyCaption);
   if (!digest) return { skipped: true, reason: "insufficient_listings", date: plan.date };
+  // Datum in de meetcode maakt ook herhaalde stadsberichten afzonderlijk meetbaar.
+  const measuredUrl = new URL(digest.url);
+  measuredUrl.searchParams.set("utm_content", `${measuredUrl.searchParams.get("utm_content") ?? digest.kind}-${plan.date}`);
+  const originalUrl = digest.url;
+  digest.url = measuredUrl.toString();
+  digest.caption = digest.caption.replace(originalUrl, digest.url);
   if (body.dry_run === true) return { dry_run: true, date: plan.date, weekday: plan.weekday, ...digest };
 
   const claim = await db.from("facebook_daily_posts").insert({

@@ -728,8 +728,10 @@ Deno.serve(async (req) => {
       ? rawTarget
       : "page";
 
-    const shouldPostGroup = target === "group" || target === "both";
-    const shouldPostPage = target === "page" || target === "both";
+    const shouldPostGroup = body.instagram_only !== true && (target === "group" || target === "both");
+    // De bestaande Instagram-automatisering blijft apart werken zonder Facebook-posts.
+    const instagramOnly = body.instagram_only === true;
+    const shouldPostPage = !instagramOnly && (target === "page" || target === "both");
     // Only the configured group may be targeted; caller-supplied group IDs are ignored.
     void group_id;
     const groupId = Deno.env.get("FACEBOOK_GROUP_ID");

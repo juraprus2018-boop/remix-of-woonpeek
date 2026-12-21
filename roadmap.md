@@ -1,12 +1,12 @@
 # Dagelijks Facebook-schema, 18 december 2026
 - [x] Roulerende stadsdagen, budgetdag, nieuw-vandaag en zaterdaguitlichting, met echte cijfers/foto's en meetbare links.
-- [x] Nederlandse datum en 19:30, terugval bij te weinig aanbod en één dagelijkse claim tegen dubbele posts.
-- [ ] Nieuwe plaatsingsfunctie live testen met voorbeelden voor alle zeven dagen; oude vieruurs- en videotaken vervangen.
+- [x] Nederlandse datum en 19:30, terugval bij te weinig aanbod en één dagelijkse claim tegen dubbele posts. Meetcode bevat ook de datum, voor afzonderlijke meting per bericht. Instagram blijft apart op het bestaande vieruursritme.
+- [x] Zeven echte voorbeeldberichten gaven HTTP 200 met actuele data en foto’s, zonder publicatie; oude vieruurs- en videotaken vervangen.
 - [ ] Na de eerstvolgende geplande run de Facebook-publicatie controleren; wacht op 19:30 Nederlandse tijd.
 
 # Facebook-herstel, december 2026
 - [x] Meta-fout 190/460 bevestigd: sessie ongeldig gemaakt na wachtwoord- of veiligheidswijziging. Vernieuwd token geldig voor Woonaanbod NL, veilige paginabeperking behouden.
-- [x] Echte foutmelding toegevoegd, functie live gedeployed; cronjob blijft elke vier uur actief met expliciete timeout van 180 seconden.
+- [x] Echte foutmelding toegevoegd, functie live gedeployed; de oude vieruurstaak is nu vervangen door het dagelijkse schema met expliciete timeout van 180 seconden.
 - [x] Eén echte Facebook-fotopost getest: Meta bevestigde post-ID 1254508837756387_122136612609462147. Volledig batchresultaat en volgende geplande run nog niet bevestigd.
 - [x] Dagelijkse video's vervangen door het nieuwe postschema; de oude videotaken worden gestopt, geen Shotstack-sleutel nodig.
 
