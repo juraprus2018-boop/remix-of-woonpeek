@@ -145,6 +145,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1.0" },
       { name: "author", content: "Woonaanbod NL" },
       { name: "theme-color", content: "#14213D" },
+      // Google AdSense herkent de site aan deze tag en het script hieronder.
+      { name: "google-adsense-account", content: "ca-pub-3573780897509976" },
       { property: "og:type", content: "website" },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
@@ -172,6 +174,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     scripts: [
       { children: WWW_REDIRECT },
+      {
+        src: "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3573780897509976",
+        async: true,
+        crossOrigin: "anonymous",
+      },
       jsonLd(WEBSITE_LD),
       jsonLd(ORGANIZATION_LD),
       jsonLd(WEBAPP_LD),
