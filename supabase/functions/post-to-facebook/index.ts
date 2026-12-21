@@ -3,6 +3,8 @@ import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { propertyUrl } from "../_shared/propertyUrl.ts";
 import { facebookPropertyUrl } from "../_shared/facebookPropertyUrl.ts";
 import { dailyVideo } from "./dailyVideo.ts";
+import { propertyHashtags } from "./dailyPlan.ts";
+import { runDailyDigest, type PreparedDigest } from "./dailyDigest.ts";
 
 // Facebook + Instagram autoposting is re-enabled for the Woonaanbod NL page.
 
@@ -337,11 +339,7 @@ function buildDescription(property: Property, price: string): string {
 }
 
 function buildHashtags(property: Property): string {
-  const typeTag = property.listing_type === "huur" ? "#huurwoning" : "#koopwoning";
-  const cityTag = `#${(property.city || "Nederland")
-    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^A-Za-z0-9]/g, "")}`;
-  return [typeTag, "#woningaanbod", cityTag].join(" ");
+  return propertyHashtags(property.city, property.listing_type);
 }
 
 function formatPrice(price: number, listingType: string): string {
@@ -510,7 +508,7 @@ async function postMultiPhoto(
   if (data.error) {
     return { success: false, error: data.error.message };
   }
-  return { success: true, postId: data.id };
+  return data.id ? { success: true, postId: data.id } : { success: false, error: "Facebook gaf geen bericht-ID terug" };
 }
 
 // ─── Post Property (with fallback chain) ────────────────────────────
@@ -630,6 +628,31 @@ Deno.serve(async (req) => {
 
 
 
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!supabaseUrl || !supabaseKey) {
+    return new Response(JSON.stringify({ error: "Backend configuration missing" }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+  }
+  const supabase = createClient(supabaseUrl, supabaseKey);
+
+  let body: Record<string, unknown>;
+  try {
+    body = await req.json();
+  } catch {
+    return new Response(
+      JSON.stringify({ error: "Invalid JSON body" }),
+      { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+    );
+  }
+
+  // Alleen een zuivere individuele plaatsing mag op eigenaarschap steunen.
+  const ownerPropertyId = typeof body.property_id === "string" &&
+    !body.daily_digest && !body.auto_post && !body.blog_post && !body.debug && !body.video && !body.video_check && !body.video_status
+    ? body.property_id : undefined;
+  const auth = await requirePoster(req, supabase, ownerPropertyId);
+  if (!auth.allowed) return auth.response;
+
+
   let PAGE_ACCESS_TOKEN = Deno.env.get("FACEBOOK_PAGE_ACCESS_TOKEN");
   let PAGE_ID =
     Deno.env.get("FACEBOOK_PAGE_ID_OVERRIDE") || Deno.env.get("FACEBOOK_PAGE_ID") || "";
@@ -686,25 +709,6 @@ Deno.serve(async (req) => {
     );
   }
 
-  const supabaseUrl = Deno.env.get("SUPABASE_URL");
-  const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (!supabaseUrl || !supabaseKey) {
-    return new Response(JSON.stringify({ error: "Backend configuration missing" }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-  }
-  const supabase = createClient(supabaseUrl, supabaseKey);
-
-  let body: Record<string, unknown>;
-  try {
-    body = await req.json();
-  } catch {
-    return new Response(
-      JSON.stringify({ error: "Invalid JSON body" }),
-      { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-    );
-  }
-
-  const auth = await requirePoster(req, supabase, body.property_id as string | undefined);
-  if (!auth.allowed) return auth.response;
 
   try {
     const {
@@ -826,6 +830,36 @@ Deno.serve(async (req) => {
     // Render an actual MP4 and retain processing state, never count an ID as publication.
     if (body.video === true) {
       return new Response(JSON.stringify(await dailyVideo(supabase, PAGE_ACCESS_TOKEN, p => buildCaption(p, true), body)), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Het nieuwe dagelijkse schema vervangt de oude willekeurige Facebook-batch.
+    if (body.daily_digest === true || (auto_post && shouldPostPage && !shouldPostGroup)) {
+      const publish = async (digest: PreparedDigest) => {
+        if (digest.photos.length >= 2) {
+          const result = await postMultiPhoto(PAGE_ID, PAGE_ACCESS_TOKEN!, digest.caption, digest.photos);
+          // Niet opnieuw posten na een onzekere netwerkfout: de dagclaim blijft bewaard.
+          if (result.success) return result;
+        } else if (digest.photos.length === 1) {
+          const response = await fetch(`${GRAPH_API}/${PAGE_ID}/photos`, {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ url: digest.photos[0], message: digest.caption, access_token: PAGE_ACCESS_TOKEN }),
+          });
+          const data = await response.json();
+          if (data.post_id || data.id) return { success: true, postId: data.post_id || data.id };
+        }
+        const response = await fetch(`${GRAPH_API}/${PAGE_ID}/feed`, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: digest.caption, link: digest.url, access_token: PAGE_ACCESS_TOKEN }),
+        });
+        const data = await response.json();
+        return data.id ? { success: true, postId: data.id }
+          : { success: false, error: data.error?.message || "Facebook gaf geen bericht-ID terug" };
+      };
+      const result = await runDailyDigest(supabase, body, p => buildCaption(p, true), publish);
+      return new Response(JSON.stringify(result), {
+        status: result.success === false ? 502 : 200,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }

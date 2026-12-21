@@ -1,0 +1,2 @@
+ALTER TABLE public.facebook_daily_posts ADD COLUMN status text NOT NULL DEFAULT 'publishing', ADD COLUMN error text;
+ALTER POLICY "Admins can read daily Facebook posts" ON public.facebook_daily_posts USING ((select public.has_role((select auth.uid()), 'admin')));

@@ -1,5 +1,5 @@
 // Leest de cijfers en foto's voor het dagelijkse Facebook-bericht uit het actuele huuraanbod.
-import { AFFORDABLE_PRICE, BUDGET_MAX_PRICE, type CityStats, type DailyCity } from "./dailyPlan.ts";
+import { AFFORDABLE_PRICE, BUDGET_MAX_PRICE, type CityStats, type DailyCity, dutchDayWindow } from "./dailyPlan.ts";
 
 // deno-lint-ignore no-explicit-any
 type Db = any;
@@ -45,7 +45,7 @@ export async function loadCityDigest(db: Db, c: DailyCity): Promise<{ stats: Cit
   const [total, newThisWeek, affordable, recent] = await Promise.all([
     exactCount(inCity("id", head)),
     exactCount(inCity("id", head).gte("created_at", since(24 * 7))),
-    exactCount(inCity("id", head).gte("price", 200).lte("price", AFFORDABLE_PRICE)),
+    exactCount(inCity("id", head).gt("price", 0).lte("price", AFFORDABLE_PRICE)),
     inCity("id, images").not("images", "is", null).order("created_at", { ascending: false }).order("id").limit(30),
   ]);
   if (recent.error) throw recent.error;
@@ -54,7 +54,7 @@ export async function loadCityDigest(db: Db, c: DailyCity): Promise<{ stats: Cit
 
 export async function loadBudgetDigest(db: Db): Promise<{ total: number; cities: string[]; photos: string[] }> {
   const inBudget = (columns: string, options?: Record<string, unknown>) =>
-    rentals(db, columns, options).gte("price", 200).lte("price", BUDGET_MAX_PRICE);
+    rentals(db, columns, options).gt("price", 0).lte("price", BUDGET_MAX_PRICE);
   const [total, recent] = await Promise.all([
     exactCount(inBudget("id", head)),
     inBudget("id, city, images").not("images", "is", null).order("created_at", { ascending: false }).order("id").limit(200),
@@ -65,8 +65,9 @@ export async function loadBudgetDigest(db: Db): Promise<{ total: number; cities:
 }
 
 export async function loadTodayDigest(db: Db): Promise<{ total: number; cities: string[]; photos: string[] }> {
+  const { start, end } = dutchDayWindow(new Date());
   const fresh = (columns: string, options?: Record<string, unknown>) =>
-    rentals(db, columns, options).gte("created_at", since(24));
+    rentals(db, columns, options).gte("created_at", start).lt("created_at", end);
   const [total, recent] = await Promise.all([
     exactCount(fresh("id", head)),
     fresh("id, city, images").order("created_at", { ascending: false }).order("id").limit(500),

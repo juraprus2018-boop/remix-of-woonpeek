@@ -824,10 +824,12 @@ export type Database = {
           caption: string
           city: string | null
           created_at: string
+          error: string | null
           facebook_post_id: string | null
           instagram_post_id: string | null
           kind: string
           post_date: string
+          status: string
           url: string
         }
         ComputedFields: never
@@ -835,20 +837,24 @@ export type Database = {
           caption: string
           city?: string | null
           created_at?: string
+          error?: string | null
           facebook_post_id?: string | null
           instagram_post_id?: string | null
           kind: string
           post_date: string
+          status?: string
           url: string
         }
         Update: {
           caption?: string
           city?: string | null
           created_at?: string
+          error?: string | null
           facebook_post_id?: string | null
           instagram_post_id?: string | null
           kind?: string
           post_date?: string
+          status?: string
           url?: string
         }
         Relationships: []

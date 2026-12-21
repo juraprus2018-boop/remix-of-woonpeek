@@ -141,6 +141,13 @@
       "when": 1797585795286,
       "tag": "0019_facebook_daily_posts",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797864785236,
+      "tag": "0020_facebook_daily_post_states",
+      "breakpoints": true
     }
   ]
 }

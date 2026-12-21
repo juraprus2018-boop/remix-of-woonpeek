@@ -74,6 +74,23 @@ function dutchDateParts(now: Date): { date: string; weekday: number; dayNumber: 
   return { date, weekday: new Date(utc).getUTCDay(), dayNumber: Math.floor(utc / 86400000) };
 }
 
+/** Nederlandse kalenderdag, inclusief de juiste UTC-grenzen tijdens zomer- en wintertijd. */
+export function dutchDayWindow(now: Date): { start: string; end: string } {
+  const { date } = dutchDateParts(now);
+  const toMidnight = (date: string) => {
+    const utc = new Date(`${date}T00:00:00Z`);
+    const offset = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Europe/Amsterdam", timeZoneName: "longOffset",
+    }).formatToParts(utc).find((p) => p.type === "timeZoneName")?.value ?? "GMT+01:00";
+    const parts = offset.match(/GMT([+-])(\d{2}):(\d{2})/);
+    const minutes = parts ? (Number(parts[2]) * 60 + Number(parts[3])) * (parts[1] === "-" ? -1 : 1) : 0;
+    return new Date(utc.getTime() - minutes * 60000).toISOString();
+  };
+  const next = new Date(`${date}T00:00:00Z`);
+  next.setUTCDate(next.getUTCDate() + 1);
+  return { start: toMidnight(date), end: toMidnight(next.toISOString().slice(0, 10)) };
+}
+
 export function planForDate(now: Date): DailyPlan {
   const { date, weekday, dayNumber } = dutchDateParts(now);
   const entry = WEEK[weekday] ?? WEEK[1]!;
@@ -150,7 +167,7 @@ export function cityCaption(c: DailyCity, stats: CityStats, rotation: number): s
       : `Deze week kwamen er ${nl(stats.newThisWeek)} nieuwe woningen bij.`);
   }
   if (stats.affordable > 0) {
-    facts.push(`${nl(stats.affordable)} daarvan kosten € ${nl(AFFORDABLE_PRICE)} per maand of minder.`);
+    facts.push(`${nl(stats.affordable)} van de woningen kosten € ${nl(AFFORDABLE_PRICE)} per maand of minder.`);
   }
   const share = variant([
     `Ken je iemand die een woning zoekt in ${c.name}? Tag of deel dit bericht.`,
@@ -192,11 +209,11 @@ export function budgetCaption(total: number, topCities: string[], rotation: numb
 
 export function todayCaption(total: number, topCities: string[], rotation: number): string {
   const opening = variant([
-    `Nieuw vandaag: ${nl(total)} huurwoningen die in de afgelopen 24 uur zijn toegevoegd.`,
-    `In de afgelopen 24 uur kwamen er ${nl(total)} nieuwe huurwoningen bij.`,
-    `Vers aanbod voor het weekend: ${nl(total)} nieuwe huurwoningen sinds gisteren.`,
+    `Nieuw vandaag: ${nl(total)} huurwoningen die vandaag zijn toegevoegd.`,
+    `Vandaag kwamen er ${nl(total)} nieuwe huurwoningen bij.`,
+    `Vers aanbod voor het weekend: ${nl(total)} huurwoningen die vandaag zijn toegevoegd.`,
   ], rotation);
-  const where = topCities.length ? `De meeste nieuwe woningen staan in ${listWords(topCities)}.` : "";
+  const where = topCities.length ? `Er is bijvoorbeeld nieuw aanbod in ${listWords(topCities)}.` : "";
   return [
     opening,
     ...(where ? [where] : []),
