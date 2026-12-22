@@ -4,7 +4,7 @@ import { pageSlug } from "./citySlug";
 export const RETIRED_PORTAL_SOURCES = [
   "Wooniezie", "Wonen in de Kop", "De Woningzoeker", "Thuis bij Antares",
   "Klik voor Wonen", "Huren Noord-Veluwe", "Oost West Wonen", "OFW",
-  "Klik voor Kamers", "Thuiskompas", "SVNK",
+  "Klik voor Kamers", "Thuiskompas", "SVNK", "MoreHuurwoningen.nl",
 ] as const;
 
 const sources = new Set<string>(RETIRED_PORTAL_SOURCES.map(name => name.toLowerCase()));

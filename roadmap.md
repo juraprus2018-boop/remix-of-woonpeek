@@ -1,4 +1,5 @@
 # Uitsluitend Daisycon-aanbod, 22 december 2026
+- [x] Gedeelde bronuitsluiting stuurt MoreHuurwoningen-details met 301 naar hun plaatsaanbod en sluit ze uit de sitemap. 20 tests slagen; vier oude/nieuwe NL/EN/DE URLs geven echte 301 en Eindhoven-bestemming opent in browser. Publicatie nodig voor live redirects.
 - [x] Alle 432 actieve MoreHuurwoningen-woningen en twee bronloze woningen inactief gezet; makelaarsregistratie verborgen en feedkoppeling verwijderd. Historie behouden.
 - [x] Controle: nul actieve MoreHuurwoningen-woningen en nul actieve niet-Daisycon-woningen; alle 1.148 historische MoreHuurwoningen-advertenties bewaard.
 

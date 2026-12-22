@@ -5,6 +5,10 @@ import {
 } from "./retiredPortals";
 
 describe("retired corporation portals", () => {
+  it("redirects every MoreHuurwoningen detail to its municipality", () => {
+    expect(retiredPropertyTarget({ source_site: "MoreHuurwoningen.nl", city: "Eindhoven", listing_type: "huur" })).toBe("/huurwoningen/eindhoven");
+    expect(retiredPropertyTarget({ source_site: "morehuurwoningen.nl", city: "'s-Gravenhage", listing_type: "huur" })).toBe("/huurwoningen/den-haag");
+  });
   it.each(RETIRED_PORTAL_SOURCES)("excludes %s, while retaining affiliate supply", source => {
     expect(isRetiredPortalSource(source)).toBe(true);
     expect(withoutRetiredPortals([{ source_site: source }, { source_site: "Huurzone.nl" }])).toEqual([{ source_site: "Huurzone.nl" }]);
