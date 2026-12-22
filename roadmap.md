@@ -1,3 +1,7 @@
+# Uitsluitend Daisycon-aanbod, 22 december 2026
+- [x] Alle 432 actieve MoreHuurwoningen-woningen en twee bronloze woningen inactief gezet; makelaarsregistratie verborgen en feedkoppeling verwijderd. Historie behouden.
+- [x] Controle: nul actieve MoreHuurwoningen-woningen en nul actieve niet-Daisycon-woningen; alle 1.148 historische MoreHuurwoningen-advertenties bewaard.
+
 # Verbeterplan professionele website, 22 december 2026
 - [x] Gegevens: kamers en slaapkamers gescheiden (nieuwe kolom, import en labels), eerlijke datumlabels, beschikbaarheid uit de feed, plaatsnamen samengevoegd in overzichten, exacte filteraantallen (Amsterdam-voorbeeld: 469 in lijst en filters). Aanbiedersnaam blijft verborgen (bevestigd).
 - [x] Uitstraling: witte basis, minder ronding en badges, rustige woningkaart met één oranje actie.
