@@ -152,7 +152,7 @@ const MunicipalityCitySelect = ({
               role="combobox"
               aria-expanded={open}
               className={cn(
-                "flex h-10 flex-1 items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-left text-sm ring-offset-background transition-colors",
+                "flex h-10 min-w-0 flex-1 items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-left text-sm ring-offset-background transition-colors",
                 "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
                 value ? "text-foreground" : "text-muted-foreground",
               )}

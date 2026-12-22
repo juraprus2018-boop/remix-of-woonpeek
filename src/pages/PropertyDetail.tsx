@@ -626,7 +626,7 @@ const PropertyDetail = () => {
             {/* ── Left Column ── */}
             <div className="min-w-0 space-y-9 overflow-hidden">
               {/* Title + price + quick stats */}
-              <div className="border-b border-border pb-6">
+              <div>
                 <div className="flex flex-wrap items-center gap-2 mb-2">
                   <Badge variant="secondary" className="capitalize">{property.listing_type === "huur" ? "Te huur" : "Te koop"}</Badge>
                   <Badge variant="outline" className="capitalize">{typeLabel}</Badge>
