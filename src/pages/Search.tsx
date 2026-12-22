@@ -430,6 +430,7 @@ const SearchPage = () => {
                     </div>
                   </>
                 ) : (
+                  <div>
                   <div className="h-[500px] rounded-lg border overflow-hidden">
                     {isMapLoading ? (
                       <div className="flex items-center justify-center h-full">
@@ -441,9 +442,14 @@ const SearchPage = () => {
                         commute={commute ? { address: commute.address, lat: commute.lat, lng: commute.lng, mode: commute.mode } : null}
                       />
                     )}
-                    <p className="text-xs text-muted-foreground mt-2">
-                      {visibleMapProperties.length} woningen met locatie op de kaart
+                  </div>
+                  {!isMapLoading && (
+                    <p className="mt-2 text-sm text-muted-foreground">
+                      {commuteActive
+                        ? `${visibleMapProperties.length} woningen op de kaart.`
+                        : `${visibleMapProperties.length} van de ${totalCount} woningen hebben een bekende locatie en staan op de kaart.`}
                     </p>
+                  )}
                   </div>
                 )
               ) : (

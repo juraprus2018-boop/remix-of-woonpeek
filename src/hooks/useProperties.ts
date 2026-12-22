@@ -8,6 +8,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Database } from "@/integrations/supabase/types";
 import { PROPERTY_LIST_COLUMNS, restoreListingImages, type PropertyListRow } from "@/lib/propertyProjection";
 import { nearbySearchSelection, SEARCH_ALTERNATIVE_RADIUS_KM } from "@/lib/searchAlternatives";
+import { facetCountRequests, type FacetRequest } from "@/lib/facetCounts";
+import { mergeCityCounts } from "@/lib/cityName";
 
 type Property = Database["public"]["Tables"]["properties"]["Row"];
 type PropertyInsert = Database["public"]["Tables"]["properties"]["Insert"];
@@ -319,10 +321,8 @@ export const useCityList = () => {
           .sort((a, b) => b[1] - a[1])
           .map(([name, count]) => ({ name, count }));
       }
-      return (data || [])
-        .map((r: any) => ({ name: r.city as string, count: Number(r.count) || 0 }))
-        .filter((r: any) => r.name)
-        .sort((a: any, b: any) => b.count - a.count);
+      return mergeCityCounts((data || []) as { city: string; count: number }[])
+        .map((row) => ({ name: row.city, count: row.count }));
     },
     staleTime: 10 * 60 * 1000,
     gcTime: 30 * 60 * 1000,
@@ -477,88 +477,23 @@ export const useFilterFacets = (filters: FacetFilters) => {
   return useQuery({
     queryKey: ["filter-facets", filters.city, filters.propertyType, filters.listingType, filters.minPrice, filters.maxPrice, filters.minBedrooms, filters.includeInactive],
     queryFn: async () => {
-      // We need to fetch minimal data to compute facets
-      // Only select the fields we need for counting
-      let query = supabase
-        .from("properties")
-        .select("property_type, listing_type, bedrooms, surface_area, price");
-
-      if (!filters.includeInactive) {
-        query = query.eq("status", "actief");
-      }
-
-      if (filters.city) {
-        const isPostalCode = /^\d/.test(filters.city.trim());
-        if (isPostalCode) {
-          query = query.ilike("postal_code", `%${filters.city.trim()}%`);
-        } else {
-          query = query.ilike("city", `%${filters.city}%`);
-        }
-      }
-
-      const { data, error } = await query.limit(10000);
-      if (error) throw error;
-
-      const propertyTypes: Record<string, number> = {};
-      const listingTypes: Record<string, number> = {};
-      const bedroomCounts: Record<string, number> = {};
-      const surfaceRanges: Record<string, number> = { "25": 0, "50": 0, "75": 0, "100": 0 };
-      const PRICE_THRESHOLDS = [750, 1000, 1250, 1500, 2000, 2500, 3000, 4000, 5000];
-      const priceOptions: Record<string, number> = Object.fromEntries(PRICE_THRESHOLDS.map(p => [String(p), 0]));
-      let priceMax = 0;
-
-      // Apply cross-filtering: when computing facets for one dimension,
-      // apply filters from OTHER dimensions
-      for (const row of data || []) {
-        const matchesType = !filters.propertyType || row.property_type === filters.propertyType;
-        const matchesListing = !filters.listingType || row.listing_type === filters.listingType;
-        const matchesPrice = (filters.minPrice === undefined || row.price >= filters.minPrice) && (filters.maxPrice === undefined || row.price <= filters.maxPrice);
-        const matchesBedrooms = !filters.minBedrooms || (row.bedrooms != null && row.bedrooms >= filters.minBedrooms);
-
-        // Count property types (cross-filter: apply all OTHER filters)
-        if (matchesListing && matchesPrice && matchesBedrooms) {
-          if (row.property_type) propertyTypes[row.property_type] = (propertyTypes[row.property_type] || 0) + 1;
-        }
-
-        // Count listing types (cross-filter: apply all OTHER filters)
-        if (matchesType && matchesPrice && matchesBedrooms) {
-          listingTypes[row.listing_type] = (listingTypes[row.listing_type] || 0) + 1;
-        }
-
-        // Count bedrooms (apply all filters EXCEPT minBedrooms)
-        if (matchesType && matchesListing && matchesPrice) {
-          if (row.bedrooms != null) {
-            for (const threshold of [1, 2, 3, 4]) {
-              if (row.bedrooms >= threshold) {
-                bedroomCounts[String(threshold)] = (bedroomCounts[String(threshold)] || 0) + 1;
-              }
-            }
-          }
-        }
-
-        // Count surfaces (apply all filters)
-        if (matchesType && matchesListing && matchesPrice && matchesBedrooms) {
-          if (row.surface_area != null) {
-            for (const threshold of [25, 50, 75, 100]) {
-              if (row.surface_area >= threshold) {
-                surfaceRanges[String(threshold)] = (surfaceRanges[String(threshold)] || 0) + 1;
-              }
-            }
-          }
-          if (row.price > priceMax) priceMax = row.price;
-        }
-
-        // Count price options (apply all filters EXCEPT maxPrice)
-        if (matchesType && matchesListing && matchesBedrooms) {
-          for (const threshold of PRICE_THRESHOLDS) {
-            if (row.price != null && row.price <= threshold) {
-              priceOptions[String(threshold)] = (priceOptions[String(threshold)] || 0) + 1;
-            }
-          }
-        }
-      }
-
-      return { propertyTypes, listingTypes, bedroomCounts, surfaceRanges, priceOptions, priceMax } as FilterFacets;
+      // Exact database counts per option: reading rows would stop at the 1000-row response cap.
+      const facets: FilterFacets = { propertyTypes: {}, listingTypes: {}, bedroomCounts: {}, surfaceRanges: {}, priceOptions: {}, priceMax: 0 };
+      const countFor = async (request: FacetRequest) => {
+        const { count, error } = await applyPropertyFilters(
+          supabase.from("properties").select("id", { count: "exact", head: true }), request.filters as PropertyFilters);
+        if (error) throw error;
+        if (count) facets[request.group][request.key] = count;
+        else if (request.group === "surfaceRanges" || request.group === "priceOptions") facets[request.group][request.key] = 0;
+      };
+      const highestPrice = async () => {
+        const { data, error } = await applyPropertyFilters(
+          supabase.from("properties").select("price"), filters as PropertyFilters).order("price", { ascending: false }).limit(1);
+        if (error) throw error;
+        facets.priceMax = Number(data?.[0]?.price) || 0;
+      };
+      await Promise.all([...facetCountRequests(filters).map(countFor), highestPrice()]);
+      return facets;
     },
     staleTime: 30 * 1000,
   });
