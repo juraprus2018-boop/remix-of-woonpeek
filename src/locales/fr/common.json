@@ -266,7 +266,24 @@
       "home": "Accueil",
       "open": "Ouvrir le menu",
       "close": "Fermer le menu",
-      "main": "Navigation principale"
+      "main": "Navigation principale",
+      "menu": {
+        "rentals": "Locations",
+        "rooms": "Chambres",
+        "info": "Infos & aide",
+        "allRentals": "Toutes les locations",
+        "apartments": "Appartements",
+        "houses": "Maisons",
+        "studios": "Studios",
+        "today": "Nouveau aujourd'hui",
+        "map": "Recherche sur la carte",
+        "allRooms": "Toutes les chambres",
+        "roomsIn": "Chambres à {{city}}",
+        "allCities": "Toutes les villes",
+        "transparency": "Transparence",
+        "faq": "Questions fréquentes",
+        "contact": "Contact"
+      }
     },
     "hero": {
       "eyebrow": "Plateforme nationale de location",

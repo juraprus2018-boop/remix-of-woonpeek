@@ -266,7 +266,24 @@
       "home": "Home",
       "open": "Menu openen",
       "close": "Menu sluiten",
-      "main": "Hoofdnavigatie"
+      "main": "Hoofdnavigatie",
+      "menu": {
+        "rentals": "Huurwoningen",
+        "rooms": "Kamers",
+        "info": "Info & hulp",
+        "allRentals": "Alle huurwoningen",
+        "apartments": "Appartementen",
+        "houses": "Woonhuizen",
+        "studios": "Studio's",
+        "today": "Nieuw vandaag",
+        "map": "Zoeken op de kaart",
+        "allRooms": "Alle kamers",
+        "roomsIn": "Kamers in {{city}}",
+        "allCities": "Alle steden",
+        "transparency": "Transparantie",
+        "faq": "Veelgestelde vragen",
+        "contact": "Contact"
+      }
     },
     "hero": {
       "eyebrow": "Landelijk huurwoningenplatform",

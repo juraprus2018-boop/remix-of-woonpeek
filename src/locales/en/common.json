@@ -266,7 +266,24 @@
       "home": "Home",
       "open": "Open menu",
       "close": "Close menu",
-      "main": "Main navigation"
+      "main": "Main navigation",
+      "menu": {
+        "rentals": "Rentals",
+        "rooms": "Rooms",
+        "info": "Info & help",
+        "allRentals": "All rentals",
+        "apartments": "Apartments",
+        "houses": "Houses",
+        "studios": "Studios",
+        "today": "New today",
+        "map": "Search on the map",
+        "allRooms": "All rooms",
+        "roomsIn": "Rooms in {{city}}",
+        "allCities": "All cities",
+        "transparency": "Transparency",
+        "faq": "Frequently asked questions",
+        "contact": "Contact"
+      }
     },
     "hero": {
       "eyebrow": "Nationwide rental platform",

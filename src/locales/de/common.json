@@ -266,7 +266,24 @@
       "home": "Startseite",
       "open": "Menü öffnen",
       "close": "Menü schließen",
-      "main": "Hauptnavigation"
+      "main": "Hauptnavigation",
+      "menu": {
+        "rentals": "Mietwohnungen",
+        "rooms": "Zimmer",
+        "info": "Info & Hilfe",
+        "allRentals": "Alle Mietwohnungen",
+        "apartments": "Wohnungen",
+        "houses": "Häuser",
+        "studios": "Studios",
+        "today": "Neu heute",
+        "map": "Suche auf der Karte",
+        "allRooms": "Alle Zimmer",
+        "roomsIn": "Zimmer in {{city}}",
+        "allCities": "Alle Städte",
+        "transparency": "Transparenz",
+        "faq": "Häufige Fragen",
+        "contact": "Kontakt"
+      }
     },
     "hero": {
       "eyebrow": "Landesweite Mietplattform",
