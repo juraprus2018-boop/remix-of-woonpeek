@@ -255,5 +255,105 @@
     "type_kamer": "Chambre",
     "rentalsNow": "Actuellement {{n}} locations de plusieurs annonceurs au même endroit.",
     "highlightLabel": "À la une"
+  },
+  "site": {
+    "nav": {
+      "offer": "Offres de location",
+      "cities": "Villes",
+      "about": "Fonctionnement & À propos",
+      "alert": "Créer une alerte",
+      "alertShort": "Alerte",
+      "home": "Accueil",
+      "open": "Ouvrir le menu",
+      "close": "Fermer le menu",
+      "main": "Navigation principale"
+    },
+    "hero": {
+      "eyebrow": "Plateforme nationale de location",
+      "title": "Trouvez votre prochain logement à louer aux Pays-Bas.",
+      "subtitle": "Consultez les offres de location actuelles de plusieurs fournisseurs en un seul endroit clair : mises à jour chaque jour, présentées clairement et consultables immédiatement.",
+      "popular": "Souvent recherché :",
+      "advanced": "Recherche avancée & filtres",
+      "place": "Ville ou région",
+      "placePlaceholder": "Ex. Amsterdam, Utrecht ou Breda",
+      "maxRent": "Loyer maximum",
+      "upTo": "Jusqu'à € {{n}} / mois",
+      "submit": "Rechercher"
+    },
+    "highlights": {
+      "t1": "Offres actualisées chaque jour",
+      "d1": "Des logements à louer de plusieurs fournisseurs réunis sur une plateforme claire.",
+      "t2": "Une seule façon de chercher",
+      "d2": "Filtrez clairement par lieu, loyer, type de logement, pièces et surface.",
+      "t3": "Directement chez le fournisseur",
+      "d3": "Vérifiez la disponibilité actuelle et répondez directement au bailleur d'origine."
+    },
+    "newest": {
+      "eyebrow": "Offres actuelles",
+      "title": "Derniers logements à louer",
+      "sub": "Une sélection des offres mises à jour aujourd'hui. Cliquez sur un logement pour tous les détails.",
+      "all": "Voir tous les logements"
+    },
+    "cities": {
+      "eyebrow": "Recherche par région",
+      "title": "Logements à louer par ville",
+      "sub": "Découvrez les offres disponibles dans les grandes et moyennes villes des Pays-Bas.",
+      "all": "Voir tous les lieux",
+      "view": "Voir les offres",
+      "count": "{{n}} logements à louer",
+      "countOne": "{{n}} logement à louer"
+    },
+    "steps": {
+      "eyebrow": "Étapes",
+      "title": "Comment fonctionne Woonaanbod NL ?",
+      "sub": "Trois étapes claires, de la recherche à la réponse au fournisseur.",
+      "more": "En savoir plus sur notre méthode",
+      "t1": "Chercher selon vos souhaits",
+      "d1": "Utilisez la barre de recherche ou la page de filtres pour choisir le lieu, le type de logement, le nombre de pièces et le loyer maximum.",
+      "t2": "Créer une alerte gratuite",
+      "d2": "Recevez automatiquement un e-mail dès que de nouveaux logements correspondent à votre ville et à votre budget. Résiliable à tout moment.",
+      "t3": "Répondre directement au fournisseur",
+      "d3": "Chaque page de logement présente tous les détails et renvoie directement au fournisseur d'origine."
+    },
+    "principles": {
+      "eyebrow": "Transparence",
+      "title": "Des offres claires et honnêtes",
+      "sub": "Woonaanbod NL vous aide à comparer des annonces de plusieurs sources avec les mêmes filtres.",
+      "t1": "Des annonces, pas de fausse certitude",
+      "d1": "Une annonce affichée ne garantit pas que le logement est encore disponible. Vérifiez toujours le statut actuel auprès du fournisseur d'origine avant de répondre.",
+      "t2": "Des chiffres avec contexte",
+      "d2": "Lorsque nous affichons des loyers locaux ou des médianes, nous indiquons l'échantillon utilisé et ses limites.",
+      "t3": "Une aide à la recherche sans suppositions",
+      "d3": "Notre aide traduit vos souhaits en filtres et n'ajoute jamais de prix, de photos, de disponibilité ou d'autres détails."
+    },
+    "alert": {
+      "title": "Restez informé des nouveaux logements",
+      "sub": "Créez une alerte gratuite pour votre ville et votre budget. Dès que des logements correspondants paraissent, vous recevez un aperçu par e-mail.",
+      "email": "Votre adresse e-mail",
+      "btn": "Créer une alerte"
+    },
+    "footer": {
+      "intro": "Plateforme claire pour les offres de location actuelles aux Pays-Bas. Mise à jour chaque jour et consultable par lieu, type de logement et loyer.",
+      "offer": "Offres de location",
+      "allRentals": "Tous les logements à louer",
+      "rentalsIn": "Logements à louer {{city}}",
+      "tools": "Outils",
+      "freeAlert": "Créer une alerte gratuite",
+      "login": "Se connecter au compte",
+      "market": "Chiffres du marché",
+      "budget": "Vérification loyer & budget",
+      "faq": "Questions fréquentes",
+      "about": "À propos de Woonaanbod NL",
+      "aboutUs": "À propos",
+      "how": "Fonctionnement",
+      "transparency": "Transparence",
+      "contact": "Contact",
+      "privacy": "Confidentialité & conditions",
+      "more": "Plus sur Woonaanbod NL"
+    },
+    "card": {
+      "perMonth": "/ mois",
+      "view": "Voir le logement"
+    }
   }
 }

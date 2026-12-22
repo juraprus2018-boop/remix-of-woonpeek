@@ -8,7 +8,6 @@ import Footer from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
 import { useProperty, useSimilarProperties } from "@/hooks/useProperties";
 import { useToggleFavorite } from "@/hooks/useFavorites";
 import { useAuth } from "@/contexts/AuthContext";
@@ -16,6 +15,7 @@ import { clientOnlyLazy } from "@/lib/clientOnly";
 const PropertyMap = clientOnlyLazy(() => import("@/components/properties/PropertyMap"));
 import SEOHead from "@/components/seo/SEOHead";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
+import { BreadcrumbBar } from "@/components/site/PageHeaderBand";
 import PropertyCard from "@/components/properties/PropertyCard";
 import NearbyAmenities from "@/components/properties/NearbyAmenities";
 import PriceHistory from "@/components/properties/PriceHistory";
@@ -433,8 +433,27 @@ const PropertyDetail = () => {
           </div>
         )}
 
+        <BreadcrumbBar action={
+          <Link
+            to={cityListingPath}
+            onClick={(event) => {
+              // Terug in de geschiedenis behoudt de gekozen filters en de scrollpositie van het overzicht.
+              const index = Number((window.history.state as { __TSR_index?: number } | null)?.__TSR_index ?? 0);
+              if (index > 0) { event.preventDefault(); window.history.back(); }
+            }}
+          >
+            <span aria-hidden="true">&larr;</span> Terug naar zoekresultaten
+          </Link>
+        }>
+          <Breadcrumbs items={[
+            { label: "Home", href: "/" },
+            { label: cityLabel, href: cityListingPath },
+            { label: streetLine || property.title },
+          ]} />
+        </BreadcrumbBar>
+
         {/* ── Photo Gallery ── */}
-        <section ref={galleryRef} className="bg-background pt-6">
+        <section ref={galleryRef} className="border-b border-cream-border bg-surface-cream py-6 md:py-7">
           <div className="container">
             {images.length > 1 ? (
               <div className="grid gap-3 lg:grid-cols-3">
@@ -442,8 +461,10 @@ const PropertyDetail = () => {
                 <button
                   type="button"
                   onClick={() => { setLightboxOpen(true); setCurrentImageIndex(0); }}
-                  className="group relative col-span-1 overflow-hidden rounded-2xl border border-border lg:col-span-2"
+                  className="group relative col-span-1 overflow-hidden rounded-lg border border-primary/10 bg-muted shadow-md lg:col-span-2"
                 >
+                  <span className="absolute left-[18px] top-[18px] z-[1] rounded-sm bg-primary/90 px-3.5 py-1.5 text-[0.8125rem] font-semibold capitalize text-primary-foreground">{typeLabel}</span>
+                  <span className="absolute bottom-4 right-[18px] z-[1] rounded-sm bg-night/80 px-3 py-1.5 text-[0.78rem] font-medium text-white">Foto via oorspronkelijke aanbieder</span>
                   <img
                     src={optimizeImage(images[0], { width: 1600, quality: 86 })}
                     alt={`${typeLabel} ${listingLabel}: ${[property.street, property.house_number].filter(Boolean).join(" ") || property.title}${property.city ? `, ${property.city}` : ""} - hoofdfoto`}
@@ -468,7 +489,7 @@ const PropertyDetail = () => {
                         key={idx}
                         type="button"
                         onClick={() => { if (isLast && lockPhotos) { openSource(); return; } setLightboxOpen(true); setCurrentImageIndex(images[idx] ? idx : 0); }}
-                        className="group relative overflow-hidden rounded-2xl border border-border"
+                        className="group relative overflow-hidden rounded-lg border border-primary/10 bg-muted shadow-sm"
                       >
                         <img
                           src={optimizeImage(img, { width: 900, quality: 82 })}
@@ -484,7 +505,7 @@ const PropertyDetail = () => {
                           <span className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-background/60 p-2 text-center backdrop-blur-md">
                             <Lock className="h-5 w-5 text-foreground" />
                             <span className="text-xs font-bold text-foreground sm:text-sm">Nog {remaining} foto's</span>
-                            <span className="rounded-full bg-accent px-3 py-1 text-xs font-bold text-accent-foreground sm:text-sm">Alle foto's & reageren</span>
+                            <span className="rounded-md bg-accent px-3 py-1 text-xs font-semibold text-accent-foreground sm:text-sm">Alle foto's & reageren</span>
                           </span>
                         )}
                         {isLast && remaining > 0 && !lockPhotos && (
@@ -585,25 +606,7 @@ const PropertyDetail = () => {
         </Dialog>
 
         {/* ── Main Content ── */}
-        <div className="container py-6 lg:py-10">
-          <Link
-            to={cityListingPath}
-            onClick={(event) => {
-              // Terug in de geschiedenis behoudt de gekozen filters en de scrollpositie van het overzicht.
-              const index = Number((window.history.state as { __TSR_index?: number } | null)?.__TSR_index ?? 0);
-              if (index > 0) { event.preventDefault(); window.history.back(); }
-            }}
-            className="mb-3 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
-          >
-            <ChevronLeft className="h-4 w-4" /> Terug naar zoekresultaten
-          </Link>
-          {/* Breadcrumbs */}
-          <Breadcrumbs items={[
-            { label: "Home", href: "/" },
-            { label: cityLabel, href: cityListingPath },
-            { label: streetLine || property.title },
-          ]} />
-
+        <div className="container pb-14 pt-8 lg:pb-[68px] lg:pt-10">
           {/* Status banners */}
           {property.status === "inactief" && (
             <div className="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-4 dark:border-amber-700 dark:bg-amber-950/30">
@@ -619,23 +622,23 @@ const PropertyDetail = () => {
             </div>
           )}
 
-          <div className="mt-6 grid gap-8 lg:grid-cols-3 min-w-0">
+          <div className="grid min-w-0 gap-8 lg:grid-cols-[minmax(0,1fr)_375px] lg:gap-10">
             {/* ── Left Column ── */}
-            <div className="space-y-8 lg:col-span-2 min-w-0 overflow-hidden">
+            <div className="min-w-0 space-y-9 overflow-hidden">
               {/* Title + price + quick stats */}
-              <div>
+              <div className="border-b border-border pb-6">
                 <div className="flex flex-wrap items-center gap-2 mb-2">
                   <Badge variant="secondary" className="capitalize">{property.listing_type === "huur" ? "Te huur" : "Te koop"}</Badge>
                   <Badge variant="outline" className="capitalize">{typeLabel}</Badge>
                 </div>
-                <h1 className="font-display text-2xl font-bold leading-tight md:text-3xl lg:text-4xl">
+                <h1 className="font-display text-2xl font-semibold leading-tight text-primary md:text-[2rem]">
                   {h1Title}
                 </h1>
                 <div className="mt-2 flex items-center gap-2 text-muted-foreground">
                   <MapPin className="h-4 w-4 shrink-0" />
                   <span>{fullAddress}</span>
                 </div>
-                <p className="mt-3 font-display text-3xl font-bold text-primary md:text-4xl">
+                <p className="mt-3 font-display text-[1.75rem] font-semibold text-primary lg:hidden">
                   {formatPrice(property.price, property.listing_type)}
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">{availableFrom} · Laatst gecontroleerd op {lastCheckedAt}</p>
@@ -670,7 +673,7 @@ const PropertyDetail = () => {
               </div>
 
               {sourceInfo.source_url && property.status === "actief" && (
-                <div className="border-y border-accent/30 bg-accent/5 p-4 lg:hidden">
+                <div className="rounded-lg border border-input bg-card p-5 shadow-sm lg:hidden">
                   <PropertyResponseCta url={sourceInfo.source_url} onClick={trackSource} />
                 </div>
               )}
@@ -710,13 +713,13 @@ const PropertyDetail = () => {
               </div>
 
               {/* ── Description ── */}
-              <section className="space-y-3 border-b pb-6" aria-label="Woning in het kort">
-                <h2 className="font-display text-xl font-semibold">Deze woning in het kort</h2>
+              <section aria-label="Woning in het kort">
+                <h2 className="detail-h2">Deze woning in het kort</h2>
                 <p className="leading-relaxed text-muted-foreground">{facts.summary}</p>
 
               </section>
               <section>
-                <h2 className="font-display text-xl font-semibold mb-3">
+                <h2 className="detail-h2">
                   Beschrijving
                 </h2>
                 {property.description ? (
@@ -763,18 +766,15 @@ const PropertyDetail = () => {
 
               {/* ── Kenmerken ── */}
               <section>
-                <div className="mb-4 flex items-center gap-3">
-                  <span className="inline-block h-6 w-1.5 rounded-full bg-sun" />
-                  <h2 className="font-display text-xl font-bold break-words">Kernpunten van deze woning</h2>
-                </div>
+                <h2 className="detail-h2">Kernpunten van deze woning</h2>
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
                   {kenmerken.map(({ icon: Icon, label, value }) => (
-                    <div key={label} className="group flex flex-col items-center gap-2 rounded-xl border-2 border-foreground/10 bg-card p-4 text-center transition-all hover:border-foreground hover:shadow-[4px_4px_0_hsl(var(--sun))]">
-                      <div className="flex h-11 w-11 items-center justify-center rounded-full bg-sun text-foreground ring-2 ring-foreground/90">
-                        <Icon className="h-5 w-5" strokeWidth={2.5} />
+                    <div key={label} className="flex flex-col items-center gap-2 rounded-md border border-border bg-card p-4 text-center">
+                      <div className="flex h-[42px] w-[42px] items-center justify-center rounded-md bg-accent-soft text-primary">
+                        <Icon className="h-5 w-5" />
                       </div>
                       <span className="text-[11px] uppercase tracking-wide text-muted-foreground">{label}</span>
-                      <span className="text-sm font-bold">{value}</span>
+                      <span className="text-sm font-semibold text-primary">{value}</span>
                     </div>
                   ))}
                 </div>
@@ -783,17 +783,14 @@ const PropertyDetail = () => {
 
               {/* ── Woninggegevens (machineleesbaar + zichtbaar) ── */}
               <section id="woninggegevens">
-                <div className="mb-4 flex items-center gap-3">
-                  <span className="inline-block h-6 w-1.5 rounded-full bg-sun" />
-                  <h2 className="font-display text-xl font-bold break-words">Woninggegevens</h2>
-                </div>
-                <div className="overflow-hidden rounded-2xl border border-border">
-                  <table className="w-full text-left text-sm">
+                <h2 className="detail-h2">Woninggegevens</h2>
+                <div className="overflow-hidden rounded-md border border-border">
+                  <table className="w-full text-left text-[0.9375rem]">
                     <tbody>
                       {dataRows.map((row, i) => (
-                        <tr key={row.label} className={cn("border-b border-border last:border-0", i % 2 === 1 && "bg-muted/40")}>
-                          <th scope="row" className="w-1/2 px-4 py-2.5 font-medium text-muted-foreground">{row.label}</th>
-                          <td className="px-4 py-2.5 font-semibold text-foreground">{row.value}</td>
+                        <tr key={row.label} className={cn("border-b border-border last:border-0", i % 2 === 0 && "bg-surface-subtle")}>
+                          <th scope="row" className="w-[42%] px-4 py-[13px] font-medium text-muted-foreground">{row.label}</th>
+                          <td className="px-4 py-[13px] font-semibold text-primary">{row.value}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -804,7 +801,7 @@ const PropertyDetail = () => {
                     <h3 className="mb-2 font-display text-base font-bold">Voorzieningen</h3>
                     <ul className="flex flex-wrap gap-2">
                       {amenities.map((a) => (
-                        <li key={a} className="rounded-full border border-border bg-card px-3 py-1 text-sm font-medium">{a}</li>
+                        <li key={a} className="rounded-sm border border-border bg-card px-3 py-1 text-sm font-medium">{a}</li>
                       ))}
                     </ul>
                   </div>
@@ -818,15 +815,12 @@ const PropertyDetail = () => {
               {/* ── Map + Address ── */}
               {property.latitude && property.longitude && (
                 <section>
-                  <div className="mb-4 flex items-center gap-3">
-                    <span className="inline-block h-6 w-1.5 rounded-full bg-sun" />
-                    <h2 className="font-display text-xl font-bold">Adres & locatie</h2>
-                  </div>
-                  <div className="overflow-hidden rounded-2xl border-2 border-foreground/90 shadow-[6px_6px_0_hsl(var(--sun))]">
-                    <div className="flex flex-col gap-3 border-b-2 border-foreground/90 bg-sun-tint p-5 sm:flex-row sm:items-center sm:justify-between">
+                  <h2 className="detail-h2">Adres & locatie</h2>
+                  <div className="overflow-hidden rounded-md border border-cream-border">
+                    <div className="flex flex-col gap-3 border-b border-cream-border bg-surface-cream p-5 sm:flex-row sm:items-center sm:justify-between">
                       <div className="flex items-start gap-3">
-                        <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sun text-foreground ring-2 ring-foreground">
-                          <MapPin className="h-5 w-5" strokeWidth={2.5} />
+                        <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-accent-soft text-primary">
+                          <MapPin className="h-5 w-5" />
                         </div>
                         <div>
                           <p className="font-display text-base font-bold leading-tight">
@@ -839,7 +833,7 @@ const PropertyDetail = () => {
                         </div>
                       </div>
                       <div className="flex flex-wrap gap-2">
-                        <Button variant="outline" size="sm" className="border-2 border-foreground bg-background hover:bg-sun" asChild>
+                        <Button variant="outline" size="sm" className="bg-card" asChild>
                           <a
                             href={`https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${property.latitude},${property.longitude}&heading=0&pitch=0&fov=90`}
                             target="_blank"
@@ -848,7 +842,7 @@ const PropertyDetail = () => {
                             <Camera className="mr-1.5 h-4 w-4" /> Street View
                           </a>
                         </Button>
-                        <Button variant="outline" size="sm" className="border-2 border-foreground bg-background hover:bg-sun" asChild>
+                        <Button variant="outline" size="sm" className="bg-card" asChild>
                           <a
                             href={`https://www.google.com/maps/search/?api=1&query=${property.latitude},${property.longitude}`}
                             target="_blank"
@@ -881,8 +875,8 @@ const PropertyDetail = () => {
 
 
               {/* ── Meer woningen in [stad] ── */}
-              {property.city && <section className="rounded-xl border bg-muted/30 p-6">
-                <h2 className="font-display text-xl font-semibold mb-3">
+              {property.city && <section className="rounded-md border border-border bg-surface-subtle p-6">
+                <h2 className="detail-h2">
                   Meer woningen in {property.city}
                 </h2>
                 <p className="text-sm text-muted-foreground mb-4">
@@ -913,8 +907,8 @@ const PropertyDetail = () => {
               </section>}
 
               {/* ── Over wonen in [stad] ── */}
-              {property.city && <section className="rounded-xl border bg-muted/30 p-6">
-                <h2 className="font-display text-xl font-semibold mb-3">
+              {property.city && <section className="rounded-md border border-border bg-surface-subtle p-6">
+                <h2 className="detail-h2">
                   Over wonen in {property.city}
                 </h2>
                 <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
@@ -932,59 +926,44 @@ const PropertyDetail = () => {
             </div>
 
             {/* ── Sidebar ── */}
-            <div className="lg:col-span-1">
+            <div className="min-w-0">
               <div className="sticky top-24 space-y-4">
                 {/* Price + CTA Card */}
-                <Card className="overflow-hidden shadow-card">
-                  <CardContent className="p-6 space-y-4">
-                    <div>
-                      <p className="text-sm text-muted-foreground capitalize">
-                        {property.listing_type === "huur" ? "Maandhuur" : "Koopprijs"}
-                      </p>
-                      <p className="mt-1 font-display text-3xl font-bold text-primary">
-                        {formatPrice(property.price, property.listing_type)}
-                      </p>
-                    </div>
-
-                    <Separator />
+                <Card className="overflow-hidden rounded-lg border border-input shadow-md">
+                  <div className="bg-primary px-[26px] py-[22px] text-primary-foreground">
+                    <p className="mb-1 text-xs font-semibold uppercase tracking-[0.06em] text-[#B4C2D8]">
+                      {property.listing_type === "huur" ? "Huurprijs" : "Koopprijs"}
+                    </p>
+                    <p className="font-display text-[1.875rem] font-semibold leading-[1.15] text-white">
+                      {formatPrice(property.price, property.listing_type)}
+                    </p>
+                  </div>
+                  <CardContent className="space-y-5 px-[26px] pb-[26px] pt-[22px]">
+                    {/* Kerngegevens: alleen wat de aanbieder heeft opgegeven */}
+                    {(() => {
+                      const specs = [
+                        property.surface_area ? { value: `${property.surface_area} m²`, label: "Oppervlakte" } : null,
+                        rooms ? { value: String(rooms.count), label: roomHeading } : null,
+                        typeLabel ? { value: typeLabel, label: "Type" } : null,
+                        property.bathrooms ? { value: String(property.bathrooms), label: "Badkamers" } : null,
+                        property.build_year ? { value: String(property.build_year), label: "Bouwjaar" } : null,
+                      ].filter((item): item is { value: string; label: string } => item !== null).slice(0, 3);
+                      return specs.length > 0 ? (
+                        <dl className="grid gap-2.5 border-b border-border pb-[18px] text-center" style={{ gridTemplateColumns: `repeat(${specs.length}, minmax(0, 1fr))` }}>
+                          {specs.map((item) => (
+                            <div key={item.label} className="min-w-0">
+                              <dd className="truncate text-[0.9375rem] font-semibold capitalize text-primary">{item.value}</dd>
+                              <dt className="mt-0.5 text-xs text-muted-foreground">{item.label}</dt>
+                            </div>
+                          ))}
+                        </dl>
+                      ) : null;
+                    })()}
 
                     {/* Primary CTA */}
                     {sourceInfo.source_url && (
                       <PropertyResponseCta url={sourceInfo.source_url} onClick={trackSource} />
                     )}
-
-                    <Separator />
-
-                    {/* Quick specs */}
-                    <div className="space-y-2.5">
-                      {property.surface_area && (
-                        <div className="flex justify-between text-sm">
-                          <span className="text-muted-foreground">Oppervlakte</span>
-                          <span className="font-medium">{property.surface_area} m²</span>
-                        </div>
-                      )}
-                      {rooms && (
-                        <div className="flex justify-between text-sm">
-                          <span className="text-muted-foreground">{roomHeading}</span>
-                          <span className="font-medium">{rooms.count}</span>
-                        </div>
-                      )}
-                      {property.bathrooms && (
-                        <div className="flex justify-between text-sm">
-                          <span className="text-muted-foreground">Badkamers</span>
-                          <span className="font-medium">{property.bathrooms}</span>
-                        </div>
-                      )}
-                      {property.build_year && (
-                        <div className="flex justify-between text-sm">
-                          <span className="text-muted-foreground">Bouwjaar</span>
-                          <span className="font-medium">{property.build_year}</span>
-                        </div>
-                      )}
-                    </div>
-
-                    <Separator />
-
 
                     {/* WhatsApp share */}
                     <Button
@@ -1020,21 +999,19 @@ const PropertyDetail = () => {
 
         {/* ── Similar Properties ── */}
         {similarProperties && similarProperties.length > 0 && (
-          <section className="border-y-2 border-foreground bg-sun-tint py-12 lg:py-16">
+          <section className="border-y border-border bg-surface-subtle py-12 lg:py-[72px]">
             <div className="container">
               <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
                 <div>
-                  <span className="inline-block rounded-full bg-sun px-3 py-1 text-xs font-bold uppercase tracking-wider text-foreground ring-2 ring-foreground">
-                    Vergelijkbaar aanbod
-                  </span>
-                  <h2 className="mt-3 font-display text-2xl font-bold md:text-3xl">
+                  <span className="section-eyebrow mb-2">Meer aanbod</span>
+                  <h2 className="font-display text-2xl font-semibold text-primary md:text-[1.875rem]">
                     Meer {property.listing_type === "huur" ? "huurwoningen" : "koopwoningen"} in {property.city}
                   </h2>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    Handpicked op basis van locatie, type en prijsklasse.
+                    Andere actuele woningen in dezelfde plaats.
                   </p>
                 </div>
-                <Button asChild variant="outline" size="sm" className="border-2 border-foreground bg-background hover:bg-sun">
+                <Button asChild variant="outline" size="sm" className="bg-card">
                   <Link to={cityPath(property.city)}>
                     Bekijk alles
                     <ArrowRight className="ml-2 h-4 w-4" />

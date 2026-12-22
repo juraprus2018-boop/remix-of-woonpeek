@@ -255,5 +255,105 @@
     "type_kamer": "Room",
     "rentalsNow": "Now {{n}} rental homes from several providers in one place.",
     "highlightLabel": "Featured"
+  },
+  "site": {
+    "nav": {
+      "offer": "Rental listings",
+      "cities": "Cities",
+      "about": "How it works & About us",
+      "alert": "Set up rental alert",
+      "alertShort": "Rental alert",
+      "home": "Home",
+      "open": "Open menu",
+      "close": "Close menu",
+      "main": "Main navigation"
+    },
+    "hero": {
+      "eyebrow": "Nationwide rental platform",
+      "title": "Find your next rental home in the Netherlands.",
+      "subtitle": "Browse current rental listings from several providers in one clear place: updated daily, clearly presented and searchable right away.",
+      "popular": "Popular:",
+      "advanced": "Advanced search & filters",
+      "place": "City or region",
+      "placePlaceholder": "E.g. Amsterdam, Utrecht or Breda",
+      "maxRent": "Maximum rent",
+      "upTo": "Up to € {{n}} / month",
+      "submit": "Search homes"
+    },
+    "highlights": {
+      "t1": "Listings updated daily",
+      "d1": "Rental homes from several providers brought together on one clear platform.",
+      "t2": "One consistent way to search",
+      "d2": "Filter clearly by place, rent, home type, rooms and floor area.",
+      "t3": "Straight to the provider",
+      "d3": "Check current availability and respond directly to the original landlord."
+    },
+    "newest": {
+      "eyebrow": "Current listings",
+      "title": "Newest rental homes",
+      "sub": "A selection from today's updated rental listings. Click a home for all its details.",
+      "all": "View all homes"
+    },
+    "cities": {
+      "eyebrow": "Search by region",
+      "title": "Rental homes by city",
+      "sub": "See what is available to rent in the large and mid-sized cities of the Netherlands.",
+      "all": "View all places",
+      "view": "View listings",
+      "count": "{{n}} rental homes",
+      "countOne": "{{n}} rental home"
+    },
+    "steps": {
+      "eyebrow": "Step by step",
+      "title": "How does Woonaanbod NL work?",
+      "sub": "Three clear steps from searching to responding to the provider.",
+      "more": "More about how we work",
+      "t1": "Search for what you need",
+      "d1": "Use the search bar or the filter page to select by place, home type, number of rooms and maximum rent.",
+      "t2": "Set up a free rental alert",
+      "d2": "Get an email automatically as soon as new rental homes are listed that match your city and budget. Cancel at any time.",
+      "t3": "Respond directly to the provider",
+      "d3": "Every listing page shows all details at a glance and links straight to the original provider."
+    },
+    "principles": {
+      "eyebrow": "Transparency",
+      "title": "Clear and honest listings",
+      "sub": "Woonaanbod NL helps you compare listings from several sources with the same filters.",
+      "t1": "Listings, not false certainty",
+      "d1": "A listing shown here is no guarantee that the home is still available. Always check the current status with the original provider before you respond.",
+      "t2": "Market figures with context",
+      "d2": "Where we show local rents or medians, we state which sample was used and which limits apply.",
+      "t3": "Search help without assumptions",
+      "d3": "Our search help turns your wishes into filters and never adds prices, photos, availability or other details itself."
+    },
+    "alert": {
+      "title": "Stay informed about new rental homes",
+      "sub": "Set up a free rental alert for your preferred city and budget. As soon as matching homes are listed, you receive an overview by email.",
+      "email": "Your email address",
+      "btn": "Set up rental alert"
+    },
+    "footer": {
+      "intro": "A clear platform for current rental listings in the Netherlands. Updated daily and searchable by place, home type and rent.",
+      "offer": "Rental listings",
+      "allRentals": "All rental homes",
+      "rentalsIn": "Rental homes {{city}}",
+      "tools": "Tools",
+      "freeAlert": "Set up a free rental alert",
+      "login": "Log in to your account",
+      "market": "Housing market figures",
+      "budget": "Rent & budget check",
+      "faq": "Frequently asked questions",
+      "about": "About Woonaanbod NL",
+      "aboutUs": "About us",
+      "how": "How it works",
+      "transparency": "Transparency",
+      "contact": "Contact",
+      "privacy": "Privacy policy & terms",
+      "more": "More on Woonaanbod NL"
+    },
+    "card": {
+      "perMonth": "/ month",
+      "view": "View home"
+    }
   }
 }

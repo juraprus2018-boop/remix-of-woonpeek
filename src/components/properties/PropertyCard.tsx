@@ -1,5 +1,5 @@
 import { Link } from "@/lib/router-compat";
-import { Heart, Share2, ArrowRight } from "lucide-react";
+import { Heart, Share2, MapPin, Maximize, Home } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useToggleFavorite } from "@/hooks/useFavorites";
@@ -93,11 +93,10 @@ const PropertyCard = ({ property, cityAvgPrice, userIncome, priority = false, ra
 
 
   const typeLabel = property.property_type ? property.property_type.charAt(0).toUpperCase() + property.property_type.slice(1) : null;
-  const specs = [typeLabel, property.surface_area ? `${property.surface_area} m²` : null, roomLabel(property)].filter(Boolean) as string[];
+  const rooms = roomLabel(property);
   const street = [(property.street || "").split(",")[0]?.trim(), (property.house_number || "").trim().replace(/^-$/, "")]
     .filter((part) => part && part !== "Onbekend").join(" ");
   const notes = [
-    addedLabel,
     dealLabel === "goede-deal" ? "Goede deal" : null,
     match !== null && match >= 85 ? `${match}% Woonmatch` : null,
     property.listing_type === "huur" && fitsBudget === true && Number(property.price) > 0 ? "Past binnen budget" : null,
@@ -107,12 +106,12 @@ const PropertyCard = ({ property, cityAvgPrice, userIncome, priority = false, ra
     <Link to={propertyPath(property)} className="pc-cell group block h-full" aria-label={displayTitle}>
       <article
         className={cn(
-          "relative flex h-full flex-col overflow-hidden rounded-lg bg-card shadow-card transition-shadow duration-200 hover:shadow-card-hover",
+          "relative flex h-full flex-col overflow-hidden rounded-lg bg-card shadow-card transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-card-hover motion-reduce:hover:translate-y-0",
           property.status !== "actief" && "opacity-75"
         )}
       >
-        {/* Image */}
-        <div className="relative aspect-[3/2] w-full overflow-hidden bg-muted">
+        {/* Photo */}
+        <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden bg-muted">
           <picture>
             {hasOwn && buildSrcSet(heroSrc, [320, 480, 640], 400, 74, "webp") && (
               <source
@@ -123,13 +122,13 @@ const PropertyCard = ({ property, cityAvgPrice, userIncome, priority = false, ra
             )}
             <img
               src={hasOwn ? optimizeImage(heroSrc, { width: 640, height: 400, quality: 74 }) : heroSrc}
-              alt={`${property.property_type ? property.property_type.charAt(0).toUpperCase() + property.property_type.slice(1) : "Woning"} ${property.listing_type === "koop" ? "te koop" : "te huur"} aan ${[property.street, property.house_number].filter(Boolean).join(" ")}${property.city ? ` in ${property.city}` : ""} - Woonaanbod NL`}
+              alt={`${typeLabel ?? "Woning"} ${property.listing_type === "koop" ? "te koop" : "te huur"} aan ${[property.street, property.house_number].filter(Boolean).join(" ")}${property.city ? ` in ${property.city}` : ""} - Woonaanbod NL`}
               loading={priority ? "eager" : "lazy"}
               fetchPriority={priority ? "high" : "auto"}
               decoding="async"
               width={640}
               height={400}
-              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:group-hover:scale-100"
               onError={(e) => {
                 e.currentTarget.src = propertyPlaceholder;
                 e.currentTarget.srcset = "";
@@ -137,9 +136,11 @@ const PropertyCard = ({ property, cityAvgPrice, userIncome, priority = false, ra
             />
           </picture>
 
-          {property.status !== "actief" && (
-            <Badge variant="destructive" className="absolute left-3 top-3 rounded-md text-xs capitalize">{property.status}</Badge>
-          )}
+          {property.status !== "actief" ? (
+            <Badge variant="destructive" className="absolute left-3.5 top-3.5 rounded-sm text-xs capitalize">{property.status}</Badge>
+          ) : typeLabel ? (
+            <span className="absolute left-3.5 top-3.5 rounded-sm bg-primary/90 px-2.5 py-1 text-xs font-semibold tracking-[0.02em] text-primary-foreground">{typeLabel}</span>
+          ) : null}
 
           {rankBadge && (
             <div className="absolute bottom-3 left-3 z-10">{rankBadge}</div>
@@ -149,7 +150,7 @@ const PropertyCard = ({ property, cityAvgPrice, userIncome, priority = false, ra
             <Button
               size="icon"
               variant="secondary"
-              className={cn("h-8 w-8 rounded-full bg-card/95 shadow-sm", isPropertyFavorite && "text-destructive")}
+              className={cn("h-8 w-8 rounded-full bg-card/95 text-primary shadow-sm hover:bg-card", isPropertyFavorite && "text-destructive")}
               onClick={user ? handleFavoriteClick : handleShareClick}
               disabled={isLoading}
               aria-label={user ? "Bewaar woning" : "Deel woning"}
@@ -157,27 +158,33 @@ const PropertyCard = ({ property, cityAvgPrice, userIncome, priority = false, ra
               {user ? <Heart className={cn("h-4 w-4", isPropertyFavorite && "fill-current")} /> : <Share2 className="h-4 w-4" />}
             </Button>
           </div>
-
         </div>
 
         {/* Body */}
-        <div className="flex flex-1 flex-col p-4">
-          <p className="flex items-baseline gap-1.5 text-foreground">
-            <span className="font-display text-2xl font-bold leading-none tracking-tight">{euro(Number(property.price))}</span>
-            {property.listing_type === "huur" && <span className="text-xs text-muted-foreground">per maand</span>}
+        <div className="flex flex-1 flex-col px-5 pb-5 pt-[18px]">
+          <p className="mb-2.5 flex items-baseline gap-1 text-primary">
+            <span className="font-display text-[1.3125rem] font-semibold leading-none">{euro(Number(property.price))}</span>
+            {property.listing_type === "huur" && <span className="text-[0.8125rem] text-muted-foreground">/ maand</span>}
           </p>
-          <h3 className="mt-2 line-clamp-1 font-display text-base font-semibold leading-snug text-foreground">{street || displayTitle}</h3>
-          {property.city && <p className="line-clamp-1 text-sm text-muted-foreground">{property.city}</p>}
-          {specs.length > 0 && <p className="mt-2 line-clamp-1 text-sm text-foreground">{specs.join(" · ")}</p>}
-          {notes.length > 0 && <p className="mt-1 line-clamp-1 text-xs text-muted-foreground" suppressHydrationWarning>{notes.join(" · ")}</p>}
+          <h3 className="mb-1 line-clamp-1 font-display text-[1.0625rem] font-semibold leading-snug text-primary">{street || displayTitle}</h3>
+          {property.city && (
+            <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+              <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /><span className="line-clamp-1">{property.city}</span>
+            </p>
+          )}
+          {(property.surface_area || rooms) && (
+            <p className="mt-4 flex flex-wrap gap-x-4 gap-y-2 border-y border-border py-3 text-[0.84375rem] font-medium text-foreground">
+              {property.surface_area ? <span className="inline-flex items-center gap-1.5"><Maximize className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />{property.surface_area} m²</span> : null}
+              {rooms ? <span className="inline-flex items-center gap-1.5"><Home className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />{rooms}</span> : null}
+            </p>
+          )}
+          {notes.length > 0 && <p className="mt-2 line-clamp-1 text-xs text-muted-foreground">{notes.join(" · ")}</p>}
 
-          <div className="mt-auto pt-4">
-          <span className={cn(
-            "inline-flex h-11 w-full items-center justify-center gap-2 rounded-md text-sm font-bold transition-colors",
-            property.status === "actief" ? "bg-accent text-accent-foreground group-hover:bg-accent/90" : "border border-border text-foreground",
-          )}>
-            <span className="sr-only">{displayTitle}: </span>Bekijk woning <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </span>
+          <div className="mt-auto flex items-center justify-between gap-3 pt-4">
+            <span className="min-w-0 truncate text-[0.78rem] text-muted-foreground" suppressHydrationWarning>{addedLabel}</span>
+            <span className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-primary transition-colors group-hover:text-accent-hover">
+              <span className="sr-only">{displayTitle}: </span>Bekijk woning <span aria-hidden="true">&rarr;</span>
+            </span>
           </div>
         </div>
       </article>

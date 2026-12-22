@@ -4,6 +4,8 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import PropertyCard from "@/components/properties/PropertyCard";
 import SEOHead from "@/components/seo/SEOHead";
+import Breadcrumbs from "@/components/seo/Breadcrumbs";
+import PageHeaderBand, { BreadcrumbBar } from "@/components/site/PageHeaderBand";
 import { Button } from "@/components/ui/button";
 import NaturalSearchInput from "@/components/search/NaturalSearchInput";
 import { naturalSearchParams } from "@/lib/naturalSearch";
@@ -241,20 +243,62 @@ const SearchPage = () => {
       <SEOHead title={seoTitle} description={seoDescription} canonical="/woning-zoeken" noindex={searchParams.size > 0} />
       <Header />
       <main className="flex-1">
-        {/* Search Header */}
-        <div className="border-b bg-card">
-          <div className="container py-4">
-            <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-              <div className="min-w-0">
-                <h1 className="font-display text-xl font-bold text-foreground sm:text-2xl">
-                  {seoTitle.replace(/\s*\|\s*Woonaanbod NL\s*$/i, "")}
-                </h1>
+        <BreadcrumbBar action={<LocalizedLink to="/woonmelding">Woonalert instellen <span aria-hidden="true">&rarr;</span></LocalizedLink>}>
+          <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Woningaanbod" }]} />
+        </BreadcrumbBar>
+        <PageHeaderBand
+          title={seoTitle.replace(/\s*\|\s*Woonaanbod NL\s*$/i, "")}
+          intro="Filter het landelijke huuraanbod op plaats, huurprijs, woningtype, aantal kamers en woonoppervlakte. Klik op een woning voor de volledige woningpagina."
+        >
+          <div className="mt-6 rounded-lg border border-white/25 bg-card p-4 text-foreground shadow-lg sm:p-5">
+              <NaturalSearchInput cities={allCities} initialValue={filters.city} onSearch={(parsed, unsupported) => {
+                const params = naturalSearchParams(parsed);
+                if (unsupported.length) params.set("niet_toegepast", unsupported.join(", "));
+                const next = readSearchFilters(params);
+                setFilters(next);
+                setDebouncedCity(next.city);
+                setSearchParams(params, { replace: true });
+              }} />
+          </div>
+        </PageHeaderBand>
+
+        <div className="container pb-14 pt-8 md:pb-[68px] md:pt-11">
+            {appliedWishes.length > 0 && <ul aria-label="Toegepaste zoekfilters" className="mb-5 flex flex-wrap items-center gap-2">
+              {appliedWishes.map(wish => (
+                <li key={wish.label}>
+                  <button type="button" onClick={wish.remove} aria-label={`Filter ${wish.label} verwijderen`}
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-border bg-background px-3 text-sm font-medium text-foreground transition-colors hover:border-foreground">
+                    {wish.label}<X aria-hidden="true" className="h-3.5 w-3.5 text-muted-foreground" />
+                  </button>
+                </li>
+              ))}
+              {appliedWishes.length > 1 && <li><button type="button" onClick={clearFilters} className="min-h-9 px-1 text-sm font-medium text-primary underline underline-offset-4">Alles wissen</button></li>}
+            </ul>}
+            {ignoredWishes && <p role="status" className="mb-5 text-sm text-muted-foreground">{copy.unsupported}: {ignoredWishes}</p>}
+          <div className="flex gap-8">
+            {/* Desktop filters sidebar */}
+            <aside className="hidden w-[292px] shrink-0 lg:block" aria-label="Uitgebreide filters">
+              <div className="sticky top-24 rounded-lg border border-border border-t-[3px] border-t-primary bg-card p-[22px] shadow-sm">
+                <h2 className="mb-[18px] border-b border-border pb-3.5 font-display text-base font-semibold text-primary">Filters</h2>
+                <SearchFilters filters={filters} onChange={handleFilterChange} onClear={clearFilters} facets={facets} preserveSelection hideLocation />
+                <div className="mt-6">
+                  <CommuteFilter value={commute} onChange={setCommute} />
+                </div>
               </div>
-              <div className="flex flex-wrap items-center gap-2">
-                {/* Mobile filter button */}
+            </aside>
+
+            {/* Results */}
+            <div className="min-w-0 flex-1">
+              <div className="mb-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-border pb-[18px]">
+              <p className="min-w-0 text-sm font-semibold text-muted-foreground" aria-live="polite">
+                {isLoading
+                  ? "Aanbod laden..."
+                  : totalCount > 0 ? `${totalCount} ${totalCount === 1 ? "woning" : "woningen"}${debouncedCity ? ` in ${debouncedCity}` : " gevonden"}` : "Geen exacte matches voor je zoekwensen"}
+              </p>
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                 <Sheet>
                   <SheetTrigger asChild>
-                    <Button variant="outline" className="md:hidden">
+                    <Button variant="outline" className="lg:hidden">
                       <SlidersHorizontal className="mr-2 h-4 w-4" />
                       Filters
                       {hasActiveFilters && (
@@ -277,32 +321,38 @@ const SearchPage = () => {
                     </div>
                   </SheetContent>
                 </Sheet>
-
-                {/* View toggle */}
-                <div className="flex rounded-lg border">
+                {viewMode === "list" && (
+                  <Select value={sort} onValueChange={(value) => setSort(value as typeof sort)}>
+                    <SelectTrigger aria-label="Sorteren" className="h-10 w-[11.5rem] bg-background"><SelectValue>{sort === "price_asc" ? "Prijs oplopend" : sort === "price_desc" ? "Prijs aflopend" : "Nieuwste eerst"}</SelectValue></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="newest">Nieuwste eerst</SelectItem>
+                      <SelectItem value="price_asc">Prijs oplopend</SelectItem>
+                      <SelectItem value="price_desc">Prijs aflopend</SelectItem>
+                    </SelectContent>
+                  </Select>
+                )}
+                <div className="flex overflow-hidden rounded-sm border border-input">
                   <Button
-                    variant={viewMode === "list" ? "secondary" : "ghost"}
+                    variant={viewMode === "list" ? "navy" : "ghost"}
                     size="sm"
                     onClick={() => setViewMode("list")}
-                    className="rounded-r-none"
+                    className="rounded-none"
                     aria-label="Toon als lijst"
                     aria-pressed={viewMode === "list"}
                   >
                     <List className="h-4 w-4" />
                   </Button>
                   <Button
-                    variant={viewMode === "map" ? "secondary" : "ghost"}
+                    variant={viewMode === "map" ? "navy" : "ghost"}
                     size="sm"
                     aria-label="Toon op kaart"
                     aria-pressed={viewMode === "map"}
                     onClick={() => setViewMode("map")}
-                    className="rounded-l-none"
+                    className="rounded-none"
                   >
                     <MapIcon className="h-4 w-4" />
                   </Button>
                 </div>
-
-                {/* Share search */}
                 <Button
                   variant="outline"
                   size="sm"
@@ -330,64 +380,7 @@ const SearchPage = () => {
                   {shareCopied ? <Check className="mr-2 h-4 w-4" /> : <Share2 className="mr-2 h-4 w-4" />}
                   {shareCopied ? "Gekopieerd" : "Delen"}
                 </Button>
-              </div>
-            </div>
-            <div className="mt-4">
-              <NaturalSearchInput cities={allCities} initialValue={filters.city} onSearch={(parsed, unsupported) => {
-                const params = naturalSearchParams(parsed);
-                if (unsupported.length) params.set("niet_toegepast", unsupported.join(", "));
-                const next = readSearchFilters(params);
-                setFilters(next);
-                setDebouncedCity(next.city);
-                setSearchParams(params, { replace: true });
-              }} />
-            </div>
-            {appliedWishes.length > 0 && <ul aria-label="Toegepaste zoekfilters" className="mt-3 flex flex-wrap items-center gap-2">
-              {appliedWishes.map(wish => (
-                <li key={wish.label}>
-                  <button type="button" onClick={wish.remove} aria-label={`Filter ${wish.label} verwijderen`}
-                    className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-border bg-background px-3 text-sm font-medium text-foreground transition-colors hover:border-foreground">
-                    {wish.label}<X aria-hidden="true" className="h-3.5 w-3.5 text-muted-foreground" />
-                  </button>
-                </li>
-              ))}
-              {appliedWishes.length > 1 && <li><button type="button" onClick={clearFilters} className="min-h-9 px-1 text-sm font-medium text-primary underline underline-offset-4">Alles wissen</button></li>}
-            </ul>}
-            {ignoredWishes && <p role="status" className="mt-2 text-sm text-muted-foreground">{copy.unsupported}: {ignoredWishes}</p>}
-          </div>
-        </div>
-
-        <div className="container py-6">
-          <div className="flex gap-6">
-            {/* Desktop filters sidebar */}
-            <aside className="hidden w-72 shrink-0 md:block">
-              <div className="sticky top-24 rounded-lg border bg-card p-6">
-                <h2 className="mb-4 font-display text-lg font-semibold">Filters</h2>
-                <SearchFilters filters={filters} onChange={handleFilterChange} onClear={clearFilters} facets={facets} preserveSelection hideLocation />
-                <div className="mt-6">
-                  <CommuteFilter value={commute} onChange={setCommute} />
                 </div>
-              </div>
-            </aside>
-
-            {/* Results */}
-            <div className="min-w-0 flex-1">
-              <div className="mb-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
-              <p className="min-w-0 text-sm font-medium text-muted-foreground" aria-live="polite">
-                {isLoading
-                  ? "Aanbod laden..."
-                  : totalCount > 0 ? `${totalCount} ${totalCount === 1 ? "woning" : "woningen"}${debouncedCity ? ` in ${debouncedCity}` : " gevonden"}` : "Geen exacte matches voor je zoekwensen"}
-              </p>
-                {viewMode === "list" && (
-                  <Select value={sort} onValueChange={(value) => setSort(value as typeof sort)}>
-                    <SelectTrigger aria-label="Sorteren" className="h-10 w-[11.5rem] bg-background"><SelectValue>{sort === "price_asc" ? "Prijs oplopend" : sort === "price_desc" ? "Prijs aflopend" : "Nieuwste eerst"}</SelectValue></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="newest">Nieuwste eerst</SelectItem>
-                      <SelectItem value="price_asc">Prijs oplopend</SelectItem>
-                      <SelectItem value="price_desc">Prijs aflopend</SelectItem>
-                    </SelectContent>
-                  </Select>
-                )}
               </div>
 
               <IncomeBanner

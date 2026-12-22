@@ -1,4 +1,4 @@
-import { ArrowRight, Check, ExternalLink } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface PropertyResponseCtaProps {
@@ -8,13 +8,9 @@ interface PropertyResponseCtaProps {
 
 export default function PropertyResponseCta({ url, onClick }: PropertyResponseCtaProps) {
   return (
-    <section aria-label="Reageren op deze woning" className="space-y-3">
-      <p className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-        <ExternalLink className="h-3.5 w-3.5" /> Reageren gaat via de aanbieder
-      </p>
-      <h2 className="font-display text-xl font-bold text-foreground">Interesse in deze woning?</h2>
-      <p className="text-sm text-muted-foreground">Woonaanbod NL toont de advertentie. Reageren en een bezichtiging aanvragen doe je bij de originele aanbieder.</p>
-      <Button asChild variant="accent" size="lg" className="min-h-14 h-auto w-full gap-2 whitespace-normal rounded-lg py-3 text-base font-bold">
+    <section aria-label="Reageren op deze woning" className="space-y-4">
+      <h2 className="font-display text-lg font-semibold text-primary">Interesse in deze woning?</h2>
+      <Button asChild variant="accent" size="lg" className="h-auto min-h-[52px] w-full gap-2 whitespace-normal py-3 text-[0.9375rem]">
         <a href={url} target="_blank" rel="sponsored noopener noreferrer" onClick={onClick}>
           Bekijk bij aanbieder <ArrowRight className="h-5 w-5 shrink-0" />
         </a>
@@ -24,7 +20,10 @@ export default function PropertyResponseCta({ url, onClick }: PropertyResponseCt
           <li key={text} className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-accent" />{text}</li>
         ))}
       </ul>
-      <p className="text-xs leading-relaxed text-muted-foreground">Je verlaat Woonaanbod NL en gaat naar de originele advertentie. Daar gelden de voorwaarden van de aanbieder.</p>
+      <div className="rounded-sm border border-border border-l-[3px] border-l-accent bg-surface-subtle px-[15px] py-[13px] text-[0.84375rem] leading-[1.55] text-muted-foreground">
+        <strong className="mb-1 block text-primary">Reageren gaat via de aanbieder</strong>
+        Woonaanbod NL toont de advertentie. Een actieve vermelding is geen garantie dat de woning nog beschikbaar is; controleer de actuele status altijd bij de aanbieder voordat u reageert.
+      </div>
     </section>
   );
 }

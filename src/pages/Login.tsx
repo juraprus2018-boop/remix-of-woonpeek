@@ -9,10 +9,12 @@ import { Loader2, Mail } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { supabase } from "@/integrations/supabase/client";
-import Logo from "@/components/brand/Logo";
-import loginSide from "@/assets/login-side.jpg";
 import SEOHead from "@/components/seo/SEOHead";
 import HuurzoneTip from "@/components/ads/HuurzoneTip";
+import Header from "@/components/layout/Header";
+import Footer from "@/components/layout/Footer";
+import Breadcrumbs from "@/components/seo/Breadcrumbs";
+import PageHeaderBand, { BreadcrumbBar } from "@/components/site/PageHeaderBand";
 
 
 const Login = () => {
@@ -119,65 +121,49 @@ const Login = () => {
   };
 
   return (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-screen flex-col">
       <SEOHead
         title="Inloggen | Woonaanbod NL"
         description="Log in op je Woonaanbod NL-account om woningen op te slaan, alerts te beheren en je eigen woning te plaatsen."
         canonical="/login"
         noindex
       />
-      {/* Left side - image */}
-
-      <div className="hidden lg:block lg:w-1/2 relative">
-        <img
-          src={loginSide}
-          alt="Woonaanbod NL platform"
-          className="absolute inset-0 h-full w-full object-cover"
-        />
-        <div className="absolute inset-0 bg-primary/60" />
-        <div className="absolute inset-0 flex items-end p-12">
-          <div>
-            <h2 className="font-display text-3xl font-bold text-white">
-              Vind jouw droomwoning
-            </h2>
-            <p className="mt-2 text-lg text-white/80">
-              Duizenden woningen op één plek. Gratis zoeken, filteren en alerts instellen.
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* Right side - form */}
-      <div className="flex w-full items-center justify-center bg-muted/30 px-4 lg:w-1/2">
-        <Card className="w-full max-w-md border-0 shadow-none bg-transparent">
-          <CardHeader className="text-center">
-            <Link to="/" className="mx-auto mb-4">
-              <Logo size="h-10" />
-            </Link>
-            <CardTitle className="text-2xl">Inloggen</CardTitle>
-            <CardDescription>
-              Vul je gegevens in om in te loggen op je account
+      <Header />
+      <main className="flex-1">
+        <BreadcrumbBar action={<Link to="/"><span aria-hidden="true">&larr;</span> Terug naar home</Link>}>
+          <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Inloggen" }]} schema={false} />
+        </BreadcrumbBar>
+        <PageHeaderBand title="Inloggen" intro="Beheer uw bewaarde huurwoningen en ingestelde woonalerts in uw persoonlijke omgeving." />
+        <section className="border-b border-border bg-surface-subtle py-12 md:py-[72px]">
+          <div className="container">
+        <Card className="mx-auto w-full max-w-[560px] rounded-lg border border-border border-t-[3px] border-t-primary bg-card shadow-md">
+          <CardHeader className="px-6 pb-2 pt-7 sm:px-9 sm:pt-9">
+            <CardTitle className="font-display text-2xl font-semibold text-primary">Inloggen bij Woonaanbod NL</CardTitle>
+            <CardDescription className="text-[0.9375rem]">
+              Voer uw e-mailadres en wachtwoord in om verder te gaan.
             </CardDescription>
           </CardHeader>
           <form onSubmit={handleSubmit}>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-[18px] px-6 pt-4 sm:px-9">
               <div className="space-y-2">
-                <Label htmlFor="email">E-mailadres</Label>
+                <Label htmlFor="email" className="text-[0.8125rem] font-semibold text-primary">E-mailadres</Label>
                 <Input
                   id="email"
                   type="email"
                   placeholder="naam@voorbeeld.nl"
+                  className="h-12 text-[0.9375rem]"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="password">Wachtwoord</Label>
+                <Label htmlFor="password" className="text-[0.8125rem] font-semibold text-primary">Wachtwoord</Label>
                 <Input
                   id="password"
                   type="password"
-                  placeholder="••••••••"
+                  placeholder="Uw wachtwoord"
+                  className="h-12 text-[0.9375rem]"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
@@ -208,16 +194,15 @@ const Login = () => {
                 </Alert>
               )}
             </CardContent>
-            <CardFooter className="flex flex-col gap-4">
-              <Button type="submit" className="w-full" disabled={isLoading}>
+            <CardFooter className="flex flex-col gap-4 px-6 pb-7 sm:px-9 sm:pb-9">
+              <Button type="submit" variant="navy" className="h-12 w-full text-[0.9375rem]" disabled={isLoading}>
                 {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Inloggen
               </Button>
-              <p className="text-center text-sm text-muted-foreground">
+              <p className="w-full border-l-[3px] border-primary bg-surface-subtle px-3.5 py-3 text-[0.8125rem] text-muted-foreground">
                 Nog geen account?{" "}
-                <Link to="/aanmelden" className="text-primary hover:underline">
-                  Registreer hier
-                </Link>
+                <Link to="/aanmelden" className="font-semibold text-primary underline underline-offset-[3px]">Registreer hier</Link>. Nog geen woonalert?{" "}
+                <Link to="/woonmelding" className="font-semibold text-primary underline underline-offset-[3px]">Stel gratis een woonalert in</Link>.
               </p>
               <HuurzoneTip
                 title="Zoek je een huurwoning?"
@@ -226,7 +211,10 @@ const Login = () => {
             </CardFooter>
           </form>
         </Card>
-      </div>
+          </div>
+        </section>
+      </main>
+      <Footer />
     </div>
   );
 };

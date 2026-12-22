@@ -1,6 +1,9 @@
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
+import PageHeaderBand, { BreadcrumbBar } from "@/components/site/PageHeaderBand";
+import SectionHeader from "@/components/site/SectionHeader";
+import { L as Link } from "@/components/LocalizedLink";
 import DailyAlertSection from "@/components/home/DailyAlertSection";
 import SEOHead from "@/components/seo/SEOHead";
 import { Mail, Clock, Filter, ShieldCheck, MousePointerClick, Inbox } from "lucide-react";
@@ -74,33 +77,27 @@ const DailyAlert = () => {
       />
       <Header />
       <main className="flex-1">
-        {/* Compacte header-balk — daaronder direct het inschrijfformulier */}
-        <section className="border-b border-border bg-primary text-primary-foreground">
-          <div className="container py-5 md:py-6">
-            <Breadcrumbs
-              items={[{ label: "Home", href: "/" }, { label: "Woonmelding" }]}
-            />
-            <h1 className="mt-3 max-w-3xl font-display text-2xl font-bold md:text-3xl">
-              Nieuwe woning gevonden? Ontvang direct een gratis melding
-            </h1>
-          </div>
-        </section>
+        <BreadcrumbBar action={<Link to="/woning-zoeken"><span aria-hidden="true">&larr;</span> Terug naar aanbod</Link>}>
+          <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Woonalert instellen" }]} />
+        </BreadcrumbBar>
+        <PageHeaderBand
+          title="Gratis woonalert instellen"
+          intro="Ontvang direct bericht per e-mail zodra er nieuwe huurwoningen worden geplaatst die passen bij uw stad. Geen account nodig."
+        />
 
         {/* Inschrijven — direct zichtbaar bij openen */}
         <DailyAlertSection />
 
         {/* Hoe het werkt */}
-        <section className="container py-12 md:py-16">
-          <h2 className="font-display text-2xl font-bold text-foreground md:text-3xl">
-            Zo werkt de gratis woningmelding
-          </h2>
-          <div className="mt-8 grid gap-5 md:grid-cols-3">
+        <section className="container py-14 md:py-[72px]">
+          <SectionHeader eyebrow="Stappenplan" title="Zo werkt de gratis woonalert" text="In drie stappen van aanmelden naar reageren bij de aanbieder." />
+          <div className="grid gap-5 md:grid-cols-3 md:gap-7">
             {STEPS.map(({ icon: Icon, title, text }) => (
-              <div key={title} className="rounded-2xl border border-border bg-card p-6">
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10">
+              <div key={title} className="rounded-lg border border-border border-t-[3px] border-t-primary bg-card px-7 py-[30px] shadow-sm">
+                <span className="flex h-[42px] w-[42px] items-center justify-center rounded-md bg-accent-soft">
                   <Icon className="h-5 w-5 text-primary" />
                 </span>
-                <h3 className="mt-4 font-display text-lg font-semibold text-foreground">
+                <h3 className="mt-4 font-display text-lg font-semibold text-primary">
                   {title}
                 </h3>
                 <p className="mt-2 text-muted-foreground">{text}</p>
@@ -110,11 +107,11 @@ const DailyAlert = () => {
         </section>
 
         {/* Voordelen */}
-        <section className="border-t border-border bg-muted/40 py-12 md:py-16">
+        <section className="border-y border-cream-border bg-surface-cream py-14 md:py-[72px]">
           <div className="container">
             <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">
               <div>
-                <h2 className="font-display text-2xl font-bold text-foreground md:text-3xl">
+                <h2 className="font-display text-2xl font-semibold text-primary md:text-[1.875rem]">
                   Waarom mensen de radar aanzetten
                 </h2>
                 <p className="mt-3 text-muted-foreground">
@@ -125,7 +122,7 @@ const DailyAlert = () => {
               </div>
               <div className="grid gap-4 sm:grid-cols-3">
                 {BENEFITS.map(({ icon: Icon, title, text }) => (
-                  <div key={title} className="rounded-2xl border border-border bg-card p-5">
+                  <div key={title} className="rounded-md border border-border bg-card p-5">
                     <Icon className="h-5 w-5 text-primary" />
                     <h3 className="mt-3 font-display text-base font-semibold text-foreground">
                       {title}
@@ -139,14 +136,14 @@ const DailyAlert = () => {
         </section>
 
         {/* FAQ */}
-        <section className="border-t border-border py-12 md:py-16">
+        <section className="py-14 md:py-[72px]">
           <div className="container">
-            <h2 className="mb-6 font-display text-2xl font-bold text-foreground md:text-3xl">
+            <h2 className="mb-6 font-display text-2xl font-semibold text-primary md:text-[1.875rem]">
               Veelgestelde vragen over de woningmelding
             </h2>
             <div className="grid gap-4 md:grid-cols-2">
               {ALERT_FAQ.map((item) => (
-                <div key={item.question} className="rounded-2xl border border-border bg-card p-6">
+                <div key={item.question} className="rounded-md border border-border bg-card p-6">
                   <h3 className="font-display text-lg font-semibold text-foreground">
                     {item.question}
                   </h3>

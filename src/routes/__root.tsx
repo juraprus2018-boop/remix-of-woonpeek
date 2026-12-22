@@ -35,7 +35,7 @@ import { usePageTracking } from "@/hooks/usePageTracking";
 
 const SITE = "https://www.woonaanbod-nl.nl";
 const SOCIAL_IMAGE = `${SITE}/__l5e/assets-v1/eccc510f-e568-4c8e-8034-7e47e01786fd/woonaanbod-social.png`;
-const FONT_CSS = "https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap";
+const FONT_CSS = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700;800&display=swap";
 
 const jsonLd = (data: unknown) => ({ type: "application/ld+json", children: JSON.stringify(data) });
 

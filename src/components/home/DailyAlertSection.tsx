@@ -123,10 +123,12 @@ const DailyAlertSection = () => {
   }, []);
 
   return (
-    <section id="daily-alert" className="scroll-mt-24 bg-surface-cream py-8 md:py-10">
+    <section id="daily-alert" className="scroll-mt-24 border-b border-border bg-surface-subtle py-12 md:py-[72px]">
       <div className="container">
-        <div className="mx-auto max-w-5xl rounded-2xl border-2 border-primary/20 bg-background p-5 shadow-md md:p-6">
-          <div className="grid gap-4 md:grid-cols-[1.2fr_1fr_1.3fr_auto] md:items-end">
+        <div className="mx-auto max-w-[560px] rounded-lg border border-border border-t-[3px] border-t-primary bg-card p-6 shadow-md sm:p-9">
+          <h2 className="mb-2 font-display text-2xl font-semibold text-primary">Uw woonwensen</h2>
+          <p className="mb-6 text-[0.9375rem] text-muted-foreground">Kies uw voorkeursstad en woningtype. Uitschrijven kan altijd met één klik.</p>
+          <div className="flex flex-col gap-[18px]">
             <MunicipalityCitySelect
               id="alert-city"
               value={city}
@@ -134,10 +136,11 @@ const DailyAlertSection = () => {
               hideHelper
             />
 
+
             <div>
               <label
                 htmlFor="alert-property-type"
-                className="mb-1.5 block text-sm font-medium text-foreground"
+                className="mb-1.5 block text-[0.8125rem] font-semibold text-primary"
               >
                 Woningtype
               </label>
@@ -145,7 +148,7 @@ const DailyAlertSection = () => {
                 id="alert-property-type"
                 value={propertyType}
                 onChange={(e) => setPropertyType(e.target.value)}
-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                className="flex h-12 w-full rounded-md border border-input bg-card px-3.5 py-2 text-[0.9375rem] text-primary ring-offset-background focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
               >
                 <option value="">Alle woningtypes</option>
                 <option value="appartement">Appartement</option>
@@ -154,18 +157,20 @@ const DailyAlertSection = () => {
               </select>
             </div>
 
+
             {!user ? (
               <div>
                 <label
                   htmlFor="alert-email"
-                  className="mb-1.5 block text-sm font-medium text-foreground"
+                  className="mb-1.5 block text-[0.8125rem] font-semibold text-primary"
                 >
                   E-mailadres *
                 </label>
                 <Input
                   id="alert-email"
                   type="email"
-                  placeholder="jouw@email.nl"
+                  placeholder="naam@voorbeeld.nl"
+                  className="h-12 text-[0.9375rem]"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   onKeyDown={(e) => {
@@ -175,31 +180,30 @@ const DailyAlertSection = () => {
               </div>
             ) : (
               <div>
-                <span className="mb-1.5 block text-sm font-medium text-foreground">
+                <span className="mb-1.5 block text-[0.8125rem] font-semibold text-primary">
                   E-mailadres
                 </span>
-                <div className="flex h-10 items-center truncate rounded-md border border-input bg-muted/40 px-3 text-sm text-foreground">
+                <div className="flex h-12 items-center truncate rounded-md border border-input bg-surface-subtle px-3.5 text-[0.9375rem] text-foreground">
                   {user.email}
                 </div>
               </div>
             )}
 
+
+            <TurnstileWidget siteKey={turnstileSiteKey} onTokenChange={handleTokenChange} />
+
             <Button
               onClick={handleSubmit}
               disabled={subscribe.isPending}
-              className="h-12 w-full gap-2 px-8 text-base md:w-auto"
+              className="h-12 w-full gap-2 text-[0.9375rem]"
             >
               {subscribe.isPending ? (
                 <Loader2 className="h-5 w-5 animate-spin" />
               ) : (
                 <BellRing className="h-5 w-5" />
               )}
-              Gratis inschrijven
+              Woonalert activeren
             </Button>
-          </div>
-
-          <div className="mt-4">
-            <TurnstileWidget siteKey={turnstileSiteKey} onTokenChange={handleTokenChange} />
           </div>
         </div>
       </div>

@@ -7,6 +7,7 @@ import Footer from "@/components/layout/Footer";
 import PropertyCard from "@/components/properties/PropertyCard";
 import PropertyRowCard from "@/components/properties/PropertyRowCard";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
+import PageHeaderBand, { BreadcrumbBar } from "@/components/site/PageHeaderBand";
 import SEOHead from "@/components/seo/SEOHead";
 import SimilarProperties from "@/components/city/SimilarProperties";
 import RelatedCities from "@/components/city/RelatedCities";
@@ -243,41 +244,21 @@ const ListingTypePage = ({ listingType }: ListingTypePageProps) => {
           <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
         ))}
 
-        {/* Kop: titel links, aantal en alert rechts */}
-        <section className="container pt-5 md:pt-6">
-          <div className="mb-3">
-            <Breadcrumbs items={breadcrumbs} schema={!headSchema} />
-          </div>
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-            <div className="min-w-0">
-              <h1 className="font-display text-3xl font-extrabold tracking-tight text-foreground md:text-5xl">
-                {label.plural} in {locationLabel}
-              </h1>
-              <p className="mt-2 text-base text-muted-foreground">
-                {isLoading ? "Het actuele aanbod wordt geladen." : hasListings
-                  ? `Bekijk ${totalCount} beschikbare ${label.plural.toLowerCase()} met ${listingType === "huur" ? "huurprijzen" : "koopprijzen"}, foto's en details.`
-                  : `Er zijn momenteel geen ${label.plural.toLowerCase()} beschikbaar, maar het aanbod wordt dagelijks bijgewerkt.`}
-              </p>
-            </div>
-            <div className="hidden shrink-0 items-center gap-3 md:flex">
-              {hasListings && (
-                <span className="rounded-full border border-border bg-card px-4 py-2 text-sm font-bold text-foreground">
-                  {totalCount} beschikbaar
-                </span>
-              )}
-              {cityName && (
-                <Link to="/woonmelding" className="rounded-full bg-accent px-5 py-2 text-sm font-bold text-accent-foreground transition-colors hover:bg-accent/90">
-                  Dagelijkse alert instellen
-                </Link>
-              )}
-            </div>
-          </div>
-        </section>
+        {/* Kop: kruimelpad, daarna de donkere band met titel en intro */}
+        <BreadcrumbBar action={<Link to="/woning-zoeken"><span aria-hidden="true">&larr;</span> Naar landelijk aanbod</Link>}>
+          <Breadcrumbs items={breadcrumbs} schema={!headSchema} />
+        </BreadcrumbBar>
+        <PageHeaderBand
+          title={<>{label.plural} in {locationLabel}</>}
+          intro={isLoading ? "Het actuele aanbod wordt geladen." : hasListings
+            ? `Bekijk ${totalCount} beschikbare ${label.plural.toLowerCase()} met ${listingType === "huur" ? "huurprijzen" : "koopprijzen"}, foto's en details.`
+            : `Er zijn momenteel geen ${label.plural.toLowerCase()} beschikbaar, maar het aanbod wordt dagelijks bijgewerkt.`}
+        />
 
         {/* Properties */}
-        <section className="container py-5">
+        <section className="container pb-14 pt-8 md:pb-[68px] md:pt-11">
           {/* Desktop: één smalle filterbalk met Lijst/Kaart */}
-          <div className="mb-3 hidden items-end gap-4 rounded-2xl bg-card p-3 shadow-card md:flex">
+          <div className="mb-[30px] hidden flex-wrap items-end gap-3.5 rounded-md border border-border bg-surface-subtle px-[18px] py-4 md:flex">
             <div className="min-w-0 flex-1">
               <SearchFilters
                 filters={filters}
@@ -290,13 +271,18 @@ const ListingTypePage = ({ listingType }: ListingTypePageProps) => {
               />
             </div>
             <ViewToggle view={view} onChange={setView} />
+            {cityName && (
+              <Link to="/woonmelding" className="inline-flex h-10 shrink-0 items-center rounded-md bg-primary px-[18px] text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90">
+                Woonalert voor deze stad
+              </Link>
+            )}
           </div>
 
           {/* Mobiel: Filters-knop en Lijst/Kaart */}
           <div className="mb-3 flex items-center justify-between gap-3 md:hidden">
             <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
               <SheetTrigger asChild>
-                <Button variant="outline" className="h-11 gap-2 rounded-xl border-border bg-card font-bold">
+                <Button variant="outline" className="h-11 gap-2 bg-card">
                   <SlidersHorizontal className="h-4 w-4" /> Filters
                 </Button>
               </SheetTrigger>
@@ -321,8 +307,11 @@ const ListingTypePage = ({ listingType }: ListingTypePageProps) => {
             <ViewToggle view={view} onChange={setView} />
           </div>
 
-          <div className="mb-4 text-sm text-muted-foreground">
-            {isLoading ? "Aanbod laden..." : `${totalCount} ${label.plural.toLowerCase()} gevonden${cityName ? ` in ${cityName}` : ""}`}
+          <div className="mb-[22px] flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+            <h2 className="font-display text-2xl font-semibold text-primary">Beschikbaar aanbod</h2>
+            <p className="text-sm font-semibold text-muted-foreground">
+              {isLoading ? "Aanbod laden..." : `${totalCount} ${label.plural.toLowerCase()} gevonden${cityName ? ` in ${cityName}` : ""}`}
+            </p>
           </div>
 
           {isLoading ? (
@@ -349,7 +338,7 @@ const ListingTypePage = ({ listingType }: ListingTypePageProps) => {
               )}
               {view === "list" && (visibleCount < properties.length || hasNextPage) && (
                 <div className="mt-8 text-center">
-                  <Button className="gap-2 bg-accent text-accent-foreground font-semibold shadow-md hover:bg-accent/90" onClick={handleLoadMore}>
+                  <Button className="gap-2" onClick={handleLoadMore}>
                     Meer woningen laden ({Math.max(totalCount - visibleCount, 0)} resterend)
                   </Button>
                 </div>
@@ -421,9 +410,9 @@ const ListingTypePage = ({ listingType }: ListingTypePageProps) => {
         {cityName && listingType === "huur" && <CityRentalInsights cityName={cityName} />}
 
         {/* SEO Text */}
-        <section className="border-t bg-muted/30 py-12">
+        <section className="border-y border-cream-border bg-surface-cream py-12 md:py-[72px]">
           <div className="container">
-            <h2 className="font-display text-2xl font-bold text-foreground">
+            <h2 className="font-display text-2xl font-semibold text-primary md:text-[1.875rem]">
               {label.singular.charAt(0).toUpperCase() + label.singular.slice(1)} zoeken in {locationLabel}
             </h2>
             <div className="mt-4 space-y-4 text-base leading-relaxed text-muted-foreground">
@@ -540,18 +529,18 @@ const ListingTypePage = ({ listingType }: ListingTypePageProps) => {
               <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
                 <Link
                   to={cityPath(cityName)}
-                  className="group flex items-center gap-3 rounded-xl border bg-card p-4 transition-shadow hover:shadow-md"
+                  className="group flex items-center justify-between gap-3 rounded-md border border-border bg-card px-4 py-3 transition-colors hover:border-primary hover:bg-surface-subtle"
                 >
-                  <span className="font-medium text-foreground group-hover:text-primary transition-colors">
+                  <span className="text-[0.90625rem] font-medium text-primary">
                     Alle woningen in {cityName}
                   </span>
                 </Link>
                 {listingType !== "huur" && (
                   <Link
                     to={`/huurwoningen/${citySlug}`}
-                    className="group flex items-center gap-3 rounded-xl border bg-card p-4 transition-shadow hover:shadow-md"
+                    className="group flex items-center justify-between gap-3 rounded-md border border-border bg-card px-4 py-3 transition-colors hover:border-primary hover:bg-surface-subtle"
                   >
-                    <span className="font-medium text-foreground group-hover:text-primary transition-colors">
+                    <span className="text-[0.90625rem] font-medium text-primary">
                       Huurwoningen in {cityName}
                     </span>
                   </Link>
@@ -559,34 +548,34 @@ const ListingTypePage = ({ listingType }: ListingTypePageProps) => {
                 {listingType !== "koop" && (
                   <Link
                     to={`/koopwoningen/${citySlug}`}
-                    className="group flex items-center gap-3 rounded-xl border bg-card p-4 transition-shadow hover:shadow-md"
+                    className="group flex items-center justify-between gap-3 rounded-md border border-border bg-card px-4 py-3 transition-colors hover:border-primary hover:bg-surface-subtle"
                   >
-                    <span className="font-medium text-foreground group-hover:text-primary transition-colors">
+                    <span className="text-[0.90625rem] font-medium text-primary">
                       Koopwoningen in {cityName}
                     </span>
                   </Link>
                 )}
                 <Link
                   to={`/huurwoningen/${citySlug}/appartement`}
-                  className="group flex items-center gap-3 rounded-xl border bg-card p-4 transition-shadow hover:shadow-md"
+                  className="group flex items-center justify-between gap-3 rounded-md border border-border bg-card px-4 py-3 transition-colors hover:border-primary hover:bg-surface-subtle"
                 >
-                  <span className="font-medium text-foreground group-hover:text-primary transition-colors">
+                  <span className="text-[0.90625rem] font-medium text-primary">
                     Appartementen in {cityName}
                   </span>
                 </Link>
                 <Link
                   to={`/huurwoningen/${citySlug}/huis`}
-                  className="group flex items-center gap-3 rounded-xl border bg-card p-4 transition-shadow hover:shadow-md"
+                  className="group flex items-center justify-between gap-3 rounded-md border border-border bg-card px-4 py-3 transition-colors hover:border-primary hover:bg-surface-subtle"
                 >
-                  <span className="font-medium text-foreground group-hover:text-primary transition-colors">
+                  <span className="text-[0.90625rem] font-medium text-primary">
                     Huizen in {cityName}
                   </span>
                 </Link>
                 <Link
                   to={`/vandaag/${citySlug}`}
-                  className="group flex items-center gap-3 rounded-xl border bg-card p-4 transition-shadow hover:shadow-md"
+                  className="group flex items-center justify-between gap-3 rounded-md border border-border bg-card px-4 py-3 transition-colors hover:border-primary hover:bg-surface-subtle"
                 >
-                  <span className="font-medium text-foreground group-hover:text-primary transition-colors">
+                  <span className="text-[0.90625rem] font-medium text-primary">
                     Nieuw aanbod in {cityName}
                   </span>
                 </Link>
@@ -625,14 +614,14 @@ const ListingTypePage = ({ listingType }: ListingTypePageProps) => {
 
 function ViewToggle({ view, onChange }: { view: "list" | "map"; onChange: (v: "list" | "map") => void }) {
   return (
-    <div className="inline-flex shrink-0 rounded-xl bg-secondary p-1" role="group" aria-label="Weergave">
+    <div className="inline-flex shrink-0 overflow-hidden rounded-sm border border-input bg-card" role="group" aria-label="Weergave">
       {([["list", "Lijst", List], ["map", "Kaart", MapIcon]] as const).map(([key, text, Icon]) => (
         <button
           key={key}
           type="button"
           aria-pressed={view === key}
           onClick={() => onChange(key)}
-          className={`inline-flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-sm font-bold transition-colors ${view === key ? "bg-accent text-accent-foreground" : "text-foreground hover:bg-card"}`}
+          className={`inline-flex h-[38px] items-center gap-1.5 border-input px-3 text-[0.8125rem] font-semibold transition-colors first:border-r ${view === key ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-primary"}`}
         >
           <Icon className="h-4 w-4" /> {text}
         </button>

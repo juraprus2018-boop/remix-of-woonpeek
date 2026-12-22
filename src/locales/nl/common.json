@@ -255,5 +255,105 @@
     "type_kamer": "Kamer",
     "rentalsNow": "Nu {{n}} huurwoningen van verschillende aanbieders op één plek.",
     "highlightLabel": "Uitgelicht"
+  },
+  "site": {
+    "nav": {
+      "offer": "Woningaanbod",
+      "cities": "Steden",
+      "about": "Hoe het werkt & Over ons",
+      "alert": "Woonalert instellen",
+      "alertShort": "Woonalert",
+      "home": "Home",
+      "open": "Menu openen",
+      "close": "Menu sluiten",
+      "main": "Hoofdnavigatie"
+    },
+    "hero": {
+      "eyebrow": "Landelijk huurwoningenplatform",
+      "title": "Vind uw volgende huurwoning in Nederland.",
+      "subtitle": "Bekijk het actuele huuraanbod van verschillende aanbieders op één overzichtelijke plek: dagelijks bijgewerkt, helder gepresenteerd en direct doorzoekbaar.",
+      "popular": "Veelgezocht:",
+      "advanced": "Uitgebreid zoeken & filteren",
+      "place": "Plaats of regio",
+      "placePlaceholder": "Bijv. Amsterdam, Utrecht of Breda",
+      "maxRent": "Maximale huurprijs",
+      "upTo": "Tot € {{n}} / maand",
+      "submit": "Zoek woningen"
+    },
+    "highlights": {
+      "t1": "Dagelijks actueel aanbod",
+      "d1": "Huurwoningen van verschillende aanbieders overzichtelijk op één platform samengebracht.",
+      "t2": "Eén vaste manier van zoeken",
+      "d2": "Filter helder op plaats, huurprijs, woningtype, kamers en woonoppervlakte.",
+      "t3": "Rechtstreeks naar de aanbieder",
+      "d3": "Controleer de actuele beschikbaarheid en reageer direct bij de oorspronkelijke verhuurder."
+    },
+    "newest": {
+      "eyebrow": "Actueel aanbod",
+      "title": "Nieuwste huurwoningen",
+      "sub": "Een selectie uit het vandaag bijgewerkte huuraanbod. Klik op een woning voor alle kenmerken.",
+      "all": "Bekijk alle woningen"
+    },
+    "cities": {
+      "eyebrow": "Zoeken per regio",
+      "title": "Huurwoningen per stad",
+      "sub": "Ontdek direct het beschikbare huuraanbod in de grote en middelgrote steden van Nederland.",
+      "all": "Alle plaatsen bekijken",
+      "view": "Bekijk het aanbod",
+      "count": "{{n}} huurwoningen",
+      "countOne": "{{n}} huurwoning"
+    },
+    "steps": {
+      "eyebrow": "Stappenplan",
+      "title": "Hoe werkt Woonaanbod NL?",
+      "sub": "In drie heldere stappen van zoeken naar reageren bij de aanbieder.",
+      "more": "Meer over onze werkwijze",
+      "t1": "Gericht zoeken op uw wensen",
+      "d1": "Gebruik de zoekbalk of de uitgebreide filterpagina om te selecteren op plaats, woningtype, aantal kamers en maximale huurprijs.",
+      "t2": "Gratis woonalert instellen",
+      "d2": "Ontvang automatisch een e-mail zodra er nieuwe huurwoningen worden geplaatst die passen bij uw stad en budget. Op elk moment opzegbaar.",
+      "t3": "Direct reageren bij de aanbieder",
+      "d3": "Op elke woningpagina vindt u alle kenmerken overzichtelijk op een rij en klikt u rechtstreeks door naar de oorspronkelijke aanbieder."
+    },
+    "principles": {
+      "eyebrow": "Transparantie",
+      "title": "Helder en eerlijk woningaanbod",
+      "sub": "Woonaanbod NL helpt u advertenties uit verschillende bronnen overzichtelijk en met dezelfde filters te vergelijken.",
+      "t1": "Advertenties, geen schijnzekerheid",
+      "d1": "Een getoonde advertentie is geen garantie dat de woning nog beschikbaar is. Controleer de actuele status altijd bij de oorspronkelijke aanbieder voordat u reageert.",
+      "t2": "Woningmarktcijfers met context",
+      "d2": "Waar wij lokale huurprijzen of mediaanwaarden tonen, vermelden wij welke steekproef is gebruikt en welke beperkingen daarbij gelden.",
+      "t3": "Zoekhulp zonder aannames",
+      "d3": "Onze zoekhulp vertaalt uw woonwensen naar filters en vult zelf geen prijzen, foto's, beschikbaarheid of andere woningkenmerken aan."
+    },
+    "alert": {
+      "title": "Blijf op de hoogte van nieuw woningaanbod",
+      "sub": "Stel een gratis woonalert in voor uw voorkeursstad en budget. Zodra er passende huurwoningen worden geplaatst, ontvangt u een overzicht per e-mail.",
+      "email": "Uw e-mailadres",
+      "btn": "Woonalert instellen"
+    },
+    "footer": {
+      "intro": "Overzichtelijk platform voor het actuele huuraanbod in Nederland. Dagelijks bijgewerkt en direct doorzoekbaar op plaats, woningtype en huurprijs.",
+      "offer": "Woningaanbod",
+      "allRentals": "Alle huurwoningen",
+      "rentalsIn": "Huurwoningen {{city}}",
+      "tools": "Hulpmiddelen",
+      "freeAlert": "Gratis woonalert instellen",
+      "login": "Inloggen op account",
+      "market": "Woningmarktcijfers",
+      "budget": "Huurprijs & budgetcheck",
+      "faq": "Veelgestelde vragen",
+      "about": "Over Woonaanbod NL",
+      "aboutUs": "Over ons",
+      "how": "Hoe het werkt",
+      "transparency": "Transparantie",
+      "contact": "Contact",
+      "privacy": "Privacybeleid & voorwaarden",
+      "more": "Meer op Woonaanbod NL"
+    },
+    "card": {
+      "perMonth": "/ maand",
+      "view": "Bekijk woning"
+    }
   }
 }

@@ -1,9 +1,8 @@
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
-import PageBanner from "@/components/layout/PageBanner";
+import PageHeaderBand, { BreadcrumbBar } from "@/components/site/PageHeaderBand";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import SEOHead from "@/components/seo/SEOHead";
-import bannerFaq from "@/assets/banner-faq.jpg";
 
 const FAQ_ITEMS = [
   {
@@ -79,20 +78,18 @@ const FAQPage = () => {
       />
       <Header />
       <main className="flex-1">
-        <PageBanner image={bannerFaq} alt="Veelgestelde vragen">
+        <BreadcrumbBar>
           <Breadcrumbs
             items={[
               { label: "Home", href: "/" },
               { label: "Veelgestelde vragen" },
             ]}
           />
-          <h1 className="mt-4 font-display text-3xl font-bold text-foreground md:text-4xl">
-            Veelgestelde vragen
-          </h1>
-          <p className="mt-2 text-muted-foreground">
-            Praktische antwoorden over zoeken, advertenties, huurcijfers en reageren bij de aanbieder
-          </p>
-        </PageBanner>
+        </BreadcrumbBar>
+        <PageHeaderBand
+          title="Veelgestelde vragen"
+          intro="Praktische antwoorden over zoeken, advertenties, huurcijfers en reageren bij de aanbieder"
+        />
 
         <section className="container py-12">
           <div className="space-y-6">

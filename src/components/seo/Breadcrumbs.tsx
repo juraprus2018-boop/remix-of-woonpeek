@@ -1,5 +1,4 @@
 import { Link } from "@/lib/router-compat";
-import { ChevronRight } from "lucide-react";
 
 interface BreadcrumbItem {
   label: string;
@@ -42,17 +41,17 @@ const Breadcrumbs = ({ items, schema = true }: BreadcrumbsProps) => {
         />
       )}
       <nav className="min-w-0 overflow-hidden text-sm text-muted-foreground" aria-label="Breadcrumb">
-        <ol className="flex min-w-0 items-center gap-1 overflow-hidden">
+        <ol className="flex min-w-0 items-center gap-2 overflow-hidden">
 
           {items.map((item, i) => (
-            <li key={i} className={`flex items-center gap-1 min-w-0 shrink-0 ${i === items.length - 1 ? 'shrink min-w-0' : ''}`}>
-              {i > 0 && <ChevronRight className="h-3 w-3 shrink-0" />}
+            <li key={i} className={`flex items-center gap-2 min-w-0 shrink-0 ${i === items.length - 1 ? 'shrink min-w-0' : ''}`}>
+              {i > 0 && <span className="shrink-0 text-[#9AA4B6]" aria-hidden="true">/</span>}
               {item.href && i < items.length - 1 ? (
-                <Link to={item.href} className="hover:text-foreground transition-colors whitespace-nowrap">
+                <Link to={item.href} className="whitespace-nowrap transition-colors hover:text-primary hover:underline underline-offset-[3px]">
                   {item.label}
                 </Link>
               ) : (
-                <span className={`${i === items.length - 1 ? 'text-foreground truncate block' : ''}`}>
+                <span className={`${i === items.length - 1 ? 'truncate block font-semibold text-primary' : ''}`}>
                   {item.label}
                 </span>
               )}

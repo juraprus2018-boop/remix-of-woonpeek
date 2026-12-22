@@ -1,7 +1,11 @@
 import { useTranslation } from "react-i18next";
-import { Link as ContentLink } from "@/lib/router-compat";
+import { Link as ContentLink, useLocation, useNavigate } from "@/lib/router-compat";
 import { L as Link } from "@/components/LocalizedLink";
 import { Facebook, Linkedin, Instagram } from "lucide-react";
+import Logo from "@/components/brand/Logo";
+import { cityToSlug } from "@/lib/cities";
+import { LOCALE_LABELS, SUPPORTED_LOCALES } from "@/lib/brand";
+import { stripLocale, withLocale } from "@/lib/locale";
 
 const TikTokIcon = ({ className }: { className?: string }) => (
   <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
@@ -14,7 +18,6 @@ const XIcon = ({ className }: { className?: string }) => (
     <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
   </svg>
 );
-import Logo from "@/components/brand/Logo";
 
 const socials = [
   { href: "https://www.facebook.com/profile.php?id=61593864421175", label: "Facebook", Icon: Facebook },
@@ -24,128 +27,137 @@ const socials = [
   { href: "https://www.linkedin.com/company/woonaanbod-nl/", label: "LinkedIn", Icon: Linkedin },
 ];
 
+const FOOTER_CITIES = ["Amsterdam", "Rotterdam", "Utrecht", "Breda", "Den Bosch"];
+const MORE_CITIES = [
+  "Den Haag", "Eindhoven", "Groningen", "Tilburg", "Almere", "Nijmegen", "Arnhem",
+  "Haarlem", "Leiden", "Maastricht", "Delft", "Zwolle", "Apeldoorn", "Amersfoort",
+];
+
+const colTitle = "mb-4 font-sans text-sm font-semibold uppercase tracking-[0.05em] text-white";
+const colLink = "text-sm text-[#B4C0D4] transition-colors hover:text-white hover:underline underline-offset-[3px]";
+const smallLink = "text-[0.8125rem] text-[#8E9CB4] transition-colors hover:text-white hover:underline underline-offset-[3px]";
+
 const Footer = () => {
   const { t } = useTranslation();
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const moreLinks: { to: string; label: string; content?: boolean }[] = [
+    { to: "/huurwoningen", label: t("footer.linkRentals") },
+    { to: "/appartement-huren", label: t("footer.linkApartments") },
+    { to: "/kamer-huren", label: t("footer.linkRooms") },
+    { to: "/studio-huren", label: t("footer.linkStudios") },
+    { to: "/vandaag", label: t("footer.linkNew") },
+    { to: "/op-kaart", label: "Op de kaart" },
+    { to: "/blog", label: "Blog" },
+    { to: "/pers", label: "Pers en onderzoek" },
+    { to: "/energie", label: "Energie vergelijken" },
+    { to: "/internet", label: "Internet & TV vergelijken" },
+    { to: "/verhuisservice", label: "Verhuisservice" },
+    { to: "/woz-waarde", label: "WOZ-waarde opzoeken" },
+    { to: "/hypotheek-berekenen", label: "Hypotheek berekenen" },
+    { to: "/huurprijs-check", label: "Huurprijs check" },
+    { to: "/borg-terugvorderen", label: "Borg terugvorderen" },
+    { to: "/verhuischecklist", label: "Verhuischecklist" },
+    { to: "/woordenboek", label: "Woordenboek" },
+    { to: "/particulier-huren", label: "Particulier huren" },
+    { to: "/tijdelijke-woonruimte", label: "Tijdelijke woonruimte" },
+    { to: "/urgentie-aanvragen", label: "Urgentie aanvragen" },
+    { to: "/scheiden-geen-woning", label: "Scheiden en woning zoeken" },
+    { to: "/samenwerken", label: t("footer.linkPartner") },
+    { to: "/disclaimer", label: t("footer.linkDisclaimer") },
+    { to: "/expat-housing", label: "Expat housing (English)", content: true },
+    { to: "/wohnen-niederlande", label: "Wohnen in den Niederlanden (Deutsch)", content: true },
+  ];
+
   return (
-    <footer className="bg-primary text-background">
-      <div className="container py-16">
-        <div className="mb-10 flex flex-col gap-6 border-b border-background/15 pb-8 lg:flex-row lg:items-center lg:justify-between">
+    <footer className="bg-night pb-8 pt-[60px] text-[#C9D2E1]">
+      <div className="container">
+        <div className="grid gap-7 border-b border-white/[0.12] pb-10 sm:grid-cols-2 sm:gap-10 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div className="min-w-0">
-            <Link to="/" className="inline-flex items-center">
-              <Logo size="h-9 md:h-10" variant="light" />
+            <Link to="/" className="inline-flex items-center" aria-label="Woonaanbod NL home">
+              <Logo size="h-[26px]" variant="light" className="[&>img]:w-[176px]" />
             </Link>
-            <p className="mt-3 font-display text-2xl font-extrabold leading-tight">
-              {t("footer.tagline")} <span className="text-accent">{t("footer.taglineEnd")}</span>
-            </p>
+            <p className="mb-3.5 mt-4 max-w-[300px] text-sm leading-[1.65] text-[#A9B5CA]">{t("site.footer.intro")}</p>
+            <a href="mailto:info@woonaanbod-nl.nl" className="text-sm font-medium text-white hover:underline underline-offset-[3px]">info@woonaanbod-nl.nl</a>
+            <div className="mt-5 flex flex-wrap gap-2">
+              {socials.map(({ href, label, Icon }) => (
+                <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className="flex h-9 w-9 items-center justify-center rounded-md border border-white/20 text-[#C9D2E1] transition-colors hover:border-white hover:text-white">
+                  <Icon className="h-4 w-4" />
+                </a>
+              ))}
+            </div>
           </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <a href="mailto:info@woonaanbod-nl.nl" className="inline-flex h-11 items-center rounded-full bg-accent px-5 text-sm font-bold text-accent-foreground transition-colors hover:bg-accent/90">
-              info@woonaanbod-nl.nl
-            </a>
-            {socials.map(({ href, label, Icon }) => (
-              <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className="flex h-11 w-11 items-center justify-center rounded-full border border-background/25 text-background transition-colors hover:border-background hover:bg-background/10">
-                <Icon className="h-4 w-4" />
-              </a>
+
+          <div>
+            <h4 className={colTitle}>{t("site.footer.offer")}</h4>
+            <ul className="flex flex-col gap-2.5">
+              <li><Link to="/woning-zoeken" className={colLink}>{t("site.footer.allRentals")}</Link></li>
+              {FOOTER_CITIES.map((city) => (
+                <li key={city}><Link to={`/huurwoningen/${cityToSlug(city)}`} className={colLink}>{t("site.footer.rentalsIn", { city })}</Link></li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h4 className={colTitle}>{t("site.footer.tools")}</h4>
+            <ul className="flex flex-col gap-2.5">
+              <li><Link to="/woonmelding" className={colLink}>{t("site.footer.freeAlert")}</Link></li>
+              <li><Link to="/login" className={colLink}>{t("site.footer.login")}</Link></li>
+              <li><Link to="/woningmarkt" className={colLink}>{t("site.footer.market")}</Link></li>
+              <li><Link to="/budgetcheck" className={colLink}>{t("site.footer.budget")}</Link></li>
+              <li><Link to="/vragen" className={colLink}>{t("site.footer.faq")}</Link></li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 className={colTitle}>{t("site.footer.about")}</h4>
+            <ul className="flex flex-col gap-2.5">
+              <li><Link to="/over" className={colLink}>{t("site.footer.aboutUs")}</Link></li>
+              <li><Link to="/over" className={colLink}>{t("site.footer.how")}</Link></li>
+              <li><Link to="/transparantie" className={colLink}>{t("site.footer.transparency")}</Link></li>
+              <li><ContentLink to="/contact" className={colLink}>{t("site.footer.contact")}</ContentLink></li>
+              <li><Link to="/privacy" className={colLink}>{t("footer.linkPrivacy")}</Link></li>
+              <li><Link to="/voorwaarden" className={colLink}>{t("footer.linkTerms")}</Link></li>
+            </ul>
+          </div>
+        </div>
+
+        <nav aria-label={t("site.footer.more")} className="border-b border-white/[0.12] py-6">
+          <h4 className="mb-3 font-sans text-xs font-semibold uppercase tracking-[0.05em] text-[#A9B5CA]">{t("footer.perCity")}</h4>
+          <ul className="flex flex-wrap gap-x-4 gap-y-1.5">
+            {MORE_CITIES.map((city) => (
+              <li key={city}><Link to={`/huurwoningen/${cityToSlug(city)}`} className={smallLink}>{city}</Link></li>
+            ))}
+            <li><Link to="/woonaanbod-per-stad" className={`${smallLink} font-semibold text-[#C9D2E1]`}>{t("footer.allCitiesArrow")}</Link></li>
+          </ul>
+          <h4 className="mb-3 mt-5 font-sans text-xs font-semibold uppercase tracking-[0.05em] text-[#A9B5CA]">{t("site.footer.more")}</h4>
+          <ul className="flex flex-wrap gap-x-4 gap-y-1.5">
+            {moreLinks.map((item) => (
+              <li key={item.to}>
+                {item.content
+                  ? <ContentLink to={item.to} className={smallLink}>{item.label}</ContentLink>
+                  : <Link to={item.to} className={smallLink}>{item.label}</Link>}
+              </li>
+            ))}
+            <li><a href="https://kppotnzwhxkflceiscto.supabase.co/functions/v1/rss-feed" className={smallLink}>RSS feed</a></li>
+          </ul>
+        </nav>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-6 text-[0.8125rem] text-[#8E9CB4]">
+          <span>© {new Date().getFullYear()} Woonaanbod NL. {t("footer.rights")}</span>
+          <div className="flex flex-wrap gap-4">
+            {SUPPORTED_LOCALES.map((lng) => (
+              <button
+                key={lng}
+                type="button"
+                onClick={() => navigate(withLocale(stripLocale(location.pathname), lng) + location.search + location.hash)}
+                className="transition-colors hover:text-white"
+              >
+                {LOCALE_LABELS[lng]}
+              </button>
             ))}
           </div>
-        </div>
-
-        <div className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-4">
-          <div className="space-y-4">
-            <h4 className="text-xs font-bold uppercase tracking-[0.18em] text-accent">{t("footer.quickLinks")}</h4>
-            <ul className="space-y-2 text-sm">
-              <li><Link to="/woning-zoeken" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">{t("footer.linkSearch")}</Link></li>
-              <li><Link to="/huurwoningen" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">{t("footer.linkRentals")}</Link></li>
-              <li><Link to="/appartement-huren" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">{t("footer.linkApartments")}</Link></li>
-              <li><Link to="/kamer-huren" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">{t("footer.linkRooms")}</Link></li>
-              <li><Link to="/studio-huren" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">{t("footer.linkStudios")}</Link></li>
-              <li><Link to="/woonaanbod-per-stad" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">{t("footer.linkAllCities")}</Link></li>
-              <li><Link to="/vandaag" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">{t("footer.linkNew")}</Link></li>
-              <li><Link to="/plaatsen-start" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">{t("footer.linkPost")}</Link></li>
-            </ul>
-          </div>
-
-          <div className="space-y-4">
-            <h4 className="text-xs font-bold uppercase tracking-[0.18em] text-accent">{t("footer.popularSearches")}</h4>
-            <ul className="space-y-2 text-sm">
-              <li><Link to="/huurwoningen/amsterdam/appartement" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">{t("nav.categories.apartments")} Amsterdam</Link></li>
-              <li><Link to="/huurwoningen/rotterdam" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">{t("nav.categories.rentals")} Rotterdam</Link></li>
-              <li><Link to="/huurwoningen/utrecht/appartement" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">{t("nav.categories.apartments")} Utrecht</Link></li>
-              <li><Link to="/huurwoningen/eindhoven/kamer" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">{t("nav.categories.rooms")} Eindhoven</Link></li>
-              <li><Link to="/huurwoningen/den-haag/onder-1000" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">Den Haag &lt; €1.000</Link></li>
-              <li><Link to="/huurwoningen/groningen" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">{t("nav.categories.rentals")} Groningen</Link></li>
-              <li><Link to="/woonmelding" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">{t("footer.linkAlert")}</Link></li>
-            </ul>
-          </div>
-
-          <div className="space-y-4">
-            <h4 className="text-xs font-bold uppercase tracking-[0.18em] text-accent">Tools &amp; Diensten</h4>
-            <ul className="space-y-2 text-sm">
-              <li><Link to="/woningmarkt" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">Woningmarktcijfers</Link></li>
-              <li><Link to="/pers" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">Pers en onderzoek</Link></li>
-              <li><Link to="/energie" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">Energie vergelijken</Link></li>
-              <li><Link to="/internet" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">Internet &amp; TV vergelijken</Link></li>
-              <li><Link to="/verhuisservice" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">Verhuisservice</Link></li>
-              <li><Link to="/woz-waarde" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">WOZ-waarde opzoeken</Link></li>
-              <li><Link to="/hypotheek-berekenen" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">Hypotheek berekenen</Link></li>
-              <li><Link to="/budgetcheck" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">Budgetcheck</Link></li>
-              <li><ContentLink to="/expat-housing" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">Expat housing (English)</ContentLink></li>
-              <li><ContentLink to="/wohnen-niederlande" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">Wohnen in den Niederlanden (Deutsch)</ContentLink></li>
-              <li><Link to="/huurprijs-check" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">Huurprijs check</Link></li>
-              <li><Link to="/borg-terugvorderen" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">Borg terugvorderen</Link></li>
-              <li><Link to="/woningmarkt" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">Huurprijsmonitor</Link></li>
-              <li><Link to="/verhuischecklist" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">Verhuischecklist</Link></li>
-            </ul>
-          </div>
-
-          <div className="space-y-4">
-            <h4 className="text-xs font-bold uppercase tracking-[0.18em] text-accent">{t("footer.support")}</h4>
-            <ul className="space-y-2 text-sm">
-              <li><Link to="/vragen" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">{t("footer.linkFAQ")}</Link></li>
-              <li><Link to="/voorwaarden" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">{t("footer.linkTerms")}</Link></li>
-              <li><Link to="/privacy" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">{t("footer.linkPrivacy")}</Link></li>
-              <li><Link to="/disclaimer" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">{t("footer.linkDisclaimer")}</Link></li>
-              <li><Link to="/over" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">{t("footer.linkAbout")}</Link></li>
-              <li><ContentLink to="/contact" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">Contact</ContentLink></li>
-              <li><Link to="/samenwerken" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">{t("footer.linkPartner")}</Link></li>
-              <li><Link to="/budgetcheck" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">{t("footer.linkBudget")}</Link></li>
-              <li><Link to="/transparantie" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">Transparantie</Link></li>
-              <li><Link to="/woordenboek" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">Woordenboek</Link></li>
-              <li><Link to="/particulier-huren" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">Particulier huren</Link></li>
-              <li><Link to="/tijdelijke-woonruimte" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">Tijdelijke woonruimte</Link></li>
-              <li><Link to="/urgentie-aanvragen" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">Urgentie aanvragen</Link></li>
-              <li><Link to="/scheiden-geen-woning" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">Scheiden en woning zoeken</Link></li>
-              <li><Link to="/blog" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">Blog</Link></li>
-
-              <li><a href="https://kppotnzwhxkflceiscto.supabase.co/functions/v1/rss-feed" className="text-background/70 transition-colors hover:text-background hover:underline underline-offset-4">RSS feed</a></li>
-            </ul>
-          </div>
-
-        </div>
-
-        <div className="mt-10 border-t border-background/15 pt-6">
-          <h4 className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-accent">{t("footer.perCity")}</h4>
-          <div className="flex flex-wrap gap-2 text-sm text-background/80">
-            {[
-              "Amsterdam", "Rotterdam", "Utrecht", "Den Haag", "Eindhoven",
-              "Groningen", "Tilburg", "Almere", "Breda", "Nijmegen",
-              "Arnhem", "Haarlem", "Leiden", "Maastricht", "Delft",
-              "Zwolle", "Apeldoorn", "Amersfoort"
-            ].map((city) => (
-              <Link key={city} to={`/stad/${city.toLowerCase().replace(/\s+/g, "-")}`} className="rounded-full border border-background/25 px-3 py-1 transition-colors hover:border-background hover:text-background">
-                {city}
-              </Link>
-            ))}
-            <Link to="/woonaanbod-per-stad" className="rounded-full border border-background/25 px-3 py-1 font-semibold text-background transition-colors hover:border-background">
-              {t("footer.allCitiesArrow")}
-            </Link>
-          </div>
-        </div>
-
-        <div className="mt-6 pt-2">
-          <p className="text-center text-xs uppercase tracking-[0.22em] text-background/70">
-            © {new Date().getFullYear()} Woonaanbod NL. {t("footer.rights")}
-          </p>
         </div>
       </div>
     </footer>

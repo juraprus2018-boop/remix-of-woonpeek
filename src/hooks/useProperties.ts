@@ -429,7 +429,7 @@ export const featuredPropertiesOptions = (listingType: "huur" | "koop" | "all" =
         let query = supabase.from("properties").select(head ? "id" : PROPERTY_LIST_COLUMNS, { count: "exact", head }).eq("status", "actief");
         if (listingType !== "all") query = query.eq("listing_type", listingType);
         return query;
-      }, 0, 14); // One spare keeps 12 alternating cards after any random highlight is removed.
+      }, 0, 12);
       return result.properties.map(restoreListingImages);
     },
   });

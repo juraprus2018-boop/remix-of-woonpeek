@@ -255,5 +255,105 @@
     "type_kamer": "Zimmer",
     "rentalsNow": "Jetzt {{n}} Mietwohnungen verschiedener Anbieter an einem Ort.",
     "highlightLabel": "Empfohlen"
+  },
+  "site": {
+    "nav": {
+      "offer": "Mietangebot",
+      "cities": "Städte",
+      "about": "So funktioniert es & Über uns",
+      "alert": "Wohnalarm einrichten",
+      "alertShort": "Wohnalarm",
+      "home": "Startseite",
+      "open": "Menü öffnen",
+      "close": "Menü schließen",
+      "main": "Hauptnavigation"
+    },
+    "hero": {
+      "eyebrow": "Landesweite Mietplattform",
+      "title": "Finden Sie Ihre nächste Mietwohnung in den Niederlanden.",
+      "subtitle": "Sehen Sie das aktuelle Mietangebot verschiedener Anbieter an einem übersichtlichen Ort: täglich aktualisiert, klar dargestellt und sofort durchsuchbar.",
+      "popular": "Oft gesucht:",
+      "advanced": "Erweiterte Suche & Filter",
+      "place": "Ort oder Region",
+      "placePlaceholder": "Z. B. Amsterdam, Utrecht oder Breda",
+      "maxRent": "Maximale Miete",
+      "upTo": "Bis € {{n}} / Monat",
+      "submit": "Wohnungen suchen"
+    },
+    "highlights": {
+      "t1": "Täglich aktuelles Angebot",
+      "d1": "Mietwohnungen verschiedener Anbieter übersichtlich auf einer Plattform.",
+      "t2": "Eine feste Art zu suchen",
+      "d2": "Filtern Sie klar nach Ort, Miete, Wohnungstyp, Zimmern und Wohnfläche.",
+      "t3": "Direkt zum Anbieter",
+      "d3": "Prüfen Sie die aktuelle Verfügbarkeit und reagieren Sie direkt beim ursprünglichen Vermieter."
+    },
+    "newest": {
+      "eyebrow": "Aktuelles Angebot",
+      "title": "Neueste Mietwohnungen",
+      "sub": "Eine Auswahl aus dem heute aktualisierten Mietangebot. Klicken Sie auf eine Wohnung für alle Merkmale.",
+      "all": "Alle Wohnungen ansehen"
+    },
+    "cities": {
+      "eyebrow": "Suche nach Region",
+      "title": "Mietwohnungen nach Stadt",
+      "sub": "Entdecken Sie das verfügbare Mietangebot in den großen und mittelgroßen Städten der Niederlande.",
+      "all": "Alle Orte ansehen",
+      "view": "Angebot ansehen",
+      "count": "{{n}} Mietwohnungen",
+      "countOne": "{{n}} Mietwohnung"
+    },
+    "steps": {
+      "eyebrow": "Schritt für Schritt",
+      "title": "Wie funktioniert Woonaanbod NL?",
+      "sub": "In drei klaren Schritten von der Suche zur Reaktion beim Anbieter.",
+      "more": "Mehr über unsere Arbeitsweise",
+      "t1": "Gezielt nach Ihren Wünschen suchen",
+      "d1": "Nutzen Sie die Suchleiste oder die Filterseite, um nach Ort, Wohnungstyp, Zimmerzahl und maximaler Miete auszuwählen.",
+      "t2": "Kostenlosen Wohnalarm einrichten",
+      "d2": "Erhalten Sie automatisch eine E-Mail, sobald neue Mietwohnungen zu Ihrer Stadt und Ihrem Budget passen. Jederzeit kündbar.",
+      "t3": "Direkt beim Anbieter reagieren",
+      "d3": "Auf jeder Wohnungsseite finden Sie alle Merkmale im Überblick und gelangen direkt zum ursprünglichen Anbieter."
+    },
+    "principles": {
+      "eyebrow": "Transparenz",
+      "title": "Klares und ehrliches Wohnungsangebot",
+      "sub": "Woonaanbod NL hilft Ihnen, Anzeigen aus verschiedenen Quellen mit denselben Filtern zu vergleichen.",
+      "t1": "Anzeigen, keine Scheinsicherheit",
+      "d1": "Eine angezeigte Anzeige ist keine Garantie, dass die Wohnung noch verfügbar ist. Prüfen Sie den aktuellen Status immer beim ursprünglichen Anbieter, bevor Sie reagieren.",
+      "t2": "Marktzahlen mit Kontext",
+      "d2": "Wo wir lokale Mieten oder Medianwerte zeigen, nennen wir die verwendete Stichprobe und ihre Grenzen.",
+      "t3": "Suchhilfe ohne Annahmen",
+      "d3": "Unsere Suchhilfe übersetzt Ihre Wünsche in Filter und ergänzt selbst keine Preise, Fotos, Verfügbarkeit oder andere Merkmale."
+    },
+    "alert": {
+      "title": "Bleiben Sie über neue Mietwohnungen informiert",
+      "sub": "Richten Sie einen kostenlosen Wohnalarm für Ihre Wunschstadt und Ihr Budget ein. Sobald passende Wohnungen erscheinen, erhalten Sie eine Übersicht per E-Mail.",
+      "email": "Ihre E-Mail-Adresse",
+      "btn": "Wohnalarm einrichten"
+    },
+    "footer": {
+      "intro": "Übersichtliche Plattform für das aktuelle Mietangebot in den Niederlanden. Täglich aktualisiert und durchsuchbar nach Ort, Wohnungstyp und Miete.",
+      "offer": "Mietangebot",
+      "allRentals": "Alle Mietwohnungen",
+      "rentalsIn": "Mietwohnungen {{city}}",
+      "tools": "Hilfsmittel",
+      "freeAlert": "Kostenlosen Wohnalarm einrichten",
+      "login": "Im Konto anmelden",
+      "market": "Wohnungsmarktzahlen",
+      "budget": "Miet- & Budgetcheck",
+      "faq": "Häufige Fragen",
+      "about": "Über Woonaanbod NL",
+      "aboutUs": "Über uns",
+      "how": "So funktioniert es",
+      "transparency": "Transparenz",
+      "contact": "Kontakt",
+      "privacy": "Datenschutz & Bedingungen",
+      "more": "Mehr auf Woonaanbod NL"
+    },
+    "card": {
+      "perMonth": "/ Monat",
+      "view": "Wohnung ansehen"
+    }
   }
 }

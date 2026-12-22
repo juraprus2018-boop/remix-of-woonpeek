@@ -3,6 +3,8 @@ import { Link } from "@/lib/router-compat";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import SEOHead from "@/components/seo/SEOHead";
+import PageHeaderBand, { BreadcrumbBar } from "@/components/site/PageHeaderBand";
+import SectionHeader from "@/components/site/SectionHeader";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import { Button } from "@/components/ui/button";
 
@@ -88,28 +90,37 @@ const About = () => {
       <Header />
 
       <main className="flex-1">
-        <section className="border-b bg-primary text-primary-foreground">
-          <div className="container grid gap-8 py-10 md:py-14 lg:grid-cols-2 lg:items-end">
-            <div>
-              <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Over Woonaanbod NL" }]} />
-              <h1 className="mt-5 font-display text-3xl font-extrabold md:text-5xl">Over Woonaanbod NL</h1>
-              <p className="mt-4 text-lg leading-relaxed text-primary-foreground/80">
-                Eén plek om woningadvertenties te doorzoeken, prijzen in context te bekijken en vervolgens bij de aanbieder te reageren.
-              </p>
-            </div>
-            <div className="rounded-2xl border border-primary-foreground/20 bg-primary-foreground/5 p-6">
-              <p className="text-sm font-bold uppercase tracking-[0.18em] text-accent">Onze rol</p>
-              <p className="mt-3 leading-relaxed text-primary-foreground/85">
-                Wij zijn geen verhuurder en behandelen geen reacties namens aanbieders. Ons werk zit in het overzicht, de zoekhulp, de filters en de uitleg bij de gegevens.
-              </p>
+        <BreadcrumbBar action={<Link to="/woning-zoeken">Naar woningaanbod <span aria-hidden="true">&rarr;</span></Link>}>
+          <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Hoe het werkt & Over ons" }]} />
+        </BreadcrumbBar>
+        <PageHeaderBand
+          title="Over Woonaanbod NL"
+          intro="Woonaanbod NL bundelt huuradvertenties uit verschillende bronnen op één overzichtelijke website, zodat u met dezelfde filters kunt zoeken en vergelijken. Wij zijn geen verhuurder en behandelen geen reacties namens aanbieders."
+        />
+
+        <section className="py-14 md:py-[72px]">
+          <div className="container">
+            <SectionHeader eyebrow="Werkwijze" title="Zo werkt het platform" text="Helder, transparant en zonder onnodige tussenstappen." />
+            <div className="grid gap-5 md:grid-cols-3 md:gap-7">
+              {[
+                { n: "01", title: "Dagelijks bijgewerkt overzicht", text: "Huurwoningen uit heel Nederland worden overzichtelijk samengebracht en zijn direct doorzoekbaar op plaats, woningtype, huurprijs en aantal kamers." },
+                { n: "02", title: "Eerlijke informatie", text: "Wij vermelden alleen de woningkenmerken die door de aanbieder zijn opgegeven en vullen zelf geen ontbrekende prijzen, oppervlaktes of beschikbaarheid aan." },
+                { n: "03", title: "Rechtstreeks naar de aanbieder", text: "Reageren en bezichtigingen plannen doet u direct bij de oorspronkelijke aanbieder. Zo blijft altijd duidelijk waar een woning vandaan komt." },
+              ].map((step) => (
+                <article key={step.n} className="rounded-lg border border-border border-t-[3px] border-t-primary bg-card px-7 py-[30px] shadow-sm">
+                  <p className="mb-4 font-display text-[1.75rem] font-bold leading-none text-accent">{step.n}</p>
+                  <h3 className="mb-2.5 font-display text-lg font-semibold text-primary">{step.title}</h3>
+                  <p className="text-[0.9375rem] leading-[1.65] text-muted-foreground">{step.text}</p>
+                </article>
+              ))}
             </div>
           </div>
         </section>
 
-        <section className="py-12 md:py-16">
+        <section className="border-y border-border bg-surface-subtle py-14 md:py-[72px]">
           <div className="container grid gap-10 lg:grid-cols-2">
             <article>
-              <h2 className="font-display text-2xl font-bold md:text-3xl">Waarom dit overzicht bestaat</h2>
+              <h2 className="font-display text-2xl font-semibold text-primary md:text-[1.875rem]">Waarom dit overzicht bestaat</h2>
               <p className="mt-4 leading-relaxed text-muted-foreground">
                 Woningzoekers moeten vaak meerdere websites in de gaten houden. Woonaanbod NL brengt advertenties uit verschillende bronnen samen, zodat je met dezelfde plaats, prijs- en woningfilters kunt zoeken. Dat bespaart herhalend zoekwerk en maakt verschillen tussen advertenties beter zichtbaar.
               </p>
@@ -117,7 +128,7 @@ const About = () => {
                 Een overzicht is alleen nuttig als je begrijpt wat je ziet. Daarom noemen we ontbrekende gegevens niet zelf verzonnen waarden en lichten we toe dat tellingen advertenties betreffen. Een woning kan door meerdere aanbieders worden gedeeld en de beschikbaarheid kan na een import veranderen.
               </p>
             </article>
-            <article className="rounded-2xl bg-muted/40 p-6 md:p-8">
+            <article className="rounded-md border border-border bg-card p-6 md:p-8">
               <h2 className="font-display text-2xl font-bold">Wat je direct kunt doen</h2>
               <ul className="mt-5 space-y-4 text-muted-foreground">
                 <li><strong className="text-foreground">Gericht zoeken:</strong> gebruik plaats, woningtype, budget, slaapkamers en oppervlakte als filters.</li>
@@ -133,12 +144,12 @@ const About = () => {
           </div>
         </section>
 
-        <section className="border-y bg-muted/30 py-12 md:py-16">
+        <section className="py-14 md:py-[72px]">
           <div className="container">
-            <h2 className="font-display text-2xl font-bold md:text-3xl">Wat wij toevoegen aan de advertenties</h2>
+            <h2 className="font-display text-2xl font-semibold text-primary md:text-[1.875rem]">Wat wij toevoegen aan de advertenties</h2>
             <div className="mt-8 grid gap-5 md:grid-cols-2">
               {valueCards.map(({ icon: Icon, title, description }) => (
-                <article key={title} className="rounded-2xl border bg-card p-6">
+                <article key={title} className="rounded-md border border-border bg-card p-6">
                   <Icon className="h-6 w-6 text-accent" aria-hidden="true" />
                   <h3 className="mt-4 font-display text-xl font-semibold">{title}</h3>
                   <p className="mt-3 leading-relaxed text-muted-foreground">{description}</p>
@@ -148,7 +159,7 @@ const About = () => {
           </div>
         </section>
 
-        <section className="py-12 md:py-16">
+        <section className="border-y border-cream-border bg-surface-cream py-14 md:py-[72px]">
           <div className="container grid gap-8 lg:grid-cols-3">
             <article>
               <Database className="h-7 w-7 text-primary" aria-hidden="true" />
@@ -168,10 +179,10 @@ const About = () => {
           </div>
         </section>
 
-        <section className="border-y bg-primary text-primary-foreground">
+        <section className="bg-primary text-primary-foreground">
           <div className="container grid gap-8 py-10 md:py-12 lg:grid-cols-2 lg:items-center">
             <div>
-              <h2 className="font-display text-2xl font-bold md:text-3xl">Een fout gevonden?</h2>
+              <h2 className="font-display text-2xl font-semibold text-white md:text-[1.875rem]">Een fout gevonden?</h2>
               <p className="mt-3 leading-relaxed text-primary-foreground/80">Stuur de woninglink en beschrijf wat niet klopt. Ook voor vragen over gegevens, partnerlinks of de werking van de zoekhulp kun je contact opnemen.</p>
             </div>
             <div className="flex flex-wrap gap-3 lg:justify-end">
@@ -181,12 +192,12 @@ const About = () => {
           </div>
         </section>
 
-        <section className="py-12 md:py-16">
+        <section className="py-14 md:py-[72px]">
           <div className="container">
-            <h2 className="font-display text-2xl font-bold md:text-3xl">Veelgestelde vragen over onze werkwijze</h2>
+            <h2 className="font-display text-2xl font-semibold text-primary md:text-[1.875rem]">Veelgestelde vragen over onze werkwijze</h2>
             <div className="mt-8 grid gap-5 md:grid-cols-2">
               {ABOUT_FAQ.map((item) => (
-                <article key={item.question} className="rounded-xl border bg-card p-6">
+                <article key={item.question} className="rounded-md border border-border bg-card p-6">
                   <h3 className="font-display text-lg font-semibold">{item.question}</h3>
                   <p className="mt-3 leading-relaxed text-muted-foreground">{item.answer}</p>
                 </article>

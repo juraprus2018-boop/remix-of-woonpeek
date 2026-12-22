@@ -9,6 +9,16 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Metric-matched Arial stand-in for Inter (body text), so text does not jump when Inter arrives. */
+@font-face {
+  font-family: "Inter Fallback";
+  src: local("Arial"), local("Helvetica"), local("Liberation Sans");
+  size-adjust: 107.06%;
+  ascent-override: 90.49%;
+  descent-override: 22.56%;
+  line-gap-override: 0%;
+}
+
 /* Metric-matched Arial stand-in (measured against Sora in Chromium) so text does not jump when Sora arrives. */
 @font-face {
   font-family: "Sora Fallback";
@@ -19,10 +29,10 @@
   line-gap-override: 0%;
 }
 
-/* Woonaanbod NL: Ink navy, orange, chalk, slate and night. Sora throughout.
+/* Woonaanbod NL: Ink navy, orange, cream, slate and night. Sora for headings, Inter for text.
    Color tokens stay HSL triplets (as before) and are wrapped in hsl() here. */
 @theme inline {
-  --font-sans: "Sora", "Sora Fallback", system-ui, sans-serif;
+  --font-sans: "Inter", "Inter Fallback", system-ui, sans-serif;
   --font-display: "Sora", "Sora Fallback", system-ui, sans-serif;
   --font-serif: "Sora", "Sora Fallback", system-ui, sans-serif;
 
@@ -35,11 +45,11 @@
   --text-lg: 1.1875rem;
   --text-lg--line-height: 1.85rem;
 
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  /* Calmer corners sitewide: the large steps stay close to the base radius. */
-  --radius-xl: 0.625rem;
+  /* Design scale: 5px controls, 8px buttons and fields, 12px cards. */
+  --radius-sm: 0.3125rem;
+  --radius-md: var(--radius);
+  --radius-lg: 0.75rem;
+  --radius-xl: 0.75rem;
   --radius-2xl: 0.75rem;
   --radius-3xl: 0.875rem;
 
@@ -47,8 +57,8 @@
   --shadow-md: var(--brand-shadow-md);
   --shadow-lg: var(--brand-shadow-lg);
   --shadow-xl: var(--brand-shadow-xl);
-  --shadow-card: 0 0 0 1px hsl(var(--border)), 0 1px 2px hsl(221 51% 16% / 0.04);
-  --shadow-card-hover: 0 0 0 1px hsl(218 17% 62%), 0 6px 16px -8px hsl(221 51% 16% / 0.18);
+  --shadow-card: 0 0 0 1px hsl(var(--border)), 0 2px 8px hsl(221 51% 16% / 0.06);
+  --shadow-card-hover: 0 0 0 1px hsl(217 23% 77%), 0 10px 28px hsl(221 51% 16% / 0.10);
 
   --color-border: hsl(var(--border));
   --color-input: hsl(var(--input));
@@ -82,6 +92,12 @@
   --color-success-foreground: hsl(var(--success-foreground));
   --color-warning: hsl(var(--warning));
   --color-warning-foreground: hsl(var(--warning-foreground));
+  --color-surface-subtle: hsl(var(--surface-subtle));
+  --color-surface-cream: hsl(var(--surface-cream));
+  --color-cream-border: hsl(var(--cream-border));
+  --color-accent-hover: hsl(var(--accent-hover));
+  --color-accent-soft: hsl(var(--accent-soft));
+  --color-night: hsl(var(--ink));
   --color-brand: hsl(var(--primary));
   --color-brand-blue: hsl(var(--primary));
   --color-brand-light: hsl(var(--secondary));
@@ -128,8 +144,8 @@
   @media (width >= 40rem) { max-width: 40rem; padding-inline: 1.5rem; }
   @media (width >= 48rem) { max-width: 48rem; }
   @media (width >= 64rem) { max-width: 64rem; padding-inline: 2rem; }
-  @media (width >= 80rem) { max-width: 80rem; }
-  @media (width >= 96rem) { max-width: 1400px; }
+  /* Design width: 1200px of content on wide screens. */
+  @media (width >= 80rem) { max-width: 79rem; }
 }
 
 :root {
@@ -147,11 +163,15 @@
   /* Darker slate for accessible body text on chalk and white. */
   --muted-foreground: 219 16% 40%;
   --accent: 16 100% 60%;
-  --accent-foreground: 221 51% 16%;
+  --accent-foreground: 0 0% 100%;
+  --accent-hover: 16 79% 51%;
+  --accent-soft: 16 74% 91%;
+  --surface-subtle: 220 23% 97%;
+  --cream-border: 38 24% 86%;
   --destructive: 4 68% 48%;
   --destructive-foreground: 0 0% 100%;
-  --border: 218 17% 86%;
-  --input: 218 17% 68%;
+  --border: 218 23% 91%;
+  --input: 215 17% 86%;
   --ring: 16 100% 60%;
   --radius: 0.5rem;
   --success: 162 52% 34%;
@@ -161,7 +181,7 @@
   --terracotta: 16 100% 60%;
   --terracotta-foreground: 221 51% 16%;
   --terracotta-soft: 16 75% 91%;
-  --surface-cream: 38 33% 95%;
+  --surface-cream: 38 31% 95%;
   --surface-cream-deep: 38 25% 90%;
   --hero: 221 51% 16%;
   --hero-foreground: 0 0% 100%;
@@ -175,9 +195,9 @@
   --forest: 221 51% 16%;
   --moss: 221 51% 16%;
   --slate: 218 17% 62%;
-  --brand-shadow-sm: 0 1px 2px 0 hsl(221 51% 16% / 0.06);
-  --brand-shadow-md: 0 6px 18px -4px hsl(221 51% 16% / 0.10);
-  --brand-shadow-lg: 0 22px 44px -16px hsl(221 51% 16% / 0.16);
+  --brand-shadow-sm: 0 2px 8px hsl(221 51% 16% / 0.06);
+  --brand-shadow-md: 0 10px 28px hsl(221 51% 16% / 0.10);
+  --brand-shadow-lg: 0 18px 42px hsl(221 57% 10% / 0.18);
   --brand-shadow-xl: 0 38px 72px -20px hsl(221 51% 16% / 0.22);
   --sidebar-background: 221 57% 10%;
   --sidebar-foreground: 0 0% 100%;
@@ -212,6 +232,9 @@
   --hero: 221 57% 10%;
   --hero-foreground: 38 33% 95%;
   --surface-cream: 221 51% 16%;
+  --surface-subtle: 221 51% 14%;
+  --cream-border: 218 17% 35%;
+  --accent-soft: 221 35% 22%;
   --surface-cream-deep: 221 35% 22%;
   --sun-tint: 221 51% 16%;
   --sun-soft: 221 35% 22%;
@@ -232,36 +255,36 @@
     color: var(--color-foreground);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    font-family: 'Sora', 'Sora Fallback', system-ui, sans-serif;
+    font-family: 'Inter', 'Inter Fallback', system-ui, sans-serif;
     font-weight: 400;
     overflow-wrap: break-word;
     word-break: break-word;
     font-size: 1rem;
-    line-height: 1.7;
+    line-height: 1.6;
   }
 
   h1, h2, h3, h4, h5, h6 {
     font-family: 'Sora', 'Sora Fallback', system-ui, sans-serif;
-    font-weight: 800;
-    letter-spacing: 0;
-    line-height: 1.1;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
   }
 
   .font-serif-display {
     font-family: 'Sora', 'Sora Fallback', system-ui, sans-serif;
-    font-weight: 900;
-    letter-spacing: 0;
+    font-weight: 600;
+    letter-spacing: -0.015em;
   }
 
   .font-display {
     font-family: 'Sora', 'Sora Fallback', system-ui, sans-serif;
-    font-weight: 900;
-    letter-spacing: 0;
+    font-weight: 600;
+    letter-spacing: -0.015em;
   }
 
   p {
     font-size: 1rem;
-    line-height: 1.7;
+    line-height: 1.6;
   }
 
   /* v3 preflight parity: buttons show a pointer cursor. */
@@ -276,6 +299,7 @@
 @utility property-grid {
   display: grid;
   gap: 1.25rem;
+  @media (width >= 64rem) { gap: 1.75rem; }
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
   & > :not(.pc-cell, .contents, .pc-skel), & > .contents > :not(.pc-cell) { grid-column: 1 / -1; }
 }
@@ -311,4 +335,56 @@
 /* Leaflet + markercluster base styles were imported by components; keep v3 placeholder colour. */
 @layer base {
   input::placeholder, textarea::placeholder { color: hsl(var(--muted-foreground)); opacity: 1; }
+}
+
+/* ===== Design building blocks (ontwerp december 2026) ===== */
+@utility bg-subtle { background-color: hsl(var(--surface-subtle)); }
+/* Small uppercase label above a section title. */
+@utility section-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: hsl(var(--accent-hover));
+}
+/* Bordered "view all" link beside a section title. */
+@utility section-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.5rem 1rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: hsl(var(--primary));
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--input));
+  border-radius: var(--radius-md);
+  transition: border-color 0.15s ease, color 0.15s ease;
+  &:hover { border-color: hsl(var(--primary)); color: hsl(var(--accent-hover)); }
+}
+/* Navy band with the building photo behind it: homepage hero and page headers. */
+@utility photo-band {
+  position: relative;
+  color: #fff;
+  background-color: hsl(var(--hero));
+  background-image:
+    linear-gradient(100deg, hsl(221 57% 10% / 0.94) 0%, hsl(221 51% 16% / 0.86) 55%, hsl(221 51% 16% / 0.6) 100%),
+    var(--band-photo, none);
+  background-size: cover;
+  background-position: center 42%;
+  & h1 { color: #fff; }
+}
+/* Section title on the listing page: thin rule underneath. */
+@utility detail-h2 {
+  font-family: var(--font-display);
+  font-size: 1.3125rem;
+  font-weight: 600;
+  color: hsl(var(--primary));
+  padding-bottom: 0.625rem;
+  margin-bottom: 1rem;
+  border-bottom: 2px solid hsl(var(--border));
+  overflow-wrap: anywhere;
 }
