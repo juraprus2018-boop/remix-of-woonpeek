@@ -89,9 +89,6 @@ const Index = () => {
       <section className="photo-band pb-16 pt-12 md:pb-24 md:pt-[76px]" style={bandPhotoStyle}>
         <div className="container">
           <div className="max-w-[780px]">
-            <span className="mb-4 inline-flex items-center gap-2.5 text-[0.8125rem] font-semibold uppercase tracking-[0.08em] text-[#E2E8F3] before:inline-block before:h-[3px] before:w-[26px] before:rounded-sm before:bg-accent">
-              {t("site.hero.eyebrow")}
-            </span>
             <h1 className="font-display text-[1.875rem] font-semibold leading-[1.15] md:text-[2.75rem]">{t("site.hero.title")}</h1>
             <p className="mb-6 mt-4 max-w-[640px] text-base leading-relaxed text-[#D6DFEE] md:mb-[34px] md:text-lg">{t("site.hero.subtitle")}</p>
           </div>
