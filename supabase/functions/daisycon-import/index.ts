@@ -4,6 +4,7 @@ import { propertyUrl } from "../_shared/propertyUrl.ts";
 import { requireAdmin } from "../_shared/auth.ts";
 import { normalizeAffiliateUrl } from "../_shared/affiliateUrl.ts";
 import { refreshSeenListings, updateExistingListings } from "./syncExisting.ts";
+import { normalizeCityName } from "../_shared/cityName.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -132,6 +133,7 @@ interface DaisyconProduct {
   number_of_bedrooms?: number | string;
   slaapkamers?: string;
   bathrooms?: number | string;
+  available_from?: string;
   property_type?: string;
   type_of_property?: string;
   type?: string;
@@ -246,16 +248,19 @@ function mapDaisyconToProperty(product: DaisyconProduct, sourceSite: string, sou
   const price = parseFloat(String(product.price || "0")) || 0;
   const street = product.street || product.address || "";
   const houseNumber = product.house_number || product.housenumber || "";
-  const city = product.city || "";
+  const city = normalizeCityName(product.city || "");
   const postalCode = product.zipcode || product.postal_code || product.postcode || "";
   const surface = parseInt(String(
     product.floor_area || product.surface || product.surface_area || 
     product.living_area || product.woonoppervlakte || "0"
   )) || null;
-  const bedrooms = parseInt(String(
-    product.number_of_bedrooms || product.bedrooms || product.slaapkamers || 
-    product.number_of_rooms || product.rooms || "0"
-  )) || null;
+  // Bedrooms and total rooms are separate facts: a room total is never stored as bedrooms.
+  const firstCount = (...values: unknown[]) => values.map((value) => parseInt(String(value ?? ""))).find((value) => value > 0) ?? null;
+  const bedrooms = firstCount(product.number_of_bedrooms, product.bedrooms, product.slaapkamers);
+  const rooms = firstCount(product.number_of_rooms, product.rooms);
+  // Feeds use empty strings and 9999-12-31 for "unknown"; only a real date is kept.
+  const availableMatch = /^(\d{4})-\d{2}-\d{2}/.exec(String(product.available_from ?? ""));
+  const availableFrom = availableMatch && Number(availableMatch[1]) >= 2020 && Number(availableMatch[1]) <= 2100 ? availableMatch[0] : null;
   const bathrooms = parseInt(String(product.bathrooms || "0")) || null;
 
   // Extract coordinates
@@ -390,6 +395,8 @@ function mapDaisyconToProperty(product: DaisyconProduct, sourceSite: string, sou
     property_type: propertyType,
     surface_area: surface,
     bedrooms,
+    rooms,
+    available_from: availableFrom,
     bathrooms,
     latitude: lat,
     longitude: lng,
@@ -625,13 +632,13 @@ Deno.serve(async (req) => {
         // ~100KB which the API rejected, so nothing was found and every item
         // was treated as new.
         const wantedUrls = new Set(allPropertyData.map((p) => p.source_url));
-        const existingMap = new Map<string, { id: string; status: string; images: string[]; title: string; latitude: number | null; longitude: number | null; build_year: number | null; energy_label: string | null; updated_at: string | null }>();
+        const existingMap = new Map<string, { id: string; status: string; images: string[]; title: string; bedrooms: number | null; latitude: number | null; longitude: number | null; build_year: number | null; energy_label: string | null; updated_at: string | null }>();
 
         const PAGE = 1000;
         for (let offset = 0; ; offset += PAGE) {
           const { data: existingRows, error: existingErr } = await supabase
             .from("properties")
-            .select("id, source_url, status, images, title, latitude, longitude, build_year, energy_label, updated_at")
+            .select("id, source_url, status, images, title, bedrooms, latitude, longitude, build_year, energy_label, updated_at")
             .eq("source_site", feed.name)
             .order("id", { ascending: true })
             .range(offset, offset + PAGE - 1);
@@ -642,7 +649,7 @@ Deno.serve(async (req) => {
           if (!existingRows || existingRows.length === 0) break;
           for (const row of existingRows) {
             if (row.source_url && wantedUrls.has(row.source_url)) {
-              existingMap.set(row.source_url, { id: row.id, status: row.status, images: row.images || [], title: row.title, latitude: row.latitude, longitude: row.longitude, build_year: row.build_year, energy_label: row.energy_label, updated_at: row.updated_at });
+              existingMap.set(row.source_url, { id: row.id, status: row.status, images: row.images || [], title: row.title, bedrooms: row.bedrooms, latitude: row.latitude, longitude: row.longitude, build_year: row.build_year, energy_label: row.energy_label, updated_at: row.updated_at });
             }
           }
           if (existingRows.length < PAGE) break;
@@ -760,7 +767,11 @@ Deno.serve(async (req) => {
             if (propData.energy_label) updates.energy_label = propData.energy_label;
             if (propData.price) updates.price = propData.price;
             if (propData.surface_area) updates.surface_area = propData.surface_area;
+            if (propData.rooms) updates.rooms = propData.rooms;
             if (propData.bedrooms) updates.bedrooms = propData.bedrooms;
+            // Older imports copied the room total into bedrooms; clear that copy once the total is stored on its own.
+            else if (propData.rooms && existing.bedrooms === propData.rooms) updates.bedrooms = null;
+            if (propData.available_from) updates.available_from = propData.available_from;
             if (propData.bathrooms) updates.bathrooms = propData.bathrooms;
             if (propData.description) updates.description = propData.description;
             if (propData.street && propData.street !== "Onbekend") updates.street = propData.street;

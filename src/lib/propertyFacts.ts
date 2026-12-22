@@ -1,3 +1,5 @@
+import { roomLabel } from "./roomFacts";
+
 interface PropertyFactsInput {
   street?: string | null;
   house_number?: string | null;
@@ -7,6 +9,8 @@ interface PropertyFactsInput {
   price: number | null;
   surface_area?: number | null;
   bedrooms?: number | null;
+  rooms?: number | null;
+  source_site?: string | null;
   available_from?: string | null;
   status: string;
 }
@@ -29,7 +33,7 @@ export function propertyFacts(p: PropertyFactsInput) {
   const summary = [
     `${address || "Deze woning"}${p.city ? ` in ${p.city}` : ""} wordt aangeboden als ${propertyType} ${listingLabel}${p.price !== null && p.price > 0 ? ` voor ${price}${p.listing_type === "huur" ? " per maand" : ""}` : ""}.`,
     p.surface_area && p.surface_area > 0 ? `Het opgegeven woonoppervlak is ${p.surface_area} m².` : "",
-    p.bedrooms && p.bedrooms > 0 ? `De advertentie vermeldt ${p.bedrooms} slaapkamers.` : "",
+    roomLabel(p) ? `De advertentie vermeldt ${roomLabel(p)}.` : "",
     `${availability}. Controleer beschikbaarheid, servicekosten en voorwaarden bij de aanbieder.`,
   ].filter(Boolean).join(" ");
   return { address, availability, summary, propertyType, typeLabel, listingTitle };

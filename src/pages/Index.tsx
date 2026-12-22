@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 import { L as Link } from "@/components/LocalizedLink";
 import {
   ArrowRight,
-  Search,
   Home,
   Building2,
   BedDouble,
@@ -14,12 +13,13 @@ import Footer from "@/components/layout/Footer";
 import SEOHead from "@/components/seo/SEOHead";
 import { useFeaturedProperties } from "@/hooks/useProperties";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Button } from "@/components/ui/button";
 import PropertyCard from "@/components/properties/PropertyCard";
 import AdSlot from "@/components/ads/AdSlot";
 import { cityToSlug } from "@/lib/cities";
 import { naturalSearchParams } from "@/lib/naturalSearch";
-import NaturalSearchInput from "@/components/search/NaturalSearchInput";
+import HomeSearch from "@/components/home/HomeSearch";
+import { roomLabel } from "@/lib/roomFacts";
+import { mergeCityCounts } from "@/lib/cityName";
 import { useEffect, useState } from "react";
 import { chooseHomeHighlight } from "@/lib/homeHighlight";
 import { orderProviderListings } from "@/lib/providerOrder";
@@ -65,9 +65,19 @@ const Index = () => {
     queryFn: async () => {
       const { data, error } = await supabase.rpc("get_city_counts");
       if (error) throw error;
-      return ((data ?? []) as { city: string }[]).map((r) => r.city).filter(Boolean);
+      return mergeCityCounts((data ?? []) as { city: string; count: number }[]).map((r) => r.city);
     },
     staleTime: 30 * 60 * 1000,
+  });
+  const { data: rentalTotal } = useQuery({
+    queryKey: ["home-rental-total"],
+    queryFn: async () => {
+      const { count, error } = await supabase.from("properties").select("id", { count: "exact", head: true })
+        .eq("status", "actief").eq("listing_type", "huur");
+      if (error) throw error;
+      return count ?? 0;
+    },
+    staleTime: 10 * 60 * 1000,
   });
   const featured = properties?.slice(0, 14) ?? [];
   const [highlightId, setHighlightId] = useState<string | null>(null);
@@ -101,13 +111,15 @@ const Index = () => {
       <section className="bg-background">
         <div className="container grid items-start gap-8 pb-0 pt-4 md:pb-4 md:pt-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-10">
           <div className="min-w-0">
-            <h1 className="max-w-xl font-display text-[2rem] font-extrabold leading-[1.05] tracking-tight text-foreground sm:text-5xl lg:text-6xl">
+            <h1 className="max-w-xl font-display text-[1.75rem] font-bold leading-tight tracking-tight text-foreground sm:text-4xl lg:text-5xl">
               {t("home.h1")}
             </h1>
-            <p className="mt-2 hidden max-w-lg text-sm text-muted-foreground sm:block md:mt-4 md:text-lg">{t("home.h1Sub")}</p>
+            <p className="mt-2 min-h-6 max-w-lg text-sm text-muted-foreground md:mt-3 md:text-base">
+              {rentalTotal ? t("home.rentalsNow", { n: rentalTotal.toLocaleString("nl-NL") }) : t("home.h1Sub")}
+            </p>
 
             <div className="mt-4 md:mt-6">
-              <NaturalSearchInput cities={allCities} onSearch={(parsed, unsupported) => {
+              <HomeSearch cities={allCities} onSearch={(parsed, unsupported) => {
                 if (parsed.city && !parsed.structured && unsupported.length === 0) {
                   navigate(`/huurwoningen/${cityToSlug(parsed.city)}`);
                   return;
@@ -128,10 +140,10 @@ const Index = () => {
                 <Link
                   key={to}
                   to={to}
-                  className="group flex min-h-14 flex-col justify-center gap-0.5 rounded-xl border border-border bg-card px-2.5 py-2 text-center shadow-card transition-shadow hover:shadow-card-hover sm:px-4 sm:py-3 sm:text-left"
+                  className="group flex min-h-14 flex-col justify-center gap-0.5 rounded-lg bg-card px-1 py-2 text-center shadow-card transition-shadow hover:shadow-card-hover sm:px-4 sm:py-3 sm:text-left"
                 >
-                  <span className="flex items-center justify-center gap-1.5 text-xs font-bold text-foreground sm:justify-start sm:text-sm md:text-base">
-                    <Icon className="hidden h-4 w-4 shrink-0 text-accent sm:block" />
+                  <span className="flex items-center justify-center gap-1.5 text-[0.8125rem] font-bold text-foreground sm:justify-start sm:text-sm md:text-base">
+                    <Icon className="hidden h-4 w-4 shrink-0 text-muted-foreground sm:block" />
                     {label}
                   </span>
                   <span className="hidden text-xs text-muted-foreground sm:block">{desc}</span>
@@ -145,7 +157,7 @@ const Index = () => {
                 <Link
                   key={name}
                   to={`/huurwoningen/${cityToSlug(name)}`}
-                  className="shrink-0 rounded-full border border-border bg-card px-3.5 py-1 text-sm font-semibold text-foreground transition-colors hover:border-foreground"
+                  className="shrink-0 text-sm font-semibold text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-foreground"
                 >
                   {name}
                 </Link>
@@ -153,43 +165,38 @@ const Index = () => {
             </div>
           </div>
 
-          {/* Uitgelichte woning */}
+          {/* Uitgelichte woning: zelfde rustige kaartstijl als het raster, alleen op breed scherm */}
           {highlight ? (
-            <Link to={propertyPath(highlight)} className="group hidden overflow-hidden rounded-3xl bg-primary text-primary-foreground shadow-card lg:block">
-              <div className="relative aspect-[16/7] overflow-hidden">
+            <Link to={propertyPath(highlight)} className="group hidden overflow-hidden rounded-lg bg-card shadow-card transition-shadow hover:shadow-card-hover lg:block">
+              <div className="aspect-[16/9] overflow-hidden bg-muted">
                 <img
-                  src={optimizeImage(highlight.images?.[0] ?? "", { width: 800, height: 350, quality: 74 })}
+                  src={optimizeImage(highlight.images?.[0] ?? "", { width: 800, height: 450, quality: 74 })}
                   alt={propertyFacts(highlight).listingTitle}
                   width={800}
-                  height={350}
+                  height={450}
                   fetchPriority="high"
-                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                 />
-                <span className="absolute left-4 top-4 rounded-full bg-accent px-3 py-1 text-xs font-bold text-accent-foreground">
-                  {new Date(highlight.created_at).toDateString() === new Date().toDateString() ? "Vandaag geplaatst" : "Nieuw"}
-                </span>
               </div>
-              <div className="p-6">
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent">Uitgelicht</p>
-                <p className="mt-2 flex items-baseline gap-2">
-                  <span className="font-display text-4xl font-extrabold tracking-tight">{euro(Number(highlight.price))}</span>
-                  <span className="text-sm text-primary-foreground/75">per maand</span>
-                </p>
-                <p className="mt-2 line-clamp-1 font-display text-xl font-bold">{propertyFacts(highlight).listingTitle}</p>
-                <p className="mt-1 text-sm text-primary-foreground/70">
-                  {[highlight.city, highlight.bedrooms ? `${highlight.bedrooms} ${highlight.bedrooms === 1 ? "slaapkamer" : "slaapkamers"}` : null].filter(Boolean).join(" · ")}
-                </p>
-                {highlight.source_url ? (
-                  <Button asChild
-                    className="mt-5 h-12 w-full rounded-xl bg-success text-base font-bold text-success-foreground hover:bg-success/90"
-                  >
-                    <span>Bekijk woning</span>
-                  </Button>
-                ) : null}
+              <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4 p-5">
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t("home.highlightLabel")}</p>
+                  <p className="mt-1 flex items-baseline gap-1.5">
+                    <span className="font-display text-2xl font-bold tracking-tight text-foreground">{euro(Number(highlight.price))}</span>
+                    <span className="text-xs text-muted-foreground">per maand</span>
+                  </p>
+                  <p className="mt-1 truncate font-display text-base font-semibold text-foreground">{propertyFacts(highlight).listingTitle}</p>
+                  <p className="truncate text-sm text-muted-foreground">
+                    {[highlight.surface_area ? `${highlight.surface_area} m²` : null, roomLabel(highlight)].filter(Boolean).join(" · ")}
+                  </p>
+                </div>
+                <span className="inline-flex h-11 shrink-0 items-center gap-2 rounded-md bg-accent px-4 text-sm font-bold text-accent-foreground group-hover:bg-accent/90">
+                  Bekijk woning <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </span>
               </div>
             </Link>
           ) : (
-            <div className="hidden aspect-[4/3] rounded-3xl bg-primary/90 lg:block" aria-hidden />
+            <div className="hidden aspect-[4/3] rounded-lg bg-muted lg:block" aria-hidden />
           )}
         </div>
       </section>
@@ -211,7 +218,7 @@ const Index = () => {
 
           <div className="property-grid">
             {isLoading
-              ? Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="pc-skel h-[420px] rounded-2xl" />)
+              ? Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="pc-skel h-[400px] rounded-lg" />)
               : gridItems.map((p: any, index: number) => (
                   <PropertyCard key={p.id} property={p} priority={index === 0} />
                 ))}

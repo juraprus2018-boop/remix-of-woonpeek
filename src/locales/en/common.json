@@ -213,7 +213,7 @@
     "maxPrice": "Maximum price",
     "noMinimum": "No minimum",
     "noMaximum": "No maximum",
-    "searchBtn": "Search",
+    "searchBtn": "Search rentals",
     "homesTotal": "{{n}} listings",
     "newToday": "+{{n}} new today",
     "newestTitle": "Newest rental homes",
@@ -239,6 +239,21 @@
     "alertBtn": "Set up my alert",
     "alertFree": "No account needed.",
     "h1": "All rental listings in the Netherlands",
-    "h1Sub": "Thousands of rentals from across the Netherlands, refreshed every day."
+    "h1Sub": "Thousands of rentals from across the Netherlands, refreshed every day.",
+    "searchModes": "Search method",
+    "tabClassic": "Search by place",
+    "tabAi": "Describe your wish",
+    "searchPlace": "Place",
+    "searchPlacePlaceholder": "For example Eindhoven",
+    "searchType": "Property type",
+    "searchMax": "Maximum rent",
+    "searchAnyType": "All property types",
+    "searchNoMax": "No maximum",
+    "type_appartement": "Apartment",
+    "type_huis": "House",
+    "type_studio": "Studio",
+    "type_kamer": "Room",
+    "rentalsNow": "Now {{n}} rental homes from several providers in one place.",
+    "highlightLabel": "Featured"
   }
 }

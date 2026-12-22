@@ -213,7 +213,7 @@
     "maxPrice": "Prix maximum",
     "noMinimum": "Sans minimum",
     "noMaximum": "Sans maximum",
-    "searchBtn": "Rechercher",
+    "searchBtn": "Chercher des locations",
     "homesTotal": "{{n}} logements",
     "newToday": "+{{n}} nouveaux aujourd'hui",
     "newestTitle": "Dernières locations",
@@ -239,6 +239,21 @@
     "alertBtn": "Créer mon alerte",
     "alertFree": "Sans compte.",
     "h1": "L'offre locative des Pays-Bas",
-    "h1Sub": "Des milliers de logements à louer partout aux Pays-Bas, actualisés chaque jour."
+    "h1Sub": "Des milliers de logements à louer partout aux Pays-Bas, actualisés chaque jour.",
+    "searchModes": "Mode de recherche",
+    "tabClassic": "Chercher par ville",
+    "tabAi": "Décrivez votre souhait",
+    "searchPlace": "Ville",
+    "searchPlacePlaceholder": "Par exemple Eindhoven",
+    "searchType": "Type de logement",
+    "searchMax": "Loyer maximum",
+    "searchAnyType": "Tous les types",
+    "searchNoMax": "Pas de maximum",
+    "type_appartement": "Appartement",
+    "type_huis": "Maison",
+    "type_studio": "Studio",
+    "type_kamer": "Chambre",
+    "rentalsNow": "Actuellement {{n}} locations de plusieurs annonceurs au même endroit.",
+    "highlightLabel": "À la une"
   }
 }

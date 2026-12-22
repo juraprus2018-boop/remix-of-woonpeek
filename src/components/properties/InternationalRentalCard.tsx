@@ -1,3 +1,4 @@
+import { roomFact } from "@/lib/roomFacts";
 import { Link } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { ArrowUpRight, MapPin } from "lucide-react";
@@ -27,7 +28,7 @@ export default function InternationalRentalCard({ property, priority = false }: 
       <p className="mt-1 flex items-center gap-1 text-sm text-muted-foreground"><MapPin className="h-4 w-4" />{property.city}</p>
       <div className="my-4 flex flex-wrap gap-3 text-sm text-muted-foreground">
         {property.surface_area && <span>{property.surface_area} m²</span>}
-        {property.bedrooms && <span>{property.bedrooms} {property.bedrooms === 1 ? "bedroom" : "bedrooms"}</span>}
+        {roomFact(property) && <span>{roomFact(property)!.count} {roomFact(property)!.kind === "bedrooms" ? (roomFact(property)!.count === 1 ? "bedroom" : "bedrooms") : (roomFact(property)!.count === 1 ? "room" : "rooms")}</span>}
       </div>
       {source ? <Button asChild className="mt-auto w-full bg-success text-success-foreground hover:bg-success/90">
         <a href={source} target="_blank" rel="sponsored noopener noreferrer" onClick={() => { void trackDaisyconClick(property.id, source, property.source_site).catch(() => {}); }}>View & respond <ArrowUpRight className="h-4 w-4" /></a>

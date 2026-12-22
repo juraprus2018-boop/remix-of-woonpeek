@@ -4,6 +4,7 @@ import { ArrowRight, Loader2, Building2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/lib/router-compat";
 import { cityPath } from "@/lib/cities";
+import { mergeCityCounts } from "@/lib/cityName";
 
 const useTopCities = () => {
   return useQuery({
@@ -11,12 +12,7 @@ const useTopCities = () => {
     queryFn: async () => {
       const { data, error } = await supabase.rpc("get_city_counts");
       if (error) throw error;
-      return (data ?? [])
-        .slice(0, 12)
-        .map((row: { city: string; count: number }) => ({
-          city: row.city,
-          count: Number(row.count),
-        }));
+      return mergeCityCounts((data ?? []) as { city: string; count: number }[]).slice(0, 12);
     },
     staleTime: 5 * 60 * 1000,
   });

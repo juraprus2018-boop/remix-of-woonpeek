@@ -213,7 +213,7 @@
     "maxPrice": "Höchstpreis",
     "noMinimum": "Kein Minimum",
     "noMaximum": "Kein Maximum",
-    "searchBtn": "Suchen",
+    "searchBtn": "Mietwohnungen suchen",
     "homesTotal": "{{n}} Objekte",
     "newToday": "+{{n}} neu heute",
     "newestTitle": "Neueste Mietwohnungen",
@@ -239,6 +239,21 @@
     "alertBtn": "Alert einrichten",
     "alertFree": "Kein Konto nötig.",
     "h1": "Das Mietangebot der Niederlande",
-    "h1Sub": "Tausende Mietwohnungen aus den ganzen Niederlanden, täglich aktualisiert."
+    "h1Sub": "Tausende Mietwohnungen aus den ganzen Niederlanden, täglich aktualisiert.",
+    "searchModes": "Suchmethode",
+    "tabClassic": "Nach Ort suchen",
+    "tabAi": "Wunsch beschreiben",
+    "searchPlace": "Ort",
+    "searchPlacePlaceholder": "Zum Beispiel Eindhoven",
+    "searchType": "Wohnungstyp",
+    "searchMax": "Maximale Miete",
+    "searchAnyType": "Alle Wohnungstypen",
+    "searchNoMax": "Kein Maximum",
+    "type_appartement": "Wohnung",
+    "type_huis": "Haus",
+    "type_studio": "Studio",
+    "type_kamer": "Zimmer",
+    "rentalsNow": "Jetzt {{n}} Mietwohnungen verschiedener Anbieter an einem Ort.",
+    "highlightLabel": "Empfohlen"
   }
 }

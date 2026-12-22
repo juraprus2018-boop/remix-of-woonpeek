@@ -48,6 +48,7 @@ import {
   Lock,
 } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
+import { roomFact, roomLabel } from "@/lib/roomFacts";
 import { useRecentlyViewed } from "@/hooks/useRecentlyViewed";
 import { trackDaisyconClick } from "@/hooks/usePageTracking";
 import MortgageCalculator from "@/components/properties/MortgageCalculator";
@@ -195,7 +196,12 @@ const PropertyDetail = () => {
   const facts = propertyFacts(property);
   const { propertyType, typeLabel } = facts;
   const listingLabel = property.listing_type === "huur" ? "te huur" : "te koop";
-  const bedroomsLabel = property.bedrooms ? `${property.bedrooms} kamers` : null;
+  const rooms = roomFact(property);
+  const roomText = roomLabel(property);
+  const roomHeading = rooms?.kind === "bedrooms" ? "Slaapkamers" : "Kamers";
+  // Only for the link to a bedroom filter page: a room total minus the living room.
+  const bedroomFilter = rooms ? (rooms.kind === "bedrooms" ? rooms.count : rooms.count - 1) : 0;
+  const bedroomsLabel = roomText;
   const surfaceLabel = property.surface_area ? `${property.surface_area} m²` : null;
   const priceFormatted = property.price === null ? "Prijs niet opgegeven" : new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR", minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(property.price);
 
@@ -228,14 +234,14 @@ const PropertyDetail = () => {
     { label: property.listing_type === "huur" ? "Huurprijs" : "Vraagprijs", value: formatPrice(property.price, property.listing_type) },
     ...(property.surface_area ? [{ label: "Woonoppervlak", value: `${property.surface_area} m²` }] : []),
     ...(property.surface_area && property.price !== null ? [{ label: "Prijs per m²", value: `€${Math.round(Number(property.price) / property.surface_area).toLocaleString("nl-NL")}` }] : []),
-    ...(property.bedrooms ? [{ label: "Slaapkamers", value: String(property.bedrooms) }] : []),
+    ...(rooms ? [{ label: roomHeading, value: String(rooms.count) }] : []),
     ...(property.bathrooms ? [{ label: "Badkamers", value: String(property.bathrooms) }] : []),
     { label: "Woningtype", value: typeLabel },
     ...(property.build_year ? [{ label: "Bouwjaar", value: String(property.build_year) }] : []),
     { label: "Energielabel", value: property.energy_label || "Niet opgegeven" },
     { label: "Beschikbaarheid", value: availableFrom },
     { label: "Status", value: statusLabel },
-    { label: "Publicatiedatum", value: publishedAt },
+    { label: "Toegevoegd op Woonaanbod NL", value: publishedAt },
     { label: "Laatste controle", value: lastCheckedAt },
     { label: "Aantal foto's", value: String(images.length) },
   ];
@@ -280,7 +286,7 @@ const PropertyDetail = () => {
         "unitCode": "MTK",
       },
     } : {}),
-    ...(property.bedrooms ? { "numberOfRooms": property.bedrooms } : {}),
+    ...(rooms?.kind === "rooms" ? { "numberOfRooms": rooms.count } : property.rooms ? { "numberOfRooms": property.rooms } : {}),
     "about": {
       "@type": accommodationType(property.property_type),
       "name": fullAddress || property.title,
@@ -292,7 +298,7 @@ const PropertyDetail = () => {
         "addressCountry": "NL",
       },
       ...(property.surface_area ? { "floorSize": { "@type": "QuantitativeValue", "value": property.surface_area, "unitCode": "MTK" } } : {}),
-      ...(property.bedrooms ? { "numberOfBedrooms": property.bedrooms } : {}),
+      ...(rooms?.kind === "bedrooms" ? { "numberOfBedrooms": rooms.count } : {}),
       ...(property.bathrooms ? { "numberOfBathroomsTotal": property.bathrooms } : {}),
       ...(property.build_year ? { "yearBuilt": property.build_year } : {}),
       ...(property.energy_label ? {
@@ -331,7 +337,7 @@ const PropertyDetail = () => {
     },
     {
       question: `Hoeveel kamers heeft ${property.street} ${property.house_number} in ${property.city}?`,
-      answer: `Deze ${propertyType} heeft ${property.bedrooms ? property.bedrooms + " slaapkamer(s)" : "een onbekend aantal slaapkamers"}${property.bathrooms ? " en " + property.bathrooms + " badkamer(s)" : ""}.${property.surface_area ? ` De woonoppervlakte is ${property.surface_area} m².` : ""}`,
+      answer: `Deze ${propertyType} heeft volgens de advertentie ${roomText ?? "een onbekend aantal kamers"}${property.bathrooms ? " en " + property.bathrooms + " badkamer(s)" : ""}.${property.surface_area ? ` De woonoppervlakte is ${property.surface_area} m².` : ""}`,
     },
     {
       question: `Wat voor type woning is ${property.street} ${property.house_number}?`,
@@ -340,7 +346,7 @@ const PropertyDetail = () => {
     {
       question: `Is ${property.street} ${property.house_number} in ${property.city} nog beschikbaar?`,
       answer: property.status === "actief"
-        ? `Ja, deze woning is momenteel actief beschikbaar op Woonaanbod NL. ${property.created_at ? `De woning is geplaatst op ${publishedAt}.` : "De publicatiedatum is niet opgegeven."}`
+        ? `Ja, deze woning is momenteel actief beschikbaar op Woonaanbod NL. ${property.created_at ? `De advertentie is op ${publishedAt} toegevoegd aan Woonaanbod NL en voor het laatst gecontroleerd op ${lastCheckedAt}.` : ""} Controleer de actuele beschikbaarheid bij de aanbieder.`
         : `Nee, deze woning is momenteel ${property.status}. Bekijk vergelijkbare woningen in ${property.city} op Woonaanbod NL.`,
     },
   ];
@@ -362,7 +368,7 @@ const PropertyDetail = () => {
     { icon: Building2, label: "Type", value: typeLabel },
     { icon: Tag, label: "Aanbod", value: `Te ${property.listing_type}` },
     property.surface_area ? { icon: Maximize, label: "Oppervlakte", value: `${property.surface_area} m²` } : null,
-    property.bedrooms ? { icon: Bed, label: "Slaapkamers", value: String(property.bedrooms) } : null,
+    rooms ? { icon: Bed, label: roomHeading, value: String(rooms.count) } : null,
     property.bathrooms ? { icon: Bath, label: "Badkamers", value: String(property.bathrooms) } : null,
     property.build_year ? { icon: Calendar, label: "Bouwjaar", value: String(property.build_year) } : null,
     property.energy_label ? { icon: Zap, label: "Energielabel", value: property.energy_label } : null,
@@ -402,7 +408,7 @@ const PropertyDetail = () => {
         city={property.city}
         price={Number(property.price)}
         listingType={property.listing_type}
-        bedrooms={property.bedrooms}
+        roomText={roomText}
         surfaceArea={property.surface_area}
         sourceUrl={sourceInfo.source_url}
         sourceSite={sourceInfo.source_site}
@@ -446,7 +452,7 @@ const PropertyDetail = () => {
                     fetchPriority="high"
                     loading="eager"
                     decoding="async"
-                    className="h-[260px] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] sm:h-[340px] lg:h-[480px]"
+                    className="h-[260px] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] sm:h-[340px] lg:h-[400px]"
                     onError={(e) => { e.currentTarget.src = propertyPlaceholder; }}
                   />
                 </button>
@@ -471,7 +477,7 @@ const PropertyDetail = () => {
                           height={540}
                           loading="eager"
                           decoding="async"
-                          className="h-[125px] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] sm:h-[164px] lg:h-[234px]"
+                          className="h-[125px] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] sm:h-[164px] lg:h-[194px]"
                           onError={(e) => { e.currentTarget.src = propertyPlaceholder; }}
                         />
                         {isLast && lockPhotos && (
@@ -506,7 +512,7 @@ const PropertyDetail = () => {
                   fetchPriority="high"
                   loading="eager"
                   decoding="async"
-                  className="h-[260px] w-full object-cover transition-transform duration-500 group-hover:scale-[1.02] sm:h-[380px] lg:h-[480px]"
+                  className="h-[260px] w-full object-cover transition-transform duration-500 group-hover:scale-[1.02] sm:h-[380px] lg:h-[400px]"
                   onError={(e) => { e.currentTarget.src = propertyPlaceholder; }}
                 />
               </button>
@@ -580,6 +586,17 @@ const PropertyDetail = () => {
 
         {/* ── Main Content ── */}
         <div className="container py-6 lg:py-10">
+          <Link
+            to={cityListingPath}
+            onClick={(event) => {
+              // Terug in de geschiedenis behoudt de gekozen filters en de scrollpositie van het overzicht.
+              const index = Number((window.history.state as { __TSR_index?: number } | null)?.__TSR_index ?? 0);
+              if (index > 0) { event.preventDefault(); window.history.back(); }
+            }}
+            className="mb-3 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+          >
+            <ChevronLeft className="h-4 w-4" /> Terug naar zoekresultaten
+          </Link>
           {/* Breadcrumbs */}
           <Breadcrumbs items={[
             { label: "Home", href: "/" },
@@ -621,6 +638,7 @@ const PropertyDetail = () => {
                 <p className="mt-3 font-display text-3xl font-bold text-primary md:text-4xl">
                   {formatPrice(property.price, property.listing_type)}
                 </p>
+                <p className="mt-1 text-xs text-muted-foreground">{availableFrom} · Laatst gecontroleerd op {lastCheckedAt}</p>
 
                 {/* Quick stats row */}
                 <div className="mt-4 flex flex-wrap gap-4 text-sm">
@@ -630,10 +648,10 @@ const PropertyDetail = () => {
                       <span className="font-medium text-foreground">{property.surface_area} m²</span>
                     </div>
                   )}
-                  {property.bedrooms && (
+                  {roomText && (
                     <div className="flex items-center gap-1.5 text-muted-foreground">
                       <Bed className="h-4 w-4" />
-                      <span className="font-medium text-foreground">{property.bedrooms} slaapkamers</span>
+                      <span className="font-medium text-foreground">{roomText}</span>
                     </div>
                   )}
                   {property.bathrooms && (
@@ -886,9 +904,9 @@ const PropertyDetail = () => {
                   <Link to={`/huurwoningen/${citySlugVal}/onder-1000`} className="rounded-lg border bg-card px-4 py-3 text-sm font-medium text-foreground transition-shadow hover:shadow-md hover:text-primary">
                     Woningen onder €1.000
                   </Link>
-                  {property.bedrooms && (
-                    <Link to={`/huurwoningen/${citySlugVal}/${property.bedrooms}-slaapkamers`} className="rounded-lg border bg-card px-4 py-3 text-sm font-medium text-foreground transition-shadow hover:shadow-md hover:text-primary">
-                      {property.bedrooms} kamers in {property.city}
+                  {bedroomFilter >= 1 && bedroomFilter <= 3 && (
+                    <Link to={`/huurwoningen/${citySlugVal}/${bedroomFilter}-slaapkamers`} className="rounded-lg border bg-card px-4 py-3 text-sm font-medium text-foreground transition-shadow hover:shadow-md hover:text-primary">
+                      Vanaf {bedroomFilter} {bedroomFilter === 1 ? "slaapkamer" : "slaapkamers"} in {property.city}
                     </Link>
                   )}
                 </div>
@@ -917,7 +935,7 @@ const PropertyDetail = () => {
             <div className="lg:col-span-1">
               <div className="sticky top-24 space-y-4">
                 {/* Price + CTA Card */}
-                <Card className="overflow-hidden shadow-lg">
+                <Card className="overflow-hidden shadow-card">
                   <CardContent className="p-6 space-y-4">
                     <div>
                       <p className="text-sm text-muted-foreground capitalize">
@@ -945,10 +963,10 @@ const PropertyDetail = () => {
                           <span className="font-medium">{property.surface_area} m²</span>
                         </div>
                       )}
-                      {property.bedrooms && (
+                      {rooms && (
                         <div className="flex justify-between text-sm">
-                          <span className="text-muted-foreground">Slaapkamers</span>
-                          <span className="font-medium">{property.bedrooms}</span>
+                          <span className="text-muted-foreground">{roomHeading}</span>
+                          <span className="font-medium">{rooms.count}</span>
                         </div>
                       )}
                       {property.bathrooms && (
@@ -1135,12 +1153,12 @@ const PropertyDetail = () => {
         {/* ── Publicatiedatum ── */}
         <div className="container pb-8">
           <p className="text-center text-[11px] text-muted-foreground/70">
-            Gepubliceerd: <time dateTime={property.created_at}>{publishedAt}</time>
+            Toegevoegd op Woonaanbod NL: <time dateTime={property.created_at}>{publishedAt}</time>
           </p>
         </div>
       </main>
 
-      <div className="pb-24 md:pb-0"><Footer /></div>
+      <div className="pb-24"><Footer /></div>
     </div>
   );
 };

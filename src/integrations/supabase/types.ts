@@ -1583,6 +1583,7 @@ export type Database = {
           agency_id: string | null
           available_from: string | null
           bathrooms: number | null
+          bedroom_estimate: number | null
           bedrooms: number | null
           build_year: number | null
           city: string
@@ -1603,6 +1604,7 @@ export type Database = {
           price: number
           property_type: Database["public"]["Enums"]["property_type"] | null
           provider_priority: number | null
+          rooms: number | null
           slug: string | null
           source_raw: Json | null
           source_site: string | null
@@ -1621,6 +1623,7 @@ export type Database = {
           agency_id?: string | null
           available_from?: string | null
           bathrooms?: number | null
+          bedroom_estimate?: never
           bedrooms?: number | null
           build_year?: number | null
           city: string
@@ -1641,6 +1644,7 @@ export type Database = {
           price: number
           property_type?: Database["public"]["Enums"]["property_type"] | null
           provider_priority?: never
+          rooms?: number | null
           slug?: string | null
           source_raw?: Json | null
           source_site?: string | null
@@ -1658,6 +1662,7 @@ export type Database = {
           agency_id?: string | null
           available_from?: string | null
           bathrooms?: number | null
+          bedroom_estimate?: never
           bedrooms?: number | null
           build_year?: number | null
           city?: string
@@ -1678,6 +1683,7 @@ export type Database = {
           price?: number
           property_type?: Database["public"]["Enums"]["property_type"] | null
           provider_priority?: never
+          rooms?: number | null
           slug?: string | null
           source_raw?: Json | null
           source_site?: string | null

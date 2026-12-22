@@ -1,3 +1,4 @@
+import { roomLabel } from "../_shared/roomLabel.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
 import { propertyUrl } from "../_shared/propertyUrl.ts";
 
@@ -33,7 +34,7 @@ Deno.serve(async (req) => {
 
   const { data: property, error } = await supabase
     .from("properties")
-    .select("title, images, city, street, house_number, price, listing_type, slug, address_slug, id, surface_area, bedrooms")
+    .select("title, images, city, street, house_number, price, listing_type, slug, address_slug, id, surface_area, bedrooms, rooms, source_site")
     .eq(isUuid ? "id" : "slug", slugOrId)
     .maybeSingle();
 
@@ -61,7 +62,8 @@ Deno.serve(async (req) => {
   const title = `${property.title} - ${priceLabel} | Woonaanbod NL`;
   const descParts = [`${property.street} ${property.house_number}, ${property.city}`];
   if (property.surface_area) descParts.push(`${property.surface_area} m²`);
-  if (property.bedrooms) descParts.push(`${property.bedrooms} slaapkamer${property.bedrooms > 1 ? "s" : ""}`);
+  const rooms = roomLabel(property);
+  if (rooms) descParts.push(rooms);
   descParts.push(`Bekijk op Woonaanbod NL`);
   const description = descParts.join(" • ");
 

@@ -5,7 +5,7 @@ import { AFFORDABLE_PRICE, BUDGET_MAX_PRICE, type CityStats, type DailyCity, dut
 type Db = any;
 
 const PROPERTY_FIELDS =
-  "id, title, price, listing_type, city, street, house_number, surface_area, bedrooms, bathrooms, images, slug, address_slug, property_type, description, energy_label, build_year, source_url";
+  "id, title, price, listing_type, city, street, house_number, surface_area, bedrooms, rooms, source_site, bathrooms, images, slug, address_slug, property_type, description, energy_label, build_year, source_url";
 
 const rentals = (db: Db, columns: string, options?: Record<string, unknown>) =>
   db.from("properties").select(columns, options).eq("status", "actief").eq("listing_type", "huur");

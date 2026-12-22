@@ -148,6 +148,13 @@
       "when": 1797864785236,
       "tag": "0020_facebook_daily_post_states",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797945663707,
+      "tag": "0021_add_property_rooms",
+      "breakpoints": true
     }
   ]
 }

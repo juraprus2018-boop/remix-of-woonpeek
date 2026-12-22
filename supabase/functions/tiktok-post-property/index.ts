@@ -1,3 +1,4 @@
+import { roomLabel } from "../_shared/roomLabel.ts";
 /**
  * Genereert een MP4 slideshow met Shotstack en uploadt naar TikTok inbox als draft.
  * Body: { property_id?: string }  (optioneel, anders kiest hij automatisch nieuwste niet-geposte)
@@ -22,6 +23,8 @@ interface PropertyRow {
   property_type: string | null;
   surface_area: number | null;
   bedrooms: number | null;
+  rooms?: number | null;
+  source_site?: string | null;
   energy_label: string | null;
   street: string | null;
   house_number: string | null;
@@ -83,7 +86,7 @@ function buildShotstackTimeline(p: PropertyRow) {
   const addr = [p.street, p.house_number].filter(Boolean).join(" ");
   const subline = [
     p.surface_area ? `${p.surface_area} m²` : null,
-    p.bedrooms != null ? `${p.bedrooms} slpk` : null,
+    roomLabel(p),
     p.energy_label ? `Label ${p.energy_label}` : null,
   ]
     .filter(Boolean)
@@ -255,6 +258,8 @@ Deno.serve(async (req) => {
       listing_type: prop.listing_type,
       surface_area: prop.surface_area,
       bedrooms: prop.bedrooms,
+      rooms: prop.rooms,
+      source_site: prop.source_site,
       property_type: prop.property_type,
       url: `${propertyUrl(prop)}?utm_source=tiktok&utm_medium=social&utm_campaign=tiktok-auto-video`,
     });

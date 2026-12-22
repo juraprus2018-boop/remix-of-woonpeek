@@ -38,13 +38,17 @@
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
+  /* Calmer corners sitewide: the large steps stay close to the base radius. */
+  --radius-xl: 0.625rem;
+  --radius-2xl: 0.75rem;
+  --radius-3xl: 0.875rem;
 
   --shadow-sm: var(--brand-shadow-sm);
   --shadow-md: var(--brand-shadow-md);
   --shadow-lg: var(--brand-shadow-lg);
   --shadow-xl: var(--brand-shadow-xl);
-  --shadow-card: 0 1px 2px hsl(221 51% 16% / 0.06), 0 8px 24px -12px hsl(221 51% 16% / 0.16);
-  --shadow-card-hover: 0 2px 4px hsl(221 51% 16% / 0.08), 0 16px 32px -12px hsl(221 51% 16% / 0.24);
+  --shadow-card: 0 0 0 1px hsl(var(--border)), 0 1px 2px hsl(221 51% 16% / 0.04);
+  --shadow-card-hover: 0 0 0 1px hsl(218 17% 62%), 0 6px 16px -8px hsl(221 51% 16% / 0.18);
 
   --color-border: hsl(var(--border));
   --color-input: hsl(var(--input));
@@ -129,7 +133,7 @@
 }
 
 :root {
-  --background: 38 33% 95%;
+  --background: 0 0% 100%;
   --foreground: 221 51% 16%;
   --card: 0 0% 100%;
   --card-foreground: 221 51% 16%;
@@ -146,10 +150,10 @@
   --accent-foreground: 221 51% 16%;
   --destructive: 4 68% 48%;
   --destructive-foreground: 0 0% 100%;
-  --border: 218 17% 78%;
+  --border: 218 17% 86%;
   --input: 218 17% 68%;
   --ring: 16 100% 60%;
-  --radius: 1rem;
+  --radius: 0.5rem;
   --success: 162 52% 34%;
   --success-foreground: 0 0% 100%;
   --warning: 16 100% 60%;

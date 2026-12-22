@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import { Link } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Bed, Maximize, ExternalLink, Zap } from "lucide-react";
@@ -14,13 +13,14 @@ interface PropertyStickyBarProps {
   city: string;
   price: number;
   listingType: string;
-  bedrooms?: number | null;
+  /** Ready-made label such as "3 kamers"; never a guessed bedroom count. */
+  roomText?: string | null;
   surfaceArea?: number | null;
   sourceUrl?: string | null;
   sourceSite?: string | null;
   energyLabel?: string | null;
-  /** Element to observe; bar appears once it scrolls out of view */
-  triggerRef: React.RefObject<HTMLElement | null>;
+  /** Kept for callers; the bar is always shown. */
+  triggerRef?: React.RefObject<HTMLElement | null>;
 }
 
 const PropertyStickyBar = ({
@@ -30,26 +30,13 @@ const PropertyStickyBar = ({
   city,
   price,
   listingType,
-  bedrooms,
+  roomText,
   surfaceArea,
   sourceUrl,
   sourceSite,
   energyLabel,
-  triggerRef,
 }: PropertyStickyBarProps) => {
-  const [visible, setVisible] = useState(false);
   const showEnergyBadge = !!energyLabel && ["D", "E", "F", "G"].includes(energyLabel.toUpperCase());
-
-  useEffect(() => {
-    const target = triggerRef.current;
-    if (!target) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => setVisible(entry ? !entry.isIntersecting : false),
-      { rootMargin: "-80px 0px 0px 0px", threshold: 0 }
-    );
-    observer.observe(target);
-    return () => observer.disconnect();
-  }, [triggerRef]);
 
   const formattedPrice = new Intl.NumberFormat("nl-NL", {
     style: "currency",
@@ -79,17 +66,16 @@ const PropertyStickyBar = ({
         </div>
         <Button asChild variant="accent" size="lg" className="min-h-12 h-auto min-w-0 flex-1 gap-2 whitespace-normal rounded-lg px-3 text-sm font-bold">
             <a href={normalizedSourceUrl} target="_blank" rel="sponsored noopener noreferrer" onClick={handleReact}>
-              Reageer direct <ArrowRight className="h-5 w-5 shrink-0" />
+              Bekijk bij aanbieder <ArrowRight className="h-5 w-5 shrink-0" />
             </a>
         </Button>
       </div>
     </div>
     <div
       className={cn(
-        "fixed inset-x-0 bottom-0 z-[55] hidden border-t border-border bg-background/95 shadow-lg backdrop-blur supports-[backdrop-filter]:bg-background/85 transition-all duration-300 md:block",
-        visible ? "translate-y-0 opacity-100" : "translate-y-full opacity-0 pointer-events-none"
+        // Always present on desktop too, so the provider button is in view without scrolling.
+        "fixed inset-x-0 bottom-0 z-[55] hidden border-t border-border bg-background md:block",
       )}
-      aria-hidden={!visible}
     >
       <div className="container flex items-center justify-between gap-3 py-2.5 sm:py-3">
         {/* Info: price + features */}
@@ -104,10 +90,10 @@ const PropertyStickyBar = ({
           </div>
           <div className="mt-0.5 flex items-center gap-2 text-xs text-muted-foreground sm:gap-3 sm:text-sm">
             <span className="truncate font-medium text-foreground/80">{city}</span>
-            {bedroomsLabel(bedrooms) && (
+            {roomText && (
               <span className="hidden items-center gap-1 sm:flex">
                 <Bed className="h-3.5 w-3.5" />
-                {bedrooms}
+                {roomText}
               </span>
             )}
             {surfaceArea ? (
@@ -155,7 +141,7 @@ const PropertyStickyBar = ({
           >
               <a href={normalizedSourceUrl} target="_blank" rel="sponsored noopener noreferrer" onClick={handleReact}>
                 <ExternalLink className="h-4 w-4" />
-                Reageer direct
+                Bekijk bij aanbieder
               </a>
           </Button>
         </div>
@@ -165,6 +151,5 @@ const PropertyStickyBar = ({
   );
 };
 
-const bedroomsLabel = (b?: number | null) => (b && b > 0 ? `${b}` : null);
 
 export default PropertyStickyBar;

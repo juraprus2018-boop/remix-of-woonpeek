@@ -213,7 +213,7 @@
     "maxPrice": "Maximale prijs",
     "noMinimum": "Geen minimum",
     "noMaximum": "Geen maximum",
-    "searchBtn": "Zoeken",
+    "searchBtn": "Zoek huurwoningen",
     "homesTotal": "{{n}} woningen",
     "newToday": "+{{n}} nieuw vandaag",
     "newestTitle": "Nieuwste huurwoningen",
@@ -239,6 +239,21 @@
     "alertBtn": "Stel mijn alert in",
     "alertFree": "Geen account nodig.",
     "h1": "Het huuraanbod van Nederland",
-    "h1Sub": "Duizenden huurwoningen uit heel Nederland, elke dag vers bijgewerkt."
+    "h1Sub": "Duizenden huurwoningen uit heel Nederland, elke dag vers bijgewerkt.",
+    "searchModes": "Manier van zoeken",
+    "tabClassic": "Zoek op plaats",
+    "tabAi": "Omschrijf je wens",
+    "searchPlace": "Plaats",
+    "searchPlacePlaceholder": "Bijvoorbeeld Eindhoven",
+    "searchType": "Woningtype",
+    "searchMax": "Maximale huur",
+    "searchAnyType": "Alle woningtypen",
+    "searchNoMax": "Geen maximum",
+    "type_appartement": "Appartement",
+    "type_huis": "Huis",
+    "type_studio": "Studio",
+    "type_kamer": "Kamer",
+    "rentalsNow": "Nu {{n}} huurwoningen van verschillende aanbieders op één plek.",
+    "highlightLabel": "Uitgelicht"
   }
 }

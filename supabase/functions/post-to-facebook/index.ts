@@ -1,3 +1,4 @@
+import { roomLabel } from "../_shared/roomLabel.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { propertyUrl } from "../_shared/propertyUrl.ts";
@@ -207,6 +208,8 @@ interface Property {
   house_number: string;
   surface_area: number | null;
   bedrooms: number | null;
+  rooms?: number | null;
+  source_site?: string | null;
   bathrooms: number | null;
   images: string[] | null;
   slug: string | null;
@@ -325,7 +328,8 @@ function buildDescription(property: Property, price: string): string {
 
   const specs: string[] = [];
   if (property.surface_area) specs.push(`${property.surface_area} m2 woonoppervlakte`);
-  if (property.bedrooms && property.bedrooms > 0) specs.push(`${property.bedrooms} slaapkamer${property.bedrooms > 1 ? "s" : ""}`);
+  const rooms = roomLabel(property);
+  if (rooms) specs.push(rooms);
   if (specs.length) sentences.push(`De woning heeft ${specs.join(" en ")}.`);
   if (property.energy_label) sentences.push(`Energielabel ${property.energy_label}.`);
 
@@ -874,7 +878,7 @@ Deno.serve(async (req) => {
       // Fetch unposted properties - for group posts, filter by city
       let query = supabase
         .from("properties")
-        .select("id, title, price, listing_type, city, street, house_number, surface_area, bedrooms, bathrooms, images, slug, address_slug, property_type, description, energy_label, build_year, source_url")
+        .select("id, title, price, listing_type, city, street, house_number, surface_area, bedrooms, rooms, source_site, bathrooms, images, slug, address_slug, property_type, description, energy_label, build_year, source_url")
         .eq("status", "actief")
         .is("facebook_posted_at", null)
         .order("created_at", { ascending: false })
@@ -989,7 +993,7 @@ Deno.serve(async (req) => {
     if (property_id) {
       const { data: property, error } = await supabase
         .from("properties")
-        .select("id, title, price, listing_type, city, street, house_number, surface_area, bedrooms, bathrooms, images, slug, address_slug, property_type, description, energy_label, build_year, facebook_posted_at, source_url")
+        .select("id, title, price, listing_type, city, street, house_number, surface_area, bedrooms, rooms, source_site, bathrooms, images, slug, address_slug, property_type, description, energy_label, build_year, facebook_posted_at, source_url")
         .eq("id", property_id)
         .single();
 

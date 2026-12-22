@@ -1,3 +1,4 @@
+import { roomLabel } from "../_shared/roomLabel.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
 import { propertyUrl } from "../_shared/propertyUrl.ts";
 import { sendTemplateEmail } from "../_shared/transactional-email-templates/send-email.ts";
@@ -91,7 +92,7 @@ Deno.serve(async (req) => {
 
         let query = supabase
           .from("properties")
-          .select("id, title, city, price, listing_type, property_type, slug, address_slug, street, house_number, images, surface_area, bedrooms")
+          .select("id, title, city, price, listing_type, property_type, slug, address_slug, street, house_number, images, surface_area, bedrooms, rooms, source_site")
           .eq("status", "actief")
           .gt("created_at", sinceDate)
           .order("created_at", { ascending: false })
@@ -144,7 +145,7 @@ Deno.serve(async (req) => {
         if (subscriber.property_type) q = q.eq("property_type", subscriber.property_type);
         if (subscriber.min_price) q = q.gte("price", subscriber.min_price);
         if (subscriber.max_price) q = q.lte("price", subscriber.max_price);
-        if (subscriber.min_rooms) q = q.gte("bedrooms", subscriber.min_rooms);
+        if (subscriber.min_rooms) q = q.gte("bedroom_estimate", subscriber.min_rooms);
         return q;
       };
 
@@ -168,7 +169,7 @@ Deno.serve(async (req) => {
       const { data: latestProperties, error: propsError } = await applyFilters(
         supabase
           .from("properties")
-          .select("id, title, city, price, listing_type, property_type, slug, address_slug, street, house_number, images, surface_area, bedrooms")
+          .select("id, title, city, price, listing_type, property_type, slug, address_slug, street, house_number, images, surface_area, bedrooms, rooms, source_site")
           .eq("status", "actief")
           .gt("created_at", sinceDate)
           .order("created_at", { ascending: false })
@@ -256,7 +257,8 @@ function digestData(properties: any[], count: number, city: string, heading: str
   const homes = properties.map((p) => {
     const facts: string[] = [];
     if (p.surface_area) facts.push(`${p.surface_area} m²`);
-    if (p.bedrooms) facts.push(`${p.bedrooms} ${p.bedrooms === 1 ? "kamer" : "kamers"}`);
+    const rooms = roomLabel(p as any);
+    if (rooms) facts.push(rooms);
     facts.push(`${fmt(Number(p.price))}${p.listing_type === "huur" ? " p.m." : ""}`);
     const type = p.property_type ? p.property_type.charAt(0).toUpperCase() + p.property_type.slice(1) : "Woning";
     return { url: propertyUrl(p as any), image: p.images?.[0] || "", title: `${type} in ${p.city}`, address: [p.street, p.house_number].filter(Boolean).join(" ") || p.title, facts: facts.join(" • ") };

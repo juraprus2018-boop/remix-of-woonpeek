@@ -11,7 +11,8 @@ import { naturalSearchCopy } from "@/lib/naturalSearchCopy";
 import { Skeleton } from "@/components/ui/skeleton";
 import { infinitePropertiesOptions, searchCityNamesOptions, useFilterFacets, useMapProperties, useSearchAlternatives } from "@/hooks/useProperties";
 import { L as LocalizedLink } from "@/components/LocalizedLink";
-import { Search, SlidersHorizontal, List, Map as MapIcon, Loader2, Share2, Check } from "lucide-react";
+import { Search, SlidersHorizontal, List, Map as MapIcon, Loader2, Share2, Check, X } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { clientOnlyLazy } from "@/lib/clientOnly";
 const ExploreMap = clientOnlyLazy(() => import("@/components/explore/ExploreMap"));
 import {
@@ -49,6 +50,7 @@ const SearchPage = () => {
   const [viewMode, setViewMode] = useState<"list" | "map">("list");
   const [shareCopied, setShareCopied] = useState(false);
   const [commute, setCommute] = useState<CommuteValue | null>(null);
+  const [sort, setSort] = useState<"newest" | "price_asc" | "price_desc">("newest");
 
   const [filters, setFilters] = useState<SearchFilterValues>(() => readSearchFilters(searchParams));
 
@@ -123,7 +125,7 @@ const SearchPage = () => {
   });
 
   // Filterwijzigingen renderen eerst met de vorige resultaten; zo schorst de pagina niet naar een volledige spinner.
-  const queryKey = JSON.stringify(searchPropertyFilters(filters, searchCity));
+  const queryKey = JSON.stringify({ ...searchPropertyFilters(filters, searchCity), ...(sort !== "newest" ? { sortBy: sort } : {}) });
   const deferredQueryKey = useDeferredValue(queryKey);
   const deferredQueryFilters = useMemo(() => JSON.parse(deferredQueryKey), [deferredQueryKey]);
   const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } = useSuspenseInfiniteQuery(
@@ -204,14 +206,15 @@ const SearchPage = () => {
   const { t, i18n } = useTranslation();
   const copy = naturalSearchCopy[i18n.language.slice(0, 2) as keyof typeof naturalSearchCopy] ?? naturalSearchCopy.nl;
   const ignoredWishes = searchParams.get("niet_toegepast");
-  const appliedWishes = [
-    filters.city,
-    filters.propertyType,
-    filters.listingType === "koop" ? copy.sale : filters.listingType === "huur" ? copy.rent : "",
-    filters.minBedrooms ? `${filters.minBedrooms}+ ${copy.bedrooms}` : "",
-    filters.minPrice !== undefined ? `${copy.min} € ${filters.minPrice.toLocaleString("nl-NL")}` : "",
-    filters.maxPrice !== undefined ? `${copy.max} € ${filters.maxPrice.toLocaleString("nl-NL")}` : "",
-  ].filter(Boolean);
+  // Every active filter is listed once and can be removed on its own.
+  const appliedWishes: { label: string; remove: () => void }[] = [
+    filters.city ? { label: filters.city, remove: () => { setFilters({ ...filters, city: "" }); setDebouncedCity(""); } } : null,
+    filters.propertyType ? { label: filters.propertyType.charAt(0).toUpperCase() + filters.propertyType.slice(1), remove: () => setFilters({ ...filters, propertyType: "" }) } : null,
+    filters.listingType ? { label: filters.listingType === "koop" ? copy.sale : copy.rent, remove: () => setFilters({ ...filters, listingType: "" }) } : null,
+    filters.minBedrooms ? { label: `${filters.minBedrooms}+ ${copy.bedrooms}`, remove: () => setFilters({ ...filters, minBedrooms: undefined }) } : null,
+    filters.minPrice !== undefined ? { label: `${copy.min} € ${filters.minPrice.toLocaleString("nl-NL")}`, remove: () => { const { minPrice: _min, ...rest } = filters; setFilters(rest); } } : null,
+    filters.maxPrice !== undefined ? { label: `${copy.max} € ${filters.maxPrice.toLocaleString("nl-NL")}`, remove: () => setFilters({ ...filters, maxPrice: undefined }) } : null,
+  ].filter((wish): wish is { label: string; remove: () => void } => wish !== null);
 
   const seoTitle = useMemo(() => {
     const locPart = debouncedCity ? ` in ${debouncedCity}` : "";
@@ -247,7 +250,7 @@ const SearchPage = () => {
                   {seoTitle.replace(/\s*\|\s*Woonaanbod NL\s*$/i, "")}
                 </h1>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 {/* Mobile filter button */}
                 <Sheet>
                   <SheetTrigger asChild>
@@ -339,9 +342,17 @@ const SearchPage = () => {
                 setSearchParams(params, { replace: true });
               }} />
             </div>
-            {appliedWishes.length > 0 && <div aria-label="Toegepaste zoekfilters" className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium text-foreground">
-              {appliedWishes.map(wish => <span key={wish}>{wish}</span>)}
-            </div>}
+            {appliedWishes.length > 0 && <ul aria-label="Toegepaste zoekfilters" className="mt-3 flex flex-wrap items-center gap-2">
+              {appliedWishes.map(wish => (
+                <li key={wish.label}>
+                  <button type="button" onClick={wish.remove} aria-label={`Filter ${wish.label} verwijderen`}
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-border bg-background px-3 text-sm font-medium text-foreground transition-colors hover:border-foreground">
+                    {wish.label}<X aria-hidden="true" className="h-3.5 w-3.5 text-muted-foreground" />
+                  </button>
+                </li>
+              ))}
+              {appliedWishes.length > 1 && <li><button type="button" onClick={clearFilters} className="min-h-9 px-1 text-sm font-medium text-primary underline underline-offset-4">Alles wissen</button></li>}
+            </ul>}
             {ignoredWishes && <p role="status" className="mt-2 text-sm text-muted-foreground">{copy.unsupported}: {ignoredWishes}</p>}
           </div>
         </div>
@@ -361,11 +372,23 @@ const SearchPage = () => {
 
             {/* Results */}
             <div className="min-w-0 flex-1">
-              <p className="mb-4 text-sm font-medium text-muted-foreground" aria-live="polite">
+              <div className="mb-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+              <p className="min-w-0 text-sm font-medium text-muted-foreground" aria-live="polite">
                 {isLoading
                   ? "Aanbod laden..."
                   : totalCount > 0 ? `${totalCount} ${totalCount === 1 ? "woning" : "woningen"}${debouncedCity ? ` in ${debouncedCity}` : " gevonden"}` : "Geen exacte matches voor je zoekwensen"}
               </p>
+                {viewMode === "list" && (
+                  <Select value={sort} onValueChange={(value) => setSort(value as typeof sort)}>
+                    <SelectTrigger aria-label="Sorteren" className="h-10 w-[11.5rem] bg-background"><SelectValue>{sort === "price_asc" ? "Prijs oplopend" : sort === "price_desc" ? "Prijs aflopend" : "Nieuwste eerst"}</SelectValue></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="newest">Nieuwste eerst</SelectItem>
+                      <SelectItem value="price_asc">Prijs oplopend</SelectItem>
+                      <SelectItem value="price_desc">Prijs aflopend</SelectItem>
+                    </SelectContent>
+                  </Select>
+                )}
+              </div>
 
               <IncomeBanner
                 grossIncome={filters.grossIncome}
@@ -430,6 +453,7 @@ const SearchPage = () => {
                     </div>
                   </>
                 ) : (
+                  <div>
                   <div className="h-[500px] rounded-lg border overflow-hidden">
                     {isMapLoading ? (
                       <div className="flex items-center justify-center h-full">
@@ -441,9 +465,14 @@ const SearchPage = () => {
                         commute={commute ? { address: commute.address, lat: commute.lat, lng: commute.lng, mode: commute.mode } : null}
                       />
                     )}
-                    <p className="text-xs text-muted-foreground mt-2">
-                      {visibleMapProperties.length} woningen met locatie op de kaart
+                  </div>
+                  {!isMapLoading && (
+                    <p className="mt-2 text-sm text-muted-foreground">
+                      {commuteActive
+                        ? `${visibleMapProperties.length} woningen op de kaart.`
+                        : `${visibleMapProperties.length} van de ${totalCount} woningen hebben een bekende locatie en staan op de kaart.`}
                     </p>
+                  )}
                   </div>
                 )
               ) : (

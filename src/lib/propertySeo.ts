@@ -1,3 +1,4 @@
+import { roomLabel } from "./roomFacts";
 import { fitSeoTitle } from "./seoTitle";
 import type { Database } from "@/integrations/supabase/types";
 import { normalizePropertyDetail } from "@/lib/propertyDetailData";
@@ -19,7 +20,7 @@ export function propertySeo(raw: Property) {
   const facts = propertyFacts(property);
   const cityLabel = property.city || "Onbekende plaats";
   const listingLabel = property.listing_type === "huur" ? "te huur" : "te koop";
-  const bedroomsLabel = property.bedrooms ? `${property.bedrooms} kamers` : null;
+  const bedroomsLabel = roomLabel(property);
   const surfaceLabel = property.surface_area ? `${property.surface_area} m²` : null;
   const priceFormatted = property.price === null ? "Prijs niet opgegeven" : euro(property.price);
   const perMonth = property.price !== null && property.listing_type === "huur" ? " per maand" : "";

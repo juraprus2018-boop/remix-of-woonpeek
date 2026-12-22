@@ -21,6 +21,8 @@ interface PropertyRow {
   property_type: string | null;
   surface_area: number | null;
   bedrooms: number | null;
+  rooms?: number | null;
+  source_site?: string | null;
   street: string | null;
   house_number: string | null;
   images: string[] | null;
@@ -135,6 +137,8 @@ Deno.serve(async (req) => {
       listing_type: prop.listing_type,
       surface_area: prop.surface_area,
       bedrooms: prop.bedrooms,
+      rooms: prop.rooms,
+      source_site: prop.source_site,
       property_type: prop.property_type,
       url: `${propertyUrl(prop)}?utm_source=tiktok&utm_medium=social&utm_campaign=tiktok-auto`,
     });

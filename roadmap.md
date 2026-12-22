@@ -1,3 +1,14 @@
+# Verbeterplan professionele website, 22 december 2026
+- [x] Gegevens: kamers en slaapkamers gescheiden (nieuwe kolom, import en labels), eerlijke datumlabels, beschikbaarheid uit de feed, plaatsnamen samengevoegd in overzichten, exacte filteraantallen (Amsterdam-voorbeeld: 469 in lijst en filters). Aanbiedersnaam blijft verborgen (bevestigd).
+- [x] Uitstraling: witte basis, minder ronding en badges, rustige woningkaart met één oranje actie.
+- [x] Homepage: klassiek zoeken (plaats, type, max. huur) naast AI-zoeken, actueel aantal huurwoningen, kleinere uitgelichte woning.
+- [x] Zoeken: actieve filters los te verwijderen, sortering op datum en prijs, kaarttelling duidelijk.
+- [x] Woningpagina: "Bekijk bij aanbieder" altijd in beeld, terug naar resultaten, laatste controle zichtbaar.
+- [x] 220 tests geslaagd (bestaande routing-suite start niet door pdf.worker); browsercontrole op 360 tot 1920 px zonder horizontale overloop; affiliatelink met sponsored-kenmerk bevestigd.
+- [ ] Bestaande woningen krijgen het juiste kameraantal en de startdatum pas bij de eerstvolgende import; daarna steekproef controleren.
+- [ ] Beslissing eigenaar: 1.137 groepen dubbele advertenties (zelfde adres en prijs bij twee aanbieders) samenvoegen of laten staan; 1.180 actieve woningen zijn langer dan drie dagen niet gecontroleerd.
+- [ ] Publiceren.
+
 # Monitoringherstel, 21 december 2026
 - [x] Woningalerts: een expliciet mislukte verzending wordt eenmalig opnieuw geprobeerd met een nieuwe verzend-ID; succesvolle dagelijkse mails blijven gededupliceerd. De alertfunctie is gedeployed zonder echte alertmails te versturen.
 - [x] Zoeken: lokaal herkende plaats, prijs, type en kamers blijven werken als AI niet beschikbaar is; niet-toegepaste wensen blijven zichtbaar. Het gewone woord woning vereist geen AI meer.

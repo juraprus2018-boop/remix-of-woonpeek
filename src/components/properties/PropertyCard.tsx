@@ -1,10 +1,5 @@
 import { Link } from "@/lib/router-compat";
-import {
-  Heart,
-  MapPin,
-  Share2,
-  CheckCircle2,
-} from "lucide-react";
+import { Heart, Share2, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useToggleFavorite } from "@/hooks/useFavorites";
@@ -17,6 +12,7 @@ import { optimizeImage, buildSrcSet } from "@/lib/imageOptimization";
 import { getStockPropertyImage } from "@/lib/stockImages";
 import { useWoonmatch, woonmatchScore } from "@/lib/woonmatch";
 import { propertyFacts } from "@/lib/propertyFacts";
+import { roomLabel } from "@/lib/roomFacts";
 
 type Property = Database["public"]["Tables"]["properties"]["Row"];
 
@@ -64,10 +60,10 @@ const PropertyCard = ({ property, cityAvgPrice, userIncome, priority = false, ra
     }
   };
 
-  const hoursAgo = (Date.now() - new Date(property.created_at).getTime()) / (1000 * 60 * 60);
+  // The date is when the listing was added here, not when the advertiser first published it.
+  const daysAgo = Math.floor((Date.now() - new Date(property.created_at).getTime()) / (24 * 60 * 60 * 1000));
   const isToday = new Date(property.created_at).toDateString() === new Date().toDateString();
-  const isNew = hoursAgo < 7 * 24;
-
+  const addedLabel = isToday ? "Vandaag toegevoegd" : daysAgo <= 1 ? "Gisteren toegevoegd" : daysAgo < 7 ? `${daysAgo} dagen geleden toegevoegd` : null;
 
   const dealLabel = (() => {
     if (!cityAvgPrice || cityAvgPrice <= 0) return null;
@@ -96,23 +92,27 @@ const PropertyCard = ({ property, cityAvgPrice, userIncome, priority = false, ra
   const hasOwn = !!property.images?.[0];
 
 
-  const chips = [
-    property.surface_area ? `${property.surface_area} m²` : null,
-    property.bedrooms ? `${property.bedrooms} ${property.bedrooms === 1 ? "slaapkamer" : "slaapkamers"}` : null,
+  const typeLabel = property.property_type ? property.property_type.charAt(0).toUpperCase() + property.property_type.slice(1) : null;
+  const specs = [typeLabel, property.surface_area ? `${property.surface_area} m²` : null, roomLabel(property)].filter(Boolean) as string[];
+  const street = [(property.street || "").split(",")[0]?.trim(), (property.house_number || "").trim().replace(/^-$/, "")]
+    .filter((part) => part && part !== "Onbekend").join(" ");
+  const notes = [
+    addedLabel,
+    dealLabel === "goede-deal" ? "Goede deal" : null,
+    match !== null && match >= 85 ? `${match}% Woonmatch` : null,
+    property.listing_type === "huur" && fitsBudget === true && Number(property.price) > 0 ? "Past binnen budget" : null,
   ].filter(Boolean) as string[];
-  if (chips.length === 0 && property.property_type) chips.push(property.property_type.charAt(0).toUpperCase() + property.property_type.slice(1));
-  const place = [property.street, property.city].filter(Boolean).join(", ");
 
   return (
     <Link to={propertyPath(property)} className="pc-cell group block h-full" aria-label={displayTitle}>
       <article
         className={cn(
-          "relative flex h-full flex-col overflow-hidden rounded-2xl bg-card shadow-card transition-shadow duration-200 hover:shadow-card-hover",
+          "relative flex h-full flex-col overflow-hidden rounded-lg bg-card shadow-card transition-shadow duration-200 hover:shadow-card-hover",
           property.status !== "actief" && "opacity-75"
         )}
       >
         {/* Image */}
-        <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted">
+        <div className="relative aspect-[3/2] w-full overflow-hidden bg-muted">
           <picture>
             {hasOwn && buildSrcSet(heroSrc, [320, 480, 640], 400, 74, "webp") && (
               <source
@@ -137,23 +137,9 @@ const PropertyCard = ({ property, cityAvgPrice, userIncome, priority = false, ra
             />
           </picture>
 
-          <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
-            {property.status !== "actief" && (
-              <Badge variant="destructive" className="rounded-full text-xs capitalize">{property.status}</Badge>
-            )}
-            {isToday && property.status === "actief" && (
-              <Badge className="rounded-full border-0 bg-accent text-xs font-bold text-accent-foreground">Vandaag geplaatst</Badge>
-            )}
-            {!isToday && isNew && property.status === "actief" && (
-              <Badge className="rounded-full border-0 bg-accent text-xs font-bold text-accent-foreground">Nieuw</Badge>
-            )}
-            {dealLabel === "goede-deal" && (
-              <Badge className="rounded-full border-0 bg-success text-xs font-semibold text-success-foreground">Goede deal</Badge>
-            )}
-            {match !== null && match >= 85 && (
-              <Badge className="rounded-full border-0 bg-primary text-xs font-semibold text-primary-foreground">{match}% Woonmatch</Badge>
-            )}
-          </div>
+          {property.status !== "actief" && (
+            <Badge variant="destructive" className="absolute left-3 top-3 rounded-md text-xs capitalize">{property.status}</Badge>
+          )}
 
           {rankBadge && (
             <div className="absolute bottom-3 left-3 z-10">{rankBadge}</div>
@@ -175,40 +161,23 @@ const PropertyCard = ({ property, cityAvgPrice, userIncome, priority = false, ra
         </div>
 
         {/* Body */}
-        <div className="flex flex-1 flex-col p-4 sm:p-5">
-          <p className="flex items-baseline gap-2 text-foreground">
-            <span className="font-display text-[1.75rem] font-extrabold leading-none tracking-tight">{euro(Number(property.price))}</span>
+        <div className="flex flex-1 flex-col p-4">
+          <p className="flex items-baseline gap-1.5 text-foreground">
+            <span className="font-display text-2xl font-bold leading-none tracking-tight">{euro(Number(property.price))}</span>
             {property.listing_type === "huur" && <span className="text-xs text-muted-foreground">per maand</span>}
           </p>
-          <h3 className="mt-2 line-clamp-2 font-display text-base font-bold leading-snug text-foreground">{displayTitle}</h3>
-          {place && (
-            <p className="mt-1 flex items-center gap-1 text-sm text-muted-foreground">
-              <MapPin className="h-3.5 w-3.5 shrink-0" />
-              <span className="line-clamp-1">{place}</span>
-            </p>
-          )}
-          {chips.length > 0 && (
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {chips.map((c) => (
-                <span key={c} className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold text-secondary-foreground">{c}</span>
-              ))}
-              {property.listing_type === "huur" && fitsBudget === true && Number(property.price) > 0 && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2.5 py-0.5 text-xs font-semibold text-success">
-                  <CheckCircle2 className="h-3 w-3" /> Past binnen budget
-                </span>
-              )}
-            </div>
-          )}
+          <h3 className="mt-2 line-clamp-1 font-display text-base font-semibold leading-snug text-foreground">{street || displayTitle}</h3>
+          {property.city && <p className="line-clamp-1 text-sm text-muted-foreground">{property.city}</p>}
+          {specs.length > 0 && <p className="mt-2 line-clamp-1 text-sm text-foreground">{specs.join(" · ")}</p>}
+          {notes.length > 0 && <p className="mt-1 line-clamp-1 text-xs text-muted-foreground" suppressHydrationWarning>{notes.join(" · ")}</p>}
 
           <div className="mt-auto pt-4">
-            {property.status === "actief" && property.source_url ? (
-              <Button asChild
-                className="h-12 w-full rounded-xl bg-success text-base font-bold text-success-foreground hover:bg-success/90"
-              >
-                <span>Bekijk woning</span>
-              </Button>
-            ) : null}
-            <span className="mt-3 block text-center text-sm font-semibold text-foreground underline underline-offset-4 transition-colors group-hover:text-accent">Meer info</span>
+          <span className={cn(
+            "inline-flex h-11 w-full items-center justify-center gap-2 rounded-md text-sm font-bold transition-colors",
+            property.status === "actief" ? "bg-accent text-accent-foreground group-hover:bg-accent/90" : "border border-border text-foreground",
+          )}>
+            <span className="sr-only">{displayTitle}: </span>Bekijk woning <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </span>
           </div>
         </div>
       </article>

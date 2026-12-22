@@ -1,3 +1,4 @@
+import { roomLabel } from "./roomLabel.ts";
 /**
  * Gedeelde TikTok helpers: caption + hashtags + token refresh.
  */
@@ -30,6 +31,8 @@ export function buildCaption(p: {
   listing_type: string;
   surface_area?: number | null;
   bedrooms?: number | null;
+  rooms?: number | null;
+  source_site?: string | null;
   property_type?: string | null;
   url?: string | null;
 }): string {
@@ -47,7 +50,7 @@ export function buildCaption(p: {
   const type = p.property_type ? `${p.property_type.charAt(0).toUpperCase()}${p.property_type.slice(1)} te huur` : "Te huur";
   return [
     `🏡 ${type} in ${p.city}`,
-    `💰 ${fmtPriceNL(p.price, p.listing_type)}${p.surface_area ? ` · ${p.surface_area} m²` : ""}${p.bedrooms != null ? ` · ${p.bedrooms} slpk` : ""}`,
+    `💰 ${fmtPriceNL(p.price, p.listing_type)}${p.surface_area ? ` · ${p.surface_area} m²` : ""}${roomLabel(p) ? ` · ${roomLabel(p)}` : ""}`,
     "",
     p.url ? `👉 Bekijk de woning en reageer direct: ${p.url}` : "👉 Bekijk op woonaanbod-nl.nl",
     "",

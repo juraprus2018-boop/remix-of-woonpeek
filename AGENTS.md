@@ -24,8 +24,6 @@
 - The alert-digest template owns its email layout and theme separately from other transactional emails, so housing-mail redesigns cannot alter authentication, contact or welcome messages.
 - Press publications store optional editorial image metadata and a related blog slug in their existing data object, so rich releases remain compatible with automated releases without schema changes.
 - City rental insights share a paginated exact-city active-rental query and pure statistical calculation across city and canonical rental routes, with attributed local context and explicit samples, so price comparisons never mix sales or silently truncated listing data.
-- Facebook captions and link attachments share the edge-function listing URL helper, including daily video captions, so every posting path follows the same destination rule.
-- Facebook dailyPlan uses Dutch time and unique daily claims to prevent duplicate scheduled posts.
 - Visitor browsers never call third-party geodata services (Overpass, PDOK, Nominatim) directly; they go through /api/public proxy routes with fallback sources, so outages cannot cause console errors or broken pages.
 - Property detail routes prefetch the listing in their loader via propertyQueryOptions and build head() from the shared propertySeo helper, with SSR query dehydration in the router, so the first HTML carries the full page, title and canonical.
 - Root head carries only sitewide tags; each page's title, description, robots, canonical and share tags come from its route head() or from SEOHead's React-hoisted tags (skipped when the route head sets a title), so server HTML always has exactly one page-specific title.
@@ -59,3 +57,5 @@
 
 - Retired website features share retiredFeatures for server and client redirects and sitemap exclusions; redirect-only routes never import retired screens, and database write privileges stay revoked so hidden registrations cannot still accept submissions.
 
+
+- Rooms and bedrooms are separate facts shown via roomFacts; bedroom filters use bedroom_estimate and facet counts are exact (facetCounts), so room totals never read as bedrooms and counts match results.

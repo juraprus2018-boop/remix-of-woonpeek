@@ -1,3 +1,4 @@
+import { roomLabel } from "../_shared/roomLabel.ts";
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
@@ -29,7 +30,7 @@ Deno.serve(async (req) => {
       `Type: ${property.property_type} (${property.listing_type})`,
       `Prijs: €${property.price}${property.listing_type === "huur" ? "/mnd" : ""}`,
       property.surface_area ? `Oppervlakte: ${property.surface_area} m²` : null,
-      property.bedrooms ? `Slaapkamers: ${property.bedrooms}` : null,
+      roomLabel(property) ? `Kamers: ${roomLabel(property)}` : null,
       property.bathrooms ? `Badkamers: ${property.bathrooms}` : null,
       property.energy_label ? `Energielabel: ${property.energy_label}` : null,
       property.build_year ? `Bouwjaar: ${property.build_year}` : null,

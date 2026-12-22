@@ -1,1 +1,3 @@
 - Jobs that publish public pages (imports, blog, press) report them through _shared/indexNow.ts as each batch is saved, so time-limited runs still notify Bing.
+- Facebook captions and link attachments share the edge-function listing URL helper, including daily video captions, so every posting path follows the same destination rule.
+- Facebook dailyPlan uses Dutch time and unique daily claims to prevent duplicate scheduled posts.
