@@ -46,7 +46,6 @@ import {
   Tag,
   X,
   Lock,
-  Flag,
 } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { useRecentlyViewed } from "@/hooks/useRecentlyViewed";
@@ -447,7 +446,7 @@ const PropertyDetail = () => {
                     fetchPriority="high"
                     loading="eager"
                     decoding="async"
-                    className="h-[260px] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] sm:h-[340px] lg:h-[400px]"
+                    className="h-[260px] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] sm:h-[340px] lg:h-[480px]"
                     onError={(e) => { e.currentTarget.src = propertyPlaceholder; }}
                   />
                 </button>
@@ -472,7 +471,7 @@ const PropertyDetail = () => {
                           height={540}
                           loading="eager"
                           decoding="async"
-                          className="h-[125px] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] sm:h-[164px] lg:h-[194px]"
+                          className="h-[125px] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] sm:h-[164px] lg:h-[234px]"
                           onError={(e) => { e.currentTarget.src = propertyPlaceholder; }}
                         />
                         {isLast && lockPhotos && (
@@ -507,7 +506,7 @@ const PropertyDetail = () => {
                   fetchPriority="high"
                   loading="eager"
                   decoding="async"
-                  className="h-[260px] w-full object-cover transition-transform duration-500 group-hover:scale-[1.02] sm:h-[380px] lg:h-[400px]"
+                  className="h-[260px] w-full object-cover transition-transform duration-500 group-hover:scale-[1.02] sm:h-[380px] lg:h-[480px]"
                   onError={(e) => { e.currentTarget.src = propertyPlaceholder; }}
                 />
               </button>
@@ -581,17 +580,6 @@ const PropertyDetail = () => {
 
         {/* ── Main Content ── */}
         <div className="container py-6 lg:py-10">
-          <Link
-            to={cityListingPath}
-            onClick={(event) => {
-              // Terug in de geschiedenis behoudt de gekozen filters en de scrollpositie van het overzicht.
-              const index = Number((window.history.state as { __TSR_index?: number } | null)?.__TSR_index ?? 0);
-              if (index > 0) { event.preventDefault(); window.history.back(); }
-            }}
-            className="mb-3 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
-          >
-            <ChevronLeft className="h-4 w-4" /> Terug naar zoekresultaten
-          </Link>
           {/* Breadcrumbs */}
           <Breadcrumbs items={[
             { label: "Home", href: "/" },
@@ -633,8 +621,6 @@ const PropertyDetail = () => {
                 <p className="mt-3 font-display text-3xl font-bold text-primary md:text-4xl">
                   {formatPrice(property.price, property.listing_type)}
                 </p>
-
-                <p className="mt-1 text-xs text-muted-foreground">Laatst gecontroleerd op {lastCheckedAt}</p>
 
                 {/* Quick stats row */}
                 <div className="mt-4 flex flex-wrap gap-4 text-sm">
@@ -703,11 +689,6 @@ const PropertyDetail = () => {
                     </PopoverContent>
                   </Popover>
                 )}
-                <Button variant="ghost" size="sm" className="text-muted-foreground" asChild>
-                  <a href={`mailto:info@woonaanbod-nl.nl?subject=${encodeURIComponent("Melding: woning onjuist of al verhuurd")}&body=${encodeURIComponent(`Deze woning klopt niet of is niet meer beschikbaar:\n${canonicalUrl}\n\nToelichting: `)}`}>
-                    <Flag className="mr-1.5 h-4 w-4" /> Onjuist of verhuurd? Meld het
-                  </a>
-                </Button>
               </div>
 
               {/* ── Description ── */}

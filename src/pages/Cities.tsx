@@ -10,7 +10,6 @@ import Footer from "@/components/layout/Footer";
 import SEOHead from "@/components/seo/SEOHead";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import { cityPath } from "@/lib/cities";
-import { mergeCityCounts } from "@/lib/cityName";
 import { paths, ROUTES } from "@/lib/routes";
 import { useTranslation } from "react-i18next";
 
@@ -22,7 +21,10 @@ const useCityCounts = () =>
     queryFn: async () => {
       const { data, error } = await supabase.rpc("get_city_counts");
       if (error) throw error;
-      return mergeCityCounts((data ?? []) as CityCount[]);
+      return (data ?? []).map((row: { city: string; count: number }) => ({
+        city: row.city,
+        count: Number(row.count),
+      })) as CityCount[];
     },
   });
 

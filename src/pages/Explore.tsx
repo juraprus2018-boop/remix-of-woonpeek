@@ -126,8 +126,7 @@ const ExplorePage = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
 
-  const [listPage, setListPage] = useState(1);
-  // The list reads one page at a time from the full selection, so its total equals the sidebar total.
+  // Use paginated query for the list (fast initial load)
   const { data: listData, isPending: isLoading, isError: isListError, refetch: refetchList } = useProperties({
     listingType: listingType || undefined,
     sourceSite: selectedSource || undefined,
@@ -135,8 +134,7 @@ const ExplorePage = () => {
     propertyType: (propertyType as any) || undefined,
     minBedrooms: minBedrooms ? Number(minBedrooms) : undefined,
     sortBy,
-    page: listPage,
-    pageSize: LIST_PAGE_SIZE,
+    pageSize: 50,
   });
 
   // Separate lightweight query for map markers (only when map visible)
@@ -224,16 +222,15 @@ const ExplorePage = () => {
   }, [areaProperties, selectedCity]);
 
   const [hoveredPropertyId, setHoveredPropertyId] = useState<string | null>(null);
+  const [listPage, setListPage] = useState(1);
   const [mapCollapsed, setMapCollapsed] = useState(false);
   const listScrollRef = useRef<HTMLDivElement>(null);
 
-  const listTotal = postcodeCoords ? filteredProperties.length : totalCount;
-  const totalListPages = Math.max(1, Math.ceil(listTotal / LIST_PAGE_SIZE));
+  const totalListPages = Math.max(1, Math.ceil(filteredProperties.length / LIST_PAGE_SIZE));
   const paginatedProperties = useMemo(() => {
-    if (!postcodeCoords) return filteredProperties;
     const from = (listPage - 1) * LIST_PAGE_SIZE;
     return filteredProperties.slice(from, from + LIST_PAGE_SIZE);
-  }, [filteredProperties, listPage, postcodeCoords]);
+  }, [filteredProperties, listPage]);
 
   useEffect(() => {
     setListPage(1);
@@ -241,8 +238,8 @@ const ExplorePage = () => {
 
 
   useEffect(() => {
-    if (!resultsLoading && listPage > totalListPages) setListPage(totalListPages);
-  }, [listPage, totalListPages, resultsLoading]);
+    if (listPage > totalListPages) setListPage(totalListPages);
+  }, [listPage, totalListPages]);
 
   // Auto-collapse de kaart zodra de gebruiker door de lijst begint te scrollen.
   useEffect(() => {
@@ -269,13 +266,8 @@ const ExplorePage = () => {
         <div>
           <h2 className="font-display text-lg font-bold">Verkennen</h2>
           <p className="text-sm text-muted-foreground">
-            {resultsLoading ? "Laden..." : resultsError ? "Laden mislukt" : `${listTotal.toLocaleString("nl-NL")} woningen`}
+            {resultsLoading ? "Laden..." : resultsError ? "Laden mislukt" : `${postcodeCoords ? filteredProperties.length : totalCount} woningen`}
           </p>
-          {!resultsLoading && !resultsError && !isMapLoading && (
-            <p className="text-xs text-muted-foreground">
-              {filteredMapProperties.length.toLocaleString("nl-NL")} daarvan met een locatie op de kaart
-            </p>
-          )}
         </div>
         {isMobile && (
           <Button variant="ghost" size="icon" onClick={() => setSidebarOpen(false)}>
@@ -562,7 +554,7 @@ const ExplorePage = () => {
       <>
         <div className="mb-3 flex items-center justify-between text-xs text-muted-foreground">
           <span>
-            Woning {((listPage - 1) * LIST_PAGE_SIZE) + 1}–{Math.min(listPage * LIST_PAGE_SIZE, listTotal)} van {listTotal.toLocaleString("nl-NL")}
+            {((listPage - 1) * LIST_PAGE_SIZE) + 1}–{Math.min(listPage * LIST_PAGE_SIZE, filteredProperties.length)} van {filteredProperties.length}
           </span>
           <span>Pagina {listPage} / {totalListPages}</span>
         </div>

@@ -4,7 +4,6 @@ import { propertyUrl } from "../_shared/propertyUrl.ts";
 import { requireAdmin } from "../_shared/auth.ts";
 import { normalizeAffiliateUrl } from "../_shared/affiliateUrl.ts";
 import { refreshSeenListings, updateExistingListings } from "./syncExisting.ts";
-import { normalizeCityName } from "../_shared/cityName.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -247,7 +246,7 @@ function mapDaisyconToProperty(product: DaisyconProduct, sourceSite: string, sou
   const price = parseFloat(String(product.price || "0")) || 0;
   const street = product.street || product.address || "";
   const houseNumber = product.house_number || product.housenumber || "";
-  const city = normalizeCityName(product.city || "");
+  const city = product.city || "";
   const postalCode = product.zipcode || product.postal_code || product.postcode || "";
   const surface = parseInt(String(
     product.floor_area || product.surface || product.surface_area || 
