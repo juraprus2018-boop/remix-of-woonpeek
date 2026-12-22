@@ -8,7 +8,7 @@
 - [x] Import opnieuw gedraaid voor alle vijf aanbieders: kamertotalen staan nu apart, Kamernet en DirectWonen leveren een startdatum (de andere feeds niet). Drie woningpagina's in de browser gecontroleerd. Huurwoningen.nl stopt per run op de rekenlimiet en werkt in delen bij, oudste eerst.
 - [x] Dubbelen: geen actieve dubbelen met huisnummer (dagelijkse ontdubbeling werkt); groepen zonder huisnummer zijn niet aantoonbaar dezelfde woning en blijven staan.
 - [x] Verouderd aanbod: 716 verhuurde MoreHuurwoningen-woningen en 117 verdwenen partnerwoningen inactief gezet; de dagelijkse controle bewaakt nu ook de makelaarsfeed (2 tests).
-- [ ] Publiceren.
+- [x] Gepubliceerd op 22 december 2026; live homepage (klassiek zoeken), Eindhoven, zoeken, contact, woningpagina (knop naar aanbieder, 2 slaapkamers) en accountpagina gaven 200 zonder AdSense-code; /makelaars geeft 301.
 
 # Monitoringherstel, 21 december 2026
 - [x] Woningalerts: een expliciet mislukte verzending wordt eenmalig opnieuw geprobeerd met een nieuwe verzend-ID; succesvolle dagelijkse mails blijven gededupliceerd. De alertfunctie is gedeployed zonder echte alertmails te versturen.
@@ -20,7 +20,7 @@
 - [x] Over, transparantie en veelgestelde vragen herschreven zonder onbevestigde aantallen en verouderde beloftes; nieuwe contactpagina en footerlink toegevoegd, homepage voorzien van eerlijke uitleg over advertenties, cijfers en AI-zoeken.
 - [x] AdSense-script en verificatie-meta op verzoek verwijderd; `public/ads.txt` blijft behouden. Een opmaakfout op de doelpagina voor marktcijfers is hersteld.
 - [x] Elf gerichte tests en tien browsercontroles geslaagd; echte 301's, eerste HTML, 94 sitemap-URL's, desktop en mobiel zonder ongehandelde paginafouten gecontroleerd. Productiebuild geslaagd met dezelfde 94 URL's in dist. Volledige set: 211 tests slagen; de bestaande app-routing-suite start niet door pdf.worker-toegang in de testomgeving.
-- [ ] Publiceren en daarna de live pagina's, sitemap en afwezigheid van AdSense-code controleren. AdSense-code komt alleen terug wanneer de eigenaar daar later opnieuw voor kiest.
+- [x] Gepubliceerd en live gecontroleerd op 22 december 2026: geen AdSense-code, contactpagina en sitemap bereikbaar. AdSense-code komt alleen terug wanneer de eigenaar daar later opnieuw voor kiest.
 
 # Dagelijks Facebook-schema, 18 december 2026
 - [x] Roulerende stadsdagen, budgetdag, nieuw-vandaag en zaterdaguitlichting, met echte cijfers/foto's en meetbare links.
@@ -130,7 +130,7 @@
 - [x] Prijsgeschiedenis (automatisch vanaf 26 nov 2026)
 - [x] Zoeken in gewone taal (regelgebaseerd, geen AI-kosten)
 - [x] Experimentenraamwerk (P4): vaste toekenning, controle in server-HTML, meting via GA na toestemming
-- [ ] Nieuwe accountpagina's staan nog niet live: /mijn-reacties, /mijn-verhuizing en /mijn-huurdersprofiel geven op het live domein een 404; publicatie nodig
+- [x] Accountpagina's staan live na publicatie van 22 december 2026 (/mijn-verhuizing geeft 200).
 
 - [x] Monitoring: ontbrekende EN/DE/FR-routes voor reacties, verhuisplanner en huurdersprofiel toevoegen en accountmenu ingelogd controleren.
   - Regel: accountlinks openen dezelfde functie in de gekozen taal, nooit een verzonnen stadspagina.
