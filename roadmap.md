@@ -5,8 +5,9 @@
 - [x] Zoeken: actieve filters los te verwijderen, sortering op datum en prijs, kaarttelling duidelijk.
 - [x] Woningpagina: "Bekijk bij aanbieder" altijd in beeld, terug naar resultaten, laatste controle zichtbaar.
 - [x] 220 tests geslaagd (bestaande routing-suite start niet door pdf.worker); browsercontrole op 360 tot 1920 px zonder horizontale overloop; affiliatelink met sponsored-kenmerk bevestigd.
-- [ ] Bestaande woningen krijgen het juiste kameraantal en de startdatum pas bij de eerstvolgende import; daarna steekproef controleren.
-- [ ] Beslissing eigenaar: 1.137 groepen dubbele advertenties (zelfde adres en prijs bij twee aanbieders) samenvoegen of laten staan; 1.180 actieve woningen zijn langer dan drie dagen niet gecontroleerd.
+- [x] Import opnieuw gedraaid voor alle vijf aanbieders: kamertotalen staan nu apart, Kamernet en DirectWonen leveren een startdatum (de andere feeds niet). Drie woningpagina's in de browser gecontroleerd. Huurwoningen.nl stopt per run op de rekenlimiet en werkt in delen bij, oudste eerst.
+- [x] Dubbelen: geen actieve dubbelen met huisnummer (dagelijkse ontdubbeling werkt); groepen zonder huisnummer zijn niet aantoonbaar dezelfde woning en blijven staan.
+- [x] Verouderd aanbod: 716 verhuurde MoreHuurwoningen-woningen en 117 verdwenen partnerwoningen inactief gezet; de dagelijkse controle bewaakt nu ook de makelaarsfeed (2 tests).
 - [ ] Publiceren.
 
 # Monitoringherstel, 21 december 2026

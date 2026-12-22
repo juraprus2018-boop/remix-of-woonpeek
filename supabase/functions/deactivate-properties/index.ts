@@ -1,6 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
 import { requireAdmin } from "../_shared/auth.ts";
 import { normalizeAffiliateUrl } from "../_shared/affiliateUrl.ts";
+import { feedListingUrls, listingsMissingFromFeed } from "../_shared/agencyFeedPresence.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -317,6 +318,68 @@ Deno.serve(async (req) => {
       const msg = e instanceof Error ? e.message : "Unknown error";
       console.error("Daisycon deactivation error:", msg);
       details.push({ source: "Daisycon", deactivated: 0, error: msg });
+    }
+
+    // ─── 2. Agency XML feeds: switch off listings the agency no longer offers ───
+    try {
+      const { data: agencies, error: agenciesErr } = await supabase
+        .from("agencies").select("id, name, feed_url").not("feed_url", "is", null);
+      if (agenciesErr) throw agenciesErr;
+      for (const agency of agencies ?? []) {
+        if (!agency.feed_url) continue;
+        try {
+          const resp = await fetch(agency.feed_url, { headers: { "User-Agent": "Mozilla/5.0 (compatible; WoonaanbodBot/1.0)" } });
+          if (!resp.ok) {
+            await resp.text();
+            details.push({ source: agency.name, deactivated: 0, error: `HTTP ${resp.status}` });
+            continue;
+          }
+          const feedUrls = feedListingUrls(await resp.text());
+          if (feedUrls.size === 0) {
+            details.push({ source: agency.name, deactivated: 0, error: "Geen woningen in feed" });
+            continue;
+          }
+          const seenAt = new Date().toISOString();
+          let agencyDeactivated = 0;
+          let lastId = "00000000-0000-0000-0000-000000000000";
+          while (true) {
+            const { data: rows, error: rowsErr } = await supabase
+              .from("properties").select("id, source_url")
+              .eq("agency_id", agency.id).eq("status", "actief")
+              .gt("id", lastId).order("id", { ascending: true }).limit(1000);
+            if (rowsErr) throw rowsErr;
+            if (!rows || rows.length === 0) break;
+            lastId = rows[rows.length - 1].id;
+            const missing = new Set(listingsMissingFromFeed(rows, feedUrls));
+            const present = rows.filter((row: any) => !missing.has(row.id)).map((row: any) => row.id);
+            for (let i = 0; i < present.length; i += 100) {
+              const { error } = await supabase.from("properties")
+                .update({ last_checked_at: seenAt }).in("id", present.slice(i, i + 100));
+              if (error) throw error;
+            }
+            const gone = [...missing];
+            for (let i = 0; i < gone.length; i += 100) {
+              const batch = gone.slice(i, i + 100);
+              const { error } = await supabase.from("properties")
+                .update({ status: "inactief", updated_at: seenAt }).in("id", batch);
+              if (error) throw error;
+              agencyDeactivated += batch.length;
+            }
+            if (rows.length < 1000) break;
+          }
+          totalDeactivated += agencyDeactivated;
+          details.push({ source: agency.name, deactivated: agencyDeactivated });
+          console.log(`Agency ${agency.name}: ${agencyDeactivated} deactivated, feed has ${feedUrls.size} listings`);
+        } catch (e) {
+          const msg = e instanceof Error ? e.message : "Unknown error";
+          console.error(`Agency feed check failed for ${agency.name}:`, msg);
+          details.push({ source: agency.name, deactivated: 0, error: msg });
+        }
+      }
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "Unknown error";
+      console.error("Agency deactivation error:", msg);
+      details.push({ source: "Makelaarsfeeds", deactivated: 0, error: msg });
     }
 
     // ─── 3. Fix stuck import jobs ───
