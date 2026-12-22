@@ -17,7 +17,7 @@
 - Agency removal uses an admin-authorized transactional RPC that deactivates associated listings before deleting the agency, preserving property history and the owner's user account.
 - Profile creation runs through an idempotent app-owned auth signup trigger so every registered account appears in profile-based user management without assigning privileges from user metadata.
 
-- Public lists share alternating global provider slots through providerPage/providerOrder, preserving filters, stable ties and bounded reads; the homepage fetches a spare and reorders after removing its random highlight to keep the grid alternating.
+- Public lists share alternating global provider slots through providerPage/providerOrder, preserving filters, stable ties and bounded reads.
 
 - Explore derives city and source facets from loaded map listings within the viewport or postcode radius, excluding each facet's own selection so users can switch filters without extra nationwide queries.
 - Shared Logo renders the uploaded color or light CDN asset, while favicon and installed-app icons remain local public files, so every placement uses the supplied identity without duplicating artwork.
@@ -44,9 +44,9 @@
 - City hub and filter pages skip their own CollectionPage/ItemList/Breadcrumb JSON-LD when the route head already emits it (useRouteHeadSchema), so each page carries one copy of every schema type.
 - City sitemaps add postcode (6 rentals by 4-digit prefix), rent-index, heatmap and buurt paths via reportPaths, counted exactly as those pages count (exact city name, 6 rentals, heatmap postcode with 3 located prices), so the sitemap never lists URLs that render noindex.
 - Property lists render PropertyCard inside the shared property-grid utility (auto-fill columns, non-card children span the full row), so every listing page uses the same 3-column card layout without per-page breakpoints.
-- Text uses a metric-matched "Sora Fallback" and ad slots reserve their height while banners load, so font swaps and late banners cannot shift the layout (CLS).
+- Headings use Sora and body text Inter, each with a metric-matched fallback face, and ad slots reserve their height while banners load, so font swaps and late banners cannot shift the layout (CLS).
 - Listing banners use property-ad-grid container queries to follow six cards in three columns or eight in four columns, so advertisements never interrupt a full desktop row.
-- Homepage highlight selection runs after hydration and remembers the previous choice in session storage, so random visits do not mismatch server HTML or repeat when alternatives exist.
+- Page chrome comes from shared pieces: PageHeaderBand/BreadcrumbBar and SectionHeader in components/site plus the photo-band, section-eyebrow, section-link and detail-h2 utilities, so every page type keeps one header and section style.
 
 - Property detail response widgets share PropertyResponseCta; primary and sticky affiliate CTAs use native sponsored anchors with non-blocking click logging so navigation does not depend on popup scripts.
 - Overview card CTAs reuse their enclosing canonical detail link instead of opening affiliate popups, so visitors review the listing before responding on the detail page.

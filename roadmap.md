@@ -176,3 +176,9 @@
 - [x] Corporatieaanbod inactief gemaakt, tien scrapers uitgezet en beide importtaken plus functies verwijderd.
 - [x] Portaalpagina’s en woningen uitgesloten uit sitemap; oude NL/EN/DE/FR URLs krijgen 301 naar actueel stadsaanbod.
 - [x] Beheerbediening verwijderd; nul actief corporatieaanbod en vijf echte HTTP 301-voorbeelden plus browserbestemming gecontroleerd.
+
+# HTML-ontwerp doorvoeren, 22 december 2026
+- [x] Kleuren, letters, knoppen, menu en voettekst volgens woonaanbod-nl-ontwerp.html.
+- [x] Homepage, woningkaart, zoekpagina, stadspagina, woningpagina, woonalert, inloggen, Over ons en veelgestelde vragen omgebouwd.
+- [x] 220 tests geslaagd; desktop en mobiel bekeken, zoeken vanaf homepage en mobiel menu getest. Niet gepubliceerd.
+- [ ] Overige pagina's (blog, steden-overzicht, rekenhulpen, registreren) hebben de nieuwe kleuren en kaarten, maar nog hun oude paginakop: wacht op keuze van de eigenaar.
